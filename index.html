@@ -698,71 +698,281 @@ const TEE_FORM = { k: 'tee', ad: 'Transözofageal EKO (TEE)', tur: 'Tetkik rapor
     checklist('sonra', 'Taburculuk öncesi', TEE_SONRA), multi('sonuc', 'Ana bulgular', ['Normal TEE', 'LAA trombüsü', 'Spontan eko kontrast', 'PFO', 'ASD', 'Vejetasyon', 'Ciddi kapak hastalığı', 'Kompleks aort ateromu', 'Akut aort sendromu', 'Kitle']), ...KARAR_ORTAK] },
 ], sum: (d) => [endOf(d)[0], (d.sonuc || []).join(', ')].filter(Boolean).join(' · ') };
 
-/* ---------- GÖRÜNTÜLEME LABORATUVARI: İLERİ EKOKARDİYOGRAFİ ----------
-   Hekimin Word formu (İleri Ekokardiyografi Formu) birebir aktarıldı. Referanslar formdaki değerlerdir:
-   ASE/EACVI 2015 (sol ventrikül), ASE/EACVI 2016 (diyastol), ASE sağ kalp kılavuzu 2025, ESC/ERS 2022. */
-const IE_SEX = (ctx) => (ctx && ctx.p && ctx.p.sex === 'K' ? 'K' : 'E');
-const IE_N = (x, d = 1) => trn(Math.round(x * 10 ** d) / 10 ** d);
-const C_IE_BSA = (ctx) => { const b = bsaOf(ctx.d.boy, ctx.d.kilo); return b ? { v: trn(b) + ' m²', t: 'Mosteller formülü', l: 'ok' } : null; };
-const C_IE_RWT = (ctx) => { const d = ctx.d; if (!isNum(d.ielvidd) || !isNum(d.iepw) || !d.ielvidd) return null; const r = 2 * d.iepw / d.ielvidd; return { v: IE_N(r, 2), t: '2 × arka duvar / LVİDd · referans ≤ 0,42', l: r > 0.42 ? 'warn' : 'ok' }; };
-const ieLvmi = (d) => { if (!isNum(d.ielvidd) || !isNum(d.ieivs) || !isNum(d.iepw)) return null; const L = d.ielvidd / 10, S = d.ieivs / 10, P = d.iepw / 10; const m = 0.8 * 1.04 * (Math.pow(S + L + P, 3) - Math.pow(L, 3)) + 0.6; const b = bsaOf(d.boy, d.kilo); return { m: Math.round(m), i: b ? Math.round(m / b) : null }; };
-const C_IE_LVMI = (ctx) => { const r = ieLvmi(ctx.d); if (!r) return null; const hi = IE_SEX(ctx) === 'K' ? 95 : 115; if (r.i == null) return { v: r.m + ' g', t: 'İndeks için boy ve kilo gerekir', l: 'ok' }; return { v: r.i + ' g/m²', t: `LV kütlesi ${r.m} g (lineer yöntem) · referans ${IE_SEX(ctx) === 'K' ? 'K 43–95' : 'E 49–115'}`, l: r.i > hi ? 'warn' : 'ok' }; };
-const C_IE_GEO = (ctx) => { const d = ctx.d; const r = ieLvmi(d); if (!r || r.i == null || !isNum(d.ielvidd) || !isNum(d.iepw)) return null; const rwt = 2 * d.iepw / d.ielvidd; const big = r.i > (IE_SEX(ctx) === 'K' ? 95 : 115); const g = big ? (rwt > 0.42 ? 'Konsantrik hipertrofi' : 'Eksantrik hipertrofi') : (rwt > 0.42 ? 'Konsantrik yeniden şekillenme' : 'Normal'); return { v: g, t: 'RWT ve LV kütle indeksine göre; aşağıda onaylayın', l: g === 'Normal' ? 'ok' : 'warn' }; };
-const C_IE_EA = (ctx) => { const d = ctx.d; return isNum(d.iemE) && isNum(d.iemA) && d.iemA ? { v: IE_N(d.iemE / d.iemA, 1), t: 'Mitral E / A', l: 'ok' } : null; };
-const C_IE_EE = (ctx) => { const d = ctx.d; if (!isNum(d.iemE) || !isNum(d.iesep) || !isNum(d.ielat)) return null; const r = d.iemE / ((d.iesep + d.ielat) / 2); return { v: IE_N(r, 1), t: 'E / ortalama e′ · referans ≤ 14', l: r > 14 ? 'warn' : 'ok' }; };
-const ieSpap = (d) => (isNum(d.ietrv) && d.ierap ? Math.round(4 * d.ietrv * d.ietrv + +d.ierap) : null);
-const C_IE_SPAP = (ctx) => { const s = ieSpap(ctx.d); return s == null ? null : { v: s + ' mmHg', t: '4 × TR Vmax² + RAP · referans ≤ 34', l: s > 34 ? 'warn' : 'ok' }; };
-const C_IE_TS = (ctx) => { const s = ieSpap(ctx.d); return s && isNum(ctx.d.ietapse) ? { v: IE_N(ctx.d.ietapse / s, 2) + ' mm/mmHg', t: 'TAPSE / sPAP · referans ≈ 0,5–0,7', l: 'ok' } : null; };
-const ien = (k, label, unit, ref, o) => num(k, label, { unit, opt: true, hint: ref ? 'Referans: ' + ref : undefined, ...o });
-const IE_VALV = [['mit', 'Mitral'], ['ao', 'Aort'], ['tri', 'Triküspit'], ['pul', 'Pulmoner']];
-const ILEKO_FORM = { k: 'ileko', ad: 'İleri ekokardiyografi', tur: 'Tetkik raporu', steps: [
-  { ad: 'Çekim bilgileri', f: [date('tarih', 'Tarih'), text('ieistem', 'İstem yapan hekim', { line: true, opt: true, ph: 'Hekimin adı' }),
-    single('ieendik', 'Endikasyon', ['Kardiyo-onkoloji', 'Spor kardiyolojisi', 'Pulmoner damar hastalığı', 'Diğer']), text('ieendikdig', 'Diğer endikasyon', { line: true, ph: 'Endikasyonu yazın', when: (d) => d.ieendik === 'Diğer' }),
-    num('boy', 'Boy', { unit: 'cm', min: 100, max: 230, start: 170, steps: [1, 5] }), num('kilo', 'Kilo', { unit: 'kg', min: 25, max: 220, start: 70, steps: [0.5, 5], dec: 1 }), calc('iebsa', 'Vücut yüzey alanı (BSA)', C_IE_BSA),
-    num('ta_s', 'Sistolik TA', { unit: 'mmHg', min: 60, max: 260, start: 120, steps: [1, 10], opt: true }), num('ta_d', 'Diyastolik TA', { unit: 'mmHg', min: 30, max: 160, start: 80, steps: [1, 10], opt: true }), num('nabiz', 'Nabız', { unit: '/dk', min: 25, max: 220, start: 70, steps: [1, 10], opt: true }),
-    single('ieritim', 'Ritim', ['Sinüs', 'AF', 'Diğer']), single('iecihaz', 'Cihaz / GLS yazılımı', ['Vivid / EchoPAC', 'Epiq / QLAB', 'TOMTEC', 'Diğer'], { opt: true }), single('iekalite', 'Görüntü kalitesi', ['İyi', 'Orta', 'Kötü'])] },
+/* ---------- GÖRÜNTÜLEME LABORATUVARI: EKOKARDİYOGRAFİ (temel + ileri) ----------
+   Temel eko her hastada doldurulur; "İleri EKO'ya geçilsin mi?" sorusuna evet denirse seçilen modüllerin ölçümleri eklenir.
+   Rapor ASE 2025 erişkin eko rapor standardına göre özetle başlar. Referanslar:
+   ASE/EACVI 2015 (LV, LA, aort kökü) · ASE 2025 sağ kalp · ASE 2025 diyastol (yaşa göre e′) · ASE/EACVI 2025 strain ·
+   ESC/ERS 2022 PH · EACVI/ASE 2017 AS · EAE/ASE 2009 MS, PS · ASE 2017 yetersizlikler · IC-OS/ESC 2022 kardiyo-onkoloji ·
+   ESC 2021 amiloidoz · ASE 2020 sporcu. */
+const EK_OK = ['ok', 'Normal'], EK_H = ['1', 'Hafif'], EK_O = ['2', 'Orta'], EK_C = ['3', 'Ciddi'];
+const ekSex = (ctx) => (ctx && ctx.p && ctx.p.sex === 'K' ? 'K' : 'E');
+const ekX = (ctx, e, k) => (ekSex(ctx) === 'K' ? k : e);
+const ekAge = (ctx) => { const p = ctx.p || {}; const t = ctx.d && ctx.d.tarih; return p.by && t ? +String(t).slice(0, 4) - p.by : ageOf(p); };
+const ekN = (x, d = 1) => (x == null ? '—' : trn(Math.round(x * 10 ** d) / 10 ** d));
+const ekV = (d, k) => (isNum(d[k]) ? d[k] : null);
+const ekR = (v, lo, hi) => (v < lo ? ['1', 'Düşük'] : v > hi ? ['1', 'Yüksek'] : EK_OK);
+const ekBsa = (d) => bsaOf(d.boy, d.kilo);
+const ekLow = (s) => (/^.[A-ZÇĞİÖŞÜ0-9]/.test(s) ? s : s.charAt(0).toLocaleLowerCase('tr-TR') + s.slice(1));
+const ekUp = (s) => s.charAt(0).toLocaleUpperCase('tr-TR') + s.slice(1);
+/* hesaplananlar */
+const ekIdx = (d, k) => { const b = ekBsa(d), v = ekV(d, k); return b && v != null ? v / b : null; };
+const ekRwt = (d) => { const a = ekV(d, 'ekpw'), b = ekV(d, 'eklvidd'); return a && b ? 2 * a / b : null; };
+const ekLvmi = (d) => { const L = ekV(d, 'eklvidd'), I = ekV(d, 'ekivs'), P = ekV(d, 'ekpw'), b = ekBsa(d); if (!L || !I || !P || !b) return null; return (0.8 * 1.04 * ((I + L + P) ** 3 - L ** 3) / 1000 + 0.6) / b; };
+const ekGeo = (d, ctx) => { const m = ekLvmi(d), r = ekRwt(d); if (m == null || r == null) return null; const big = m > ekX(ctx, 115, 95), th = r > 0.42; return big ? (th ? 'konsantrik hipertrofi' : 'eksantrik hipertrofi') : th ? 'konsantrik yeniden şekillenme' : 'normal'; };
+const ekEcut = (ctx, w) => { const a = ekAge(ctx); const T = [[39, { s: 7, l: 10 }], [65, { s: 6, l: 8 }], [200, { s: 6, l: 7 }]]; if (a == null) return w === 's' ? 6 : 7; for (const [mx, c] of T) if (a <= mx) return c[w]; return w === 's' ? 6 : 7; };
+const ekEA = (d) => { const e = ekV(d, 'ekE'), a = ekV(d, 'ekA'); return e && a ? e / a : null; };
+const ekEE = (d) => { const e = ekV(d, 'ekE'), s = ekV(d, 'eksep'), l = ekV(d, 'eklat'); return e && s && l ? e / ((s + l) / 2) : null; };
+const ekRap = (d) => { const v = ekV(d, 'ekivc'); if (v == null || !d.ekivck) return null; const big = v > 21, col = d.ekivck === '≥ %50'; return !big && col ? 3 : big && !col ? 15 : 8; };
+const ekSpap = (d) => { const v = ekV(d, 'ektrv'), r = ekRap(d); return v && r != null ? Math.round(4 * v * v + r) : null; };
+const ekTS = (d) => { const t = ekV(d, 'ektapse'), s = ekSpap(d); return t && s ? t / s : null; };
+const ekMwt = (d) => { const a = ekV(d, 'ekivs'), b = ekV(d, 'ekpw'); return a == null && b == null ? null : Math.max(a || 0, b || 0); };
+const ekAbs = (d, k) => { const v = ekV(d, k); return v == null ? null : Math.abs(v); };
+function ekDia(d, ctx) {
+  const e = ekV(d, 'ekE'), es = ekV(d, 'eksep'), el = ekV(d, 'eklat'); if (e == null || es == null || el == null) return null;
+  const ea = ekEA(d), ee = ekEE(d), trv = ekV(d, 'ektrv'), sp = ekSpap(d), lavi = ekIdx(d, 'eklav');
+  const eRed = es < ekEcut(ctx, 's') || el < ekEcut(ctx, 'l'); const eeUp = ee >= 14 || e / es >= 15 || e / el >= 13;
+  const trUp = sp != null ? sp >= 35 : trv != null ? trv >= 2.8 : null; const n = [eRed, eeUp, trUp].filter((x) => x === true).length;
+  const sup = [lavi != null && lavi > 34 ? 'LAVi > 34' : null].filter(Boolean);
+  let g, l = 'warn';
+  if (eRed && eeUp && trUp) { g = `Sol atriyal basınç artmış, ${ea != null && ea >= 2 ? 'derece 3' : 'derece 2'} diyastolik disfonksiyon`; l = 'bad'; }
+  else if (!eRed && !eeUp && trUp !== true) { g = 'Normal diyastolik fonksiyon, LAP normal'; l = 'ok'; }
+  else if (eRed && !eeUp && trUp !== true && ea != null && ea <= 0.8) g = 'Derece 1 diyastolik disfonksiyon (gevşeme bozukluğu), LAP normal';
+  else g = `Belirsiz: üç ana ölçütten ${n}'i anormal${sup.length ? ' (ek bulgu: ' + sup.join(', ') + ')' : ''}`;
+  return { g, l, t: `e′ ${eRed ? 'azalmış' : 'normal'}, E/e′ ${eeUp ? 'artmış' : 'normal'}, TR/sPAB ${trUp == null ? 'ölçülmedi' : trUp ? 'artmış' : 'normal'} · ASE 2025` };
+}
+function ekPh(d) {
+  const v = ekV(d, 'ektrv'); if (v == null) return null; const sg = { A: [], B: [], C: [] }; const ph = d.ekphs || [];
+  if (ph.includes('RV/LV bazal oran > 1') || ekV(d, 'ekrvlvr') > 1) sg.A.push('RV/LV > 1'); if (ph.includes('Septum düzleşmesi (LVEI > 1,1)') || ekV(d, 'eklvei') > 1.1) sg.A.push('septum düzleşmesi');
+  const ts = ekTS(d); if (ts != null && ts < 0.55) sg.A.push('TAPSE/sPAB < 0,55');
+  const at = ekV(d, 'ekrvotat'); if ((at != null && at < 105) || d.eknotch === 'Var') sg.B.push('RVOT AT < 105 ms ya da çentik'); if (ekV(d, 'ekprv') > 2.2) sg.B.push('erken diyastolik PR > 2,2 m/s');
+  const pa = ekV(d, 'ekpa'), sn = ekV(d, 'eksin'); if (pa != null && pa > 25) sg.B.push('PA > 25 mm'); else if (pa && sn && pa > sn) sg.B.push('PA > aort kökü');
+  if (ekV(d, 'ekivc') > 21 && d.ekivck === '< %50') sg.C.push('IVC > 21 mm, kollaps azalmış'); if (ekV(d, 'ekraa') > 18) sg.C.push('RA alanı > 18 cm²');
+  const cats = Object.keys(sg).filter((k) => sg[k].length); const other = cats.length >= 2;
+  const p = v > 3.4 ? 'Yüksek' : v >= 2.9 ? (other ? 'Yüksek' : 'Orta') : other ? 'Orta' : 'Düşük';
+  return { p, t: `TR Vmax ${ekN(v)} m/s; ek bulgu ${cats.length ? cats.map((c) => c + ': ' + sg[c].join(', ')).join(' · ') : 'yok'} · ESC/ERS 2022` };
+}
+/* alan kurucu: hint referans metni, grade(v, ctx) → [sınıf, etiket] */
+const ekn = (k, label, unit, hint, grade, o = {}) => num(k, label, { unit, opt: true, hint: hint ? 'Referans: ' + hint : undefined, grade, ...o });
+const ekG = (a, b, c, inc) => (v) => (inc ? (v >= c ? EK_C : v >= b ? EK_O : v >= a ? EK_H : EK_OK) : (v <= c ? EK_C : v <= b ? EK_O : v <= a ? EK_H : EK_OK));
+const ekCalc = (k, label, fn) => calc(k, label, (ctx) => fn(ctx.d, ctx));
+const ekDarlik = ['Yok', 'Hafif', 'Orta', 'Ciddi'], ekYet = ['Yok', 'Eser', 'Hafif', 'Orta', 'Ciddi'];
+const ekYetVar = (k) => (d) => ['Hafif', 'Orta', 'Ciddi'].includes(d[k]);
+const ekDarVar = (k) => (d) => d[k] && d[k] !== 'Yok';
+const EK_ENDS = ['Nefes darlığı', 'Göğüs ağrısı', 'Çarpıntı', 'Senkop', 'Üfürüm', 'Hipertansiyon', 'Kalp yetersizliği izlemi', 'Kapak hastalığı izlemi', 'Spor öncesi tarama', 'Kemoterapi öncesi ya da izlem', 'Diğer'];
+const EK_MOD = ['Kardiyo-onkoloji', 'Amiloidoz', 'Spor kardiyolojisi', 'Pulmoner damar hastalıkları / PH'];
+const ekMod = (m) => (d) => d.ekileri === 'Evet' && (d.ekmod || []).includes(m);
+const EK_GLS = (o = {}) => ekn('ekgls', 'LV GLS', '%', 'normal −18\'den negatif · −16 ile −18 sınırda · −16\'dan pozitif anormal (ASE/EACVI 2025)', (v) => { const a = Math.abs(v); return a >= 18 ? EK_OK : a >= 16 ? ['1', 'Sınırda'] : ['2', 'Anormal']; }, { min: -35, max: 0, start: -19, steps: [0.1, 1], dec: 1, ...o });
+const EK_RVFWS = () => ekn('ekrvfws', 'RV serbest duvar strain', '%', 'mutlak E ≥ 20, K ≥ 21 · hafif 15–19 · orta 11–14 · ciddi < 11', (v, ctx) => { const a = Math.abs(v); return a < 11 ? EK_C : a < 15 ? EK_O : a < ekX(ctx, 20, 21) ? EK_H : EK_OK; }, { min: -40, max: 0, start: -24, steps: [0.5, 2], dec: 1 });
+/* --- ileri eko yorumları --- */
+function ekOnko(d) {
+  const z = d.ekonkz || 'Tedavi öncesi'; if (z === 'Tedavi öncesi') return { v: 'Başlangıç', t: 'LVEF ve GLS sonraki kontrollerde karşılaştırma için kaydedildi.', l: 'ok', pos: [], neg: [], rec: [] };
+  const ef = ekV(d, 'ekef'), ef0 = ekV(d, 'ekef0'); const a = ekAbs(d, 'ekgls0'), b = ekAbs(d, 'ekgls'); const gd = a && b ? (a - b) / a * 100 : null; const bio = d.ekonkb === 'Var';
+  if (ef == null || ef0 == null) return { v: 'Eksik', t: 'CTRCD sınıflaması için güncel ve başlangıç LVEF gerekir.', l: 'warn', pos: [], neg: [], rec: [] };
+  const drop = ef0 - ef, g15 = gd != null && gd > 15; let c = null;
+  if (ef < 40 && drop > 0) c = 'ciddi asemptomatik CTRCD (yeni LVEF < %40)';
+  else if (ef < 50 && ef >= 40 && drop >= 10) c = 'orta asemptomatik CTRCD (≥ 10 puan düşüşle LVEF %40–49)';
+  else if (ef < 50 && ef >= 40 && drop > 0 && (g15 || bio)) c = 'orta asemptomatik CTRCD (< 10 puan düşüşle LVEF %40–49, GLS ya da biyobelirteç ölçütüyle)';
+  else if (ef >= 50 && (g15 || bio)) c = 'hafif asemptomatik CTRCD (LVEF ≥ %50, ' + [g15 ? 'GLS relatif düşüşü > %15' : '', bio ? 'yeni biyobelirteç yükselişi' : ''].filter(Boolean).join(' ve ') + ')';
+  const t = `LVEF başlangıca göre ${drop > 0 ? ekN(drop, 0) + ' puan düşmüş' : 'düşmemiş'}${gd != null ? `, GLS relatif değişim %${ekN(gd, 0)}` : ''}. ${c ? 'Bulgular ' + c + ' ile uyumlu.' : 'Asemptomatik CTRCD ölçütü karşılanmıyor.'} IC-OS/ESC 2022.`;
+  return { v: c ? 'CTRCD' : 'CTRCD yok', t, l: c ? (/ciddi/.test(c) ? 'bad' : 'warn') : 'ok', pos: c ? ['Kardiyo-onkoloji: ' + c] : [], neg: c ? [] : ['Kardiyo-onkoloji: CTRCD ölçütü yok'], rec: gd != null && gd > 12 ? ['GLS relatif düşüşü %12\'yi aştığı için kardiyoprotektif tedavi düşünülebilir; bu ölçüt LVEF\'ten bağımsızdır (ASE/EACVI 2025).'] : [] };
+}
+function ekAmil(d, ctx) {
+  const w = ekMwt(d), wall = w != null && w >= 12; const dg = /derece [23]/.test((ekDia(d, ctx) || {}).g || '');
+  const low = ['eksps', 'eksep', 'ekaps'].every((k) => ekV(d, k) != null && ekV(d, k) < 5); const g = ekAbs(d, 'ekgls');
+  const n1 = [dg, low, g != null && g < 15].filter(Boolean).length; const r2 = ekV(d, 'ekivs') && ekV(d, 'ekpw') && ekV(d, 'eklvidd') ? (d.ekivs + d.ekpw) / d.eklvidd : null;
+  const sc = [[r2, (v) => v > 0.6, 3], [ekEE(d), (v) => v > 11, 1], [ekV(d, 'ektapse'), (v) => v <= 19, 2], [g, (v) => v <= 13, 1], [ekV(d, 'ekapex'), (v) => v > 2.9, 3]];
+  const miss = sc.filter((x) => x[0] == null).length; const score = sc.reduce((a, [v, f, p]) => a + (v != null && f(v) ? p : 0), 0); const met = wall && (n1 >= 2 || score >= 8);
+  const fl = []; if (ekV(d, 'ekapb') > 1) fl.push('apikal koruma'); if (ekV(d, 'eksapb') > 2.1) fl.push('septal apikal/bazal oran > 2,1'); const ef = ekV(d, 'ekef'); if (ef && g && ef / g > 4.1) fl.push('EF/GLS > 4,1');
+  if (ekV(d, 'ekrvw') >= 5) fl.push('RV duvar kalınlığı artmış'); if (d.ekper && d.ekper !== 'Yok') fl.push('perikardiyal efüzyon'); if (ekIdx(d, 'eklav') > 34 && ekV(d, 'ekraa') >= 19) fl.push('biatriyal genişleme'); (d.ekamr || []).forEach((x) => fl.push(ekLow(x)));
+  const t = `Duvar ${w == null ? 'girilmedi' : ekN(w, 0) + ' mm'}${w != null && !wall ? ' (< 12 mm)' : ''}; karakteristik bulgu ${n1}/3; çok parametreli skor ${score}/10${miss ? ` (${miss} bileşen eksik)` : ''}. Kırmızı bayrak: ${fl.length ? fl.join(', ') : 'yok'}. Eko ölçütü tek başına tanı koydurmaz; tanı ek testlerle konur. ESC 2021, ASE 2025.`;
+  return { v: met ? 'ESC 2021 eko ölçütü karşılanıyor' : 'ESC 2021 eko ölçütü karşılanmıyor', t, l: met ? 'bad' : fl.length ? 'warn' : 'ok',
+    pos: met ? ['Amiloidoz için ESC 2021 eko ölçütü karşılanıyor' + (fl.length ? ' (' + fl.join(', ') + ')' : '')] : fl.length ? ['Amiloidoz kırmızı bayrağı: ' + fl.join(', ')] : [], neg: met || fl.length ? [] : ['Amiloidoz için eko ölçütü ve kırmızı bayrak yok'], rec: met ? ['ESC 2021 tanı algoritmasına göre ileri değerlendirme önerilir.'] : [] };
+}
+function ekSpor(d, ctx) {
+  const out = [], pos = [], neg = [], rec = []; const w = ekMwt(d), lim = d.ekspe === 'Afrika kökenli' ? 15 : 13;
+  if (w != null) { if (w > 15) { out.push(`duvar ${ekN(w, 0)} mm: 15 mm üzerinde, kardiyomiyopati araştırılmalı`); pos.push('Sporcuda LV duvarı > 15 mm'); rec.push('Kardiyomiyopati açısından ileri test (ASE 2020).'); } else if (w > lim) { out.push(`duvar ${ekN(w, 0)} mm: gri bölge`); pos.push('Sporcuda LV duvar kalınlığı gri bölgede'); } else { out.push(`duvar ${ekN(w, 0)} mm: sporcu kalbiyle uyumlu`); neg.push('Duvar kalınlığı sporcu kalbiyle uyumlu'); } }
+  const ef = ekV(d, 'ekef'), g = ekAbs(d, 'ekgls'); const eRed = ekV(d, 'eksep') != null && ekV(d, 'eklat') != null && (d.eksep < ekEcut(ctx, 's') || d.eklat < ekEcut(ctx, 'l'));
+  if (ef != null && ef < 55) { const bad = eRed || d.ekbdh === 'Bölgesel bozukluk var' || (g != null && g < 15); out.push(ef < 45 ? `LVEF %${ekN(ef, 0)}: azalmış` : bad ? `LVEF %${ekN(ef, 0)}: patoloji lehine bulgularla birlikte` : `LVEF %${ekN(ef, 0)}: LV genişlemesi ve normal diyastolle fizyolojik olabilir`); if (ef < 45 || bad) pos.push('Sporcuda düşük-normal ya da azalmış LVEF, patoloji lehine bulgularla'); }
+  if (eRed) { out.push('e′ azalmış: patoloji şüphesi'); pos.push('Sporcuda e′ azalmış'); } else if (ekEA(d) > 2 && ekV(d, 'eklat') > 20) out.push('süpranormal diyastolik fonksiyon');
+  if (g != null) { if (g < 15) { out.push(`GLS %−${ekN(g)}: −15'ten pozitif, patoloji düşünülmeli`); pos.push('Sporcuda GLS −%15\'ten pozitif'); } else out.push(`GLS %−${ekN(g)}: sporcu aralığında`); }
+  const rvb = ekV(d, 'ekrvb'), lvd = ekV(d, 'eklvidd'); if (rvb != null && rvb >= 41) { if (lvd != null && lvd <= ekX(ctx, 58.4, 52.2)) { out.push('izole RV genişlemesi: patoloji şüphesi'); pos.push('Sporcuda izole RV genişlemesi'); rec.push('Nedeni belirsiz RV genişlemesinde KMR (ASE 2020).'); } else out.push('RV ve LV birlikte geniş: sporla uyumlu olabilir'); }
+  const ao = Math.max(ekV(d, 'eksin') || 0, ekV(d, 'ekasc') || 0); if (ao >= ekX(ctx, 40, 34)) { out.push(`aort ${ekN(ao, 0)} mm: sporcularda nadir`); pos.push(`Sporcuda aort ≥ ${ekX(ctx, 40, 34)} mm`); rec.push('Aort için EKG tetiklemeli BT ya da KMR (ASE 2020).'); }
+  if (ekV(d, 'ekncc') > 2 && ekV(d, 'ekcomp') < 5) { out.push('NC/C > 2 ve ince kompakt tabaka: non-kompaksiyon endişesi'); pos.push('Non-kompaksiyon endişesi'); rec.push('Non-kompaksiyon endişesinde KMR.'); }
+  return { v: pos.length ? 'Patoloji lehine bulgu var' : 'Sporcu kalbiyle uyumlu', t: ekUp(out.join('; ')) + '. ASE 2020.', l: pos.length ? 'warn' : 'ok', pos, neg, rec };
+}
+function ekPhMod(d) {
+  const pr = ekPh(d); const ra = ekV(d, 'ekraa'), ts = ekTS(d); const r = []; const RK = ['düşük', 'orta', 'yüksek'];
+  if (ra != null) r.push(['RA alanı', ra < 18 ? 0 : ra <= 26 ? 1 : 2]); if (ts != null) r.push(['TAPSE/sPAB', ts > 0.32 ? 0 : ts >= 0.19 ? 1 : 2]); r.push(['perikardiyal efüzyon', !d.ekper || d.ekper === 'Yok' ? 0 : ['Minimal', 'Hafif'].includes(d.ekper) ? 1 : 2]);
+  const lhd = ekIdx(d, 'eklav') > 34; const hi = pr && pr.p !== 'Düşük';
+  const t = `${pr ? 'Ekokardiyografik PH olasılığı ' + ekLow(pr.p) + ' (' + pr.t.replace(/ · ESC\/ERS 2022$/, '') + '). ' : 'PH olasılığı için TR Vmax gerekir. '}PAH tanılıysa risk bileşenleri: ${r.map(([n, x]) => n + ' ' + RK[x] + ' risk').join(', ')}.${lhd ? ' LAVi > 34 mL/m²: sol kalp hastalığına bağlı PH lehine bulgu.' : ''} ESC/ERS 2022.`;
+  return { v: pr ? 'PH olasılığı ' + ekLow(pr.p) : 'TR Vmax yok', t, l: !pr ? 'warn' : pr.p === 'Yüksek' ? 'bad' : pr.p === 'Orta' ? 'warn' : 'ok', pos: hi ? [`Ekokardiyografik PH olasılığı ${ekLow(pr.p)}`] : [], neg: pr && !hi ? ['Ekokardiyografik PH olasılığı düşük'] : [], rec: hi ? ['Orta ya da yüksek PH olasılığında ileri inceleme, gerekirse sağ kalp kateterizasyonu (ESC/ERS 2022).'] : [] };
+}
+const EK_MODFN = { 'Kardiyo-onkoloji': (d) => ekOnko(d), 'Amiloidoz': ekAmil, 'Spor kardiyolojisi': ekSpor, 'Pulmoner damar hastalıkları / PH': (d) => ekPhMod(d) };
+function ekSuggest(d, ctx) { const r = [];
+  const w = ekMwt(d); if (w != null && w >= 12) r.push('Amiloidoz (LV duvarı ≥ 12 mm)');
+  const p = ekPh(d); if (p && p.p !== 'Düşük') r.push('Pulmoner damar hastalıkları / PH (PH olasılığı ' + ekLow(p.p) + ')'); else if (ekV(d, 'ekrvb') >= 41) r.push('Pulmoner damar hastalıkları / PH (RV genişlemiş)');
+  if ((d.ekend || []).includes('Spor öncesi tarama')) r.push('Spor kardiyolojisi (endikasyon)'); if ((d.ekend || []).includes('Kemoterapi öncesi ya da izlem')) r.push('Kardiyo-onkoloji (endikasyon)');
+  return r; }
+/* --- ASE 2025 rapor standardı: özet ifadesi --- */
+const EK_VAL = [['av', 'aort'], ['mv', 'mitral'], ['tv', 'triküspit'], ['pv', 'pulmoner']];
+function ekOzet(d, ctx) {
+  const pos = [], neg = [], rec = [], crit = [], urg = []; const ef = ekV(d, 'ekef'), tap = ekV(d, 'ektapse');
+  const efG = ef != null ? EK_EFG(ef, ctx) : null;
+  const lvf = ef == null ? 'LV sistolik fonksiyonu değerlendirilemedi' : `LV sistolik fonksiyonu ${efG[0] === 'ok' ? 'normal' : ekLow(efG[1])} (LVEF %${ekN(ef, 0)}, biplan)`;
+  const tg = tap != null ? ekG(17, 12, 10)(tap) : null;
+  const rvf = tap == null ? 'RV fonksiyonu değerlendirilemedi' : `RV sistolik fonksiyonu ${tg[0] === 'ok' ? 'normal' : ekLow(tg[1]) + ' derecede azalmış'} (TAPSE ${ekN(tap, 0)} mm)`;
+  const sig = EK_VAL.filter(([v]) => (d['ekd' + v] && d['ekd' + v] !== 'Yok') || ['Orta', 'Ciddi'].includes(d['eky' + v]));
+  const valve = sig.length ? 'Anlamlı kapak hastalığı: ' + sig.map(([v, n]) => [d['ekd' + v] && d['ekd' + v] !== 'Yok' ? ekLow(d['ekd' + v]) + ' ' + n + ' darlığı' : '', ['Orta', 'Ciddi'].includes(d['eky' + v]) ? ekLow(d['eky' + v]) + ' ' + n + ' yetersizliği' : ''].filter(Boolean).join(', ')).join('; ') : 'Anlamlı kapak hastalığı yok';
+  const edvi = ekIdx(d, 'ekedv'), esvi = ekIdx(d, 'ekesv'); if ((edvi != null && edvi > ekX(ctx, 74, 61)) || (esvi != null && esvi > ekX(ctx, 31, 24))) pos.push(`LV hacimleri artmış (LVEDV indeksi ${ekN(edvi, 0)}, LVESV indeksi ${ekN(esvi, 0)} mL/m²)`);
+  const geo = ekGeo(d, ctx); if (geo && geo !== 'normal') pos.push('LV ' + geo);
+  if (d.ekbdh === 'Bölgesel bozukluk var') pos.push('Bölgesel duvar hareket bozukluğu' + (d.ekbdhnot ? ' (' + d.ekbdhnot + ')' : '')); else if (d.ekbdh) neg.push('Bölgesel duvar hareket bozukluğu yok');
+  const dia = ekDia(d, ctx); if (dia) { if (dia.l === 'ok') neg.push('Diyastolik fonksiyon normal'); else pos.push(dia.g); }
+  const lavi = ekIdx(d, 'eklav'); if (lavi != null) { const g = EK_LAVG(lavi); if (g[0] !== 'ok') pos.push(`Sol atriyum ${ekLow(g[1])} derecede genişlemiş (LAVi ${ekN(lavi, 0)} mL/m²)`); }
+  const rvb = ekV(d, 'ekrvb'); if (rvb != null && rvb >= 41) pos.push('RV genişlemiş'); else if (tg && tg[0] === 'ok') neg.push('RV boyut ve fonksiyonu normal');
+  const ao = [['eksin', 'Valsalva sinüsü'], ['ekstj', 'sinotübüler bileşke'], ['ekasc', 'çıkan aort']].filter(([k]) => { const v = ekV(d, k); return v != null && EK_AO[k](v, ctx)[0] !== 'ok'; });
+  if (ao.length) pos.push('Aort genişlemiş: ' + ao.map(([k, n]) => `${n} ${ekN(d[k], 0)} mm`).join(', '));
+  if (d.ekper && d.ekper !== 'Yok') pos.push(`${d.ekper} perikardiyal efüzyon`); else if (d.ekper) neg.push('Perikardiyal efüzyon yok');
+  const mods = d.ekileri === 'Evet' ? (d.ekmod || []) : [];
+  const ph = ekPh(d); if (ph && !mods.includes('Pulmoner damar hastalıkları / PH')) { if (ph.p === 'Düşük') neg.push('Ekokardiyografik PH olasılığı düşük'); else pos.push('Ekokardiyografik PH olasılığı ' + ekLow(ph.p)); }
+  mods.forEach((m) => { const e = EK_MODFN[m](d, ctx); pos.push(...e.pos); neg.push(...e.neg); rec.push(...e.rec); });
+  if (d.ektamp && d.ektamp !== 'Yok') crit.push('Kardiyak tamponad ' + (d.ektamp === 'Var' ? 'bulguları' : 'şüphesi'));
+  EK_VAL.forEach(([v, n]) => { if (d['ekd' + v] === 'Ciddi') crit.push(`Ciddi ${n} darlığı (yeni ya da akut ise)`); });
+  if (ef != null && ef < 30) urg.push('Ciddi LV disfonksiyonu (yeni ise)'); if (tap != null && tap <= 10) urg.push('Ciddi RV disfonksiyonu (yeni ise)'); if (d.ekper === 'Ciddi') urg.push('Büyük perikardiyal efüzyon (yeni ise)');
+  if ((d.ekend || []).includes('Nefes darlığı') && dia && (dia.l === 'ok' || /Derece 1/.test(dia.g))) rec.push('Efor dispnesi varsa diyastolik egzersiz stres eko düşünülebilir (ASE 2025).');
+  if (d.ekoneri) rec.push(d.ekoneri);
+  const cmp = !d.ekonc || d.ekonc === 'Önceki eko yok' ? 'Karşılaştırma için önceki eko yok' : `${d.ekonc === 'Önceki görüntüler incelendi' ? 'Önceki görüntüler' : 'Önceki rapor'} incelendi; ${d.ekdeg === 'Değişiklik var' ? 'değişiklik var' + (d.ekdegnot ? ': ' + d.ekdegnot : '') : 'belirgin değişiklik yok'}`;
+  const lim = d.ekkal === 'Kötü' || (d.ekpen || []).length;
+  const uq = (a) => [...new Set(a)];
+  const lines = [lvf, rvf, valve]; if (uq(pos).length) lines.push('Önemli bulgular: ' + uq(pos).map(ekLow).join('; ')); if (uq(neg).length) lines.push('Önemli negatif bulgular: ' + uq(neg).map(ekLow).join('; '));
+  lines.push(cmp); if (lim) lines.push('Görüntü kalitesi nedeniyle tanısal değer sınırlı' + ((d.ekpen || []).length ? ' (görüntülenemeyen: ' + d.ekpen.join(', ').toLocaleLowerCase('tr-TR') + ')' : ''));
+  if (crit.length) lines.push('Kritik sonuç: ' + crit.join('; ') + '. ' + (d.ekilet === 'Evet' ? 'İstemde bulunan ekibe iletildi' : 'İletildiği belgelenmeli'));
+  if (urg.length) lines.push('Acil bildirim gerektirebilir: ' + urg.join('; ') + (d.ekilet === 'Evet' ? '. İletildi' : ''));
+  return { lines, rec: uq(rec), crit: crit.length + urg.length };
+}
+const EK_EFG = (v, ctx) => (v < 30 ? ['3', 'Ciddi azalmış'] : v <= 40 ? ['2', 'Orta azalmış'] : v < ekX(ctx, 52, 54) ? ['1', 'Hafif azalmış'] : v > ekX(ctx, 72, 74) ? ['1', 'Normalin üstü'] : EK_OK);
+const EK_LAVG = (v) => (v > 48 ? EK_C : v >= 42 ? EK_O : v >= 35 ? EK_H : EK_OK);
+const ekAoG = (m, sd) => (v) => (v > m + 2 * sd ? ['1', 'Ort + 2 SS üstü'] : EK_OK);
+const EK_AO = { ekann: (v, ctx) => ekAoG(ekX(ctx, 26, 23), ekX(ctx, 3, 2))(v), eksin: (v, ctx) => ekAoG(ekX(ctx, 34, 30), 3)(v), ekstj: (v, ctx) => ekAoG(ekX(ctx, 29, 26), 3)(v), ekasc: (v, ctx) => ekAoG(ekX(ctx, 30, 27), 4)(v) };
+const ekOzetHTML = (p, ck, rec) => { const ctx = ctxOf(p, ck, rec); const o = ekOzet(rec.d, ctx); const d = rec.d;
+  const hd = `<p><b>Endikasyon:</b> ${esc([...(d.ekend || []).filter((x) => x !== 'Diğer'), d.ekenddig].filter(Boolean).join(', ') || 'belirtilmedi')} · <b>Ritim:</b> ${esc(d.ekritim || '—')}${isNum(d.nabiz) ? ', ' + d.nabiz + '/dk' : ''} · <b>TA:</b> ${isNum(d.ta_s) && isNum(d.ta_d) ? d.ta_s + '/' + d.ta_d + ' mmHg' : '—'} · <b>VYA:</b> ${ekBsa(d) ? trn(ekBsa(d)) + ' m²' : '—'} · <b>Görüntü kalitesi:</b> ${esc(ekLow(d.ekkal || '—'))}</p>`;
+  return `<h4>Özet</h4>${hd}${o.lines.map((x) => `<p${/^Kritik|^Acil/.test(x) ? ' class="flag" style="color:#B42318;font-weight:700"' : ''}>• ${esc(x)}.</p>`).join('')}${o.rec.length ? `<p><b>Öneriler:</b></p>${o.rec.map((x) => `<p>• ${esc(x.replace(/\.$/, ''))}.</p>`).join('')}` : ''}`; };
+const ekOzetText = (p, ck, rec) => { const ctx = ctxOf(p, ck, rec); const o = ekOzet(rec.d, ctx); const age = p.by && rec.d.tarih ? +String(rec.d.tarih).slice(0, 4) - p.by : ageOf(p);
+  return `${fileNo(p, ck)} dosya numaralı ${age != null ? age + ' yaşındaki ' : ''}${p.sex === 'K' ? 'kadın' : 'erkek'} hastaya ${fmtDate(rec.d.tarih) || fmtDate(todayISO())} tarihinde ${rec.d.ekileri === 'Evet' && (rec.d.ekmod || []).length ? 'temel ve ileri ekokardiyografi (' + rec.d.ekmod.join(', ') + ')' : 'temel ekokardiyografi'} yapıldı. ${o.lines.map((x) => x.replace(/\.$/, '')).join('. ')}.${o.rec.length ? ' Öneriler: ' + o.rec.map((x) => ekLow(x.replace(/\.$/, ''))).join('; ') + '.' : ''}`; };
+/* --- valf alanları --- */
+const ekValf = (v, ad, yapi, q) => [{ t: 'head', label: ad }, single('ekyp' + v, ad + ': yapı', yapi), single('ekd' + v, ad + ': darlık', ekDarlik), single('eky' + v, ad + ': yetersizlik', ekYet), ...q];
+const EKO_FORM = { k: 'eko', ad: 'Ekokardiyografi', tur: 'Tetkik raporu', ozet: ekOzetText, top: ekOzetHTML, steps: [
+  { ad: 'Çekim bilgileri', f: [date('tarih', 'Tarih'), text('ekistem', 'İstem yapan hekim', { line: true, opt: true, ph: 'Hekimin adı' }),
+    multi('ekend', 'Endikasyon', EK_ENDS), text('ekenddig', 'Diğer endikasyon', { line: true, ph: 'Endikasyonu yazın', when: (d) => (d.ekend || []).includes('Diğer') }),
+    num('boy', 'Boy', { unit: 'cm', min: 100, max: 230, start: 170, steps: [1, 5] }), num('kilo', 'Kilo', { unit: 'kg', min: 25, max: 220, start: 70, steps: [0.5, 5], dec: 1 }),
+    ekCalc('ekbsa', 'Vücut yüzey alanı', (d) => (ekBsa(d) ? { v: trn(ekBsa(d)) + ' m²', t: 'Mosteller formülü', l: 'ok' } : null)),
+    num('ta_s', 'Sistolik TA (çekim başında)', { unit: 'mmHg', min: 60, max: 260, start: 120, steps: [1, 10], opt: true }), num('ta_d', 'Diyastolik TA (çekim başında)', { unit: 'mmHg', min: 30, max: 160, start: 80, steps: [1, 10], opt: true }), num('nabiz', 'Nabız', { unit: '/dk', min: 25, max: 220, start: 70, steps: [1, 10], opt: true }),
+    single('ekritim', 'Ritim', ['Sinüs ritmi', 'Atriyal fibrilasyon', 'Diğer']), single('ekkal', 'Görüntü kalitesi', ['İyi', 'Orta', 'Kötü']),
+    multi('ekpen', 'Görüntülenemeyen pencere', ['Parasternal', 'Apikal', 'Subkostal', 'Suprasternal'], { opt: true }), single('ekcihaz', 'Cihaz / strain yazılımı', ['Vivid / EchoPAC', 'Epiq / QLAB', 'TOMTEC', 'Diğer'], { opt: true }),
+    single('ekonc', 'Önceki eko', ['Önceki eko yok', 'Önceki görüntüler incelendi', 'Yalnız önceki rapor incelendi']), single('ekdeg', 'Önceki ekoya göre', ['Belirgin değişiklik yok', 'Değişiklik var'], { when: (d) => d.ekonc && d.ekonc !== 'Önceki eko yok' }),
+    text('ekdegnot', 'Değişiklik', { line: true, ph: 'Neyin değiştiğini yazın', when: (d) => d.ekdeg === 'Değişiklik var' })] },
   { ad: 'Sol ventrikül', f: [{ t: 'head', label: 'Referans: ASE/EACVI 2015 (E: erkek, K: kadın)' },
-    ien('ielvidd', 'LVİDd', 'mm', 'E 42–58 · K 38–52', { min: 20, max: 90, start: 48, steps: [1, 5] }), ien('ielvids', 'LVİDs', 'mm', 'E 25–40 · K 22–35', { min: 10, max: 80, start: 32, steps: [1, 5] }),
-    ien('ieivs', 'İVS', 'mm', 'E 6–10 · K 6–9', { min: 3, max: 40, start: 9, steps: [1, 2] }), ien('iepw', 'Arka duvar', 'mm', 'E 6–10 · K 6–9', { min: 3, max: 40, start: 9, steps: [1, 2] }),
-    ien('iemwt', 'Maksimum duvar kalınlığı', 'mm', '≤ 12 (13–16 gri bölge)', { min: 3, max: 50, start: 10, steps: [1, 2] }), calc('iorwt', 'RWT (bağıl duvar kalınlığı)', C_IE_RWT), calc('iolvmi', 'LV kütle indeksi', C_IE_LVMI),
-    ien('ienc', 'NC / C oranı (sistol)', '', '≤ 2,0', { min: 0, max: 5, start: 1, steps: [0.1, 0.5], dec: 1 }),
-    ien('ielvedvi', 'LV EDV indeksi', 'mL/m²', 'E ≤ 74 · K ≤ 61', { min: 10, max: 250, start: 55, steps: [1, 5] }), ien('ielvesvi', 'LV ESV indeksi', 'mL/m²', 'E ≤ 31 · K ≤ 24', { min: 3, max: 200, start: 22, steps: [1, 5] }),
-    ien('ielvef2', 'LVEF, 2D biplan', '%', 'E 52–72 · K 54–74', { min: 5, max: 90, start: 60, steps: [1, 5] }), ien('ielvef3', 'LVEF, 3D', '%', null, { min: 5, max: 90, start: 60, steps: [1, 5] }),
-    ien('iegls', 'LV GLS', '%', '≈ −20', { min: -35, max: 0, start: -20, steps: [0.1, 1], dec: 1 }),
-    single('iebkb', 'Bölgesel kasılma bozukluğu', ['Yok', 'Var']), text('iebkbnot', 'Bölgesel kasılma bozukluğu: hangi segmentler', { line: true, ph: 'ör. inferior bazal, inferolateral', when: (d) => d.iebkb === 'Var' }),
-    calc('iogeo', 'Hesaplanan geometri', C_IE_GEO), single('iegeo', 'Geometri', ['Normal', 'Konsantrik yeniden şekillenme', 'Konsantrik hipertrofi', 'Eksantrik hipertrofi'])] },
-  { ad: 'Diyastolik fonksiyon ve sol atriyum', f: [{ t: 'head', label: 'Referans: ASE/EACVI 2016' },
-    ien('iemE', 'Mitral E', 'cm/s', null, { min: 10, max: 250, start: 80, steps: [1, 10] }), ien('iemA', 'Mitral A', 'cm/s', null, { min: 10, max: 250, start: 60, steps: [1, 10] }), calc('ioea', 'E/A', C_IE_EA),
-    ien('iesep', 'Septal e′', 'cm/s', '≥ 7', { min: 1, max: 30, start: 9, steps: [1, 2] }), ien('ielat', 'Lateral e′', 'cm/s', '≥ 10', { min: 1, max: 35, start: 12, steps: [1, 2] }), calc('ioee', 'Ortalama E/e′', C_IE_EE),
-    ien('ietrv', 'TR Vmax', 'm/s', '≤ 2,8', { min: 0.5, max: 6, start: 2.4, steps: [0.1, 0.5], dec: 1 }),
-    ien('ielavi', 'LAVİ', 'mL/m²', '≤ 34', { min: 5, max: 150, start: 28, steps: [1, 5] }), ien('ielad', 'LA çapı', 'mm', 'E 30–40 · K 27–38', { min: 15, max: 80, start: 35, steps: [1, 5] }),
-    single('iedf', 'Diyastolik fonksiyon', ['Normal', 'Belirsiz', 'Diyastolik disfonksiyon', 'Değerlendirilemedi']), single('iedfevre', 'Diyastolik disfonksiyon evresi', ['Evre 1', 'Evre 2', 'Evre 3'], { when: (d) => d.iedf === 'Diyastolik disfonksiyon' })] },
-  { ad: 'Sağ ventrikül ve sağ atriyum', f: [{ t: 'head', label: 'Referans: ASE sağ kalp kılavuzu 2025' },
-    ien('ierv1', 'RV bazal çap', 'mm', '< 41', { min: 15, max: 80, start: 36, steps: [1, 5] }), ien('ierv2', 'RV orta çap', 'mm', '< 35', { min: 10, max: 70, start: 30, steps: [1, 5] }),
-    ien('ierv3', 'RV boyu', 'mm', '< 82', { min: 40, max: 130, start: 72, steps: [1, 5] }), ien('ierv4', 'RV duvar kalınlığı', 'mm', '< 5', { min: 1, max: 15, start: 4, steps: [0.5, 1], dec: 1 }),
-    ien('iera', 'RA alanı', 'cm²', '< 19', { min: 5, max: 60, start: 15, steps: [0.5, 2], dec: 1 }), ien('ietapse', 'TAPSE', 'mm', '> 17', { min: 3, max: 40, start: 22, steps: [1, 5] }),
-    ien('iervs', 'RV S′', 'cm/s', '> 9,5', { min: 2, max: 25, start: 12, steps: [0.5, 2], dec: 1 }), ien('iefac', 'RV FAC', '%', '> 35', { min: 5, max: 75, start: 45, steps: [1, 5] }),
-    ien('ierfws', 'RV serbest duvar strain (mutlak)', '%', '> 20', { min: 0, max: 45, start: 25, steps: [0.5, 2], dec: 1 }), ien('iervgls', 'RV GLS, 6 segment (mutlak)', '%', '> 17', { min: 0, max: 40, start: 22, steps: [0.5, 2], dec: 1 }),
-    ien('ierv3d', 'RV 3D EF', '%', '> 45', { min: 10, max: 80, start: 55, steps: [1, 5] }), ien('iervlv', 'RV / LV bazal çap oranı', '', '≤ 1,0', { min: 0.3, max: 2.5, start: 0.8, steps: [0.05, 0.1], dec: 2 }),
-    ien('iervotl', 'RVOT uzun eksen', 'mm/m²', null, { min: 5, max: 40, start: 15, steps: [0.5, 2], dec: 1 }), ien('iervots', 'RVOT kısa eksen', 'mm/m²', null, { min: 5, max: 40, start: 15, steps: [0.5, 2], dec: 1 })] },
-  { ad: 'Pulmoner basınç ve hemodinami', f: [{ t: 'head', label: 'Referans: ASE 2025, ESC/ERS 2022. TR Vmax diyastolik fonksiyon bölümünde girilir.' },
-    ien('ieivc', 'IVC çapı', 'mm', '≤ 21', { min: 5, max: 40, start: 18, steps: [1, 5] }), ien('ieivck', 'IVC kollapsı', '%', '≥ %50', { min: 0, max: 100, start: 50, steps: [5, 10] }),
-    single('ierap', 'Tahmini RAP (mmHg)', ['3', '8', '15', '20']), calc('iospap', 'sPAP', C_IE_SPAP),
-    ien('iepaat', 'PAAT (RVOT)', 'ms', '> 105', { min: 30, max: 200, start: 120, steps: [1, 10] }), single('iecentik', 'RVOT midsistolik çentik', ['Yok', 'Var']),
-    ien('iepr', 'PR erken diyastol hızı', 'm/s', '< 2,2', { min: 0.3, max: 5, start: 1.5, steps: [0.1, 0.5], dec: 1 }), ien('iepa', 'Ana pulmoner arter çapı', 'mm', '≤ 25', { min: 10, max: 60, start: 22, steps: [1, 5] }),
-    ien('ieei', 'LV eksantrisite indeksi', '', '≤ 1,1', { min: 0.5, max: 3, start: 1, steps: [0.1, 0.2], dec: 1 }), single('ieivsep', 'İV septum', ['Normal', 'Düzleşme']), calc('iots', 'TAPSE / sPAP', C_IE_TS),
-    single('ieperi', 'Perikardiyal efüzyon', ['Yok', 'Minimal', 'Orta', 'Büyük']),
-    single('iephi', 'PH eko işareti (≥ 2 kategori)', ['Yok', 'Var']), single('iepho', 'Eko PH olasılığı', ['Düşük', 'Orta', 'Yüksek']), single('iesant', 'Şant', ['Yok', 'Araştırıldı (salin kontrast)', 'Var'])] },
-  { ad: 'Kapaklar, aort, koroner çıkışlar', f: [
-    ...IE_VALV.flatMap(([k, ad]) => [single('iey' + k, ad + ' yetersizliği', ['Yok', 'Hafif', 'Orta', 'Ciddi']), single('ied' + k, ad + ' darlığı', ['Yok', 'Var']), text('iedn' + k, ad + ' darlığı: gradyan / ayrıntı', { line: true, ph: 'ör. ortalama gradyan 12 mmHg, AVA 1,1 cm²', when: (d) => d['ied' + k] === 'Var' })]),
-    text('ieprotez', 'Protez / diğer', { line: true, opt: true, ph: 'Protez kapak ya da diğer bulgu' }),
-    ien('ievals', 'Valsalva sinüsü', 'mm', 'E ≤ 40 · K ≤ 34', { min: 15, max: 70, start: 32, steps: [1, 5] }), ien('ieasc', 'Asendan aort', 'mm', null, { min: 15, max: 70, start: 30, steps: [1, 5] }),
-    single('ieaok', 'Aort kapağı', ['Triküspit', 'Biküspit']), multi('iekor', 'Koroner çıkışlar', ['Sol görüldü', 'Sağ görüldü'])] },
-  { ad: 'Sonuç ve öneri', f: [single('iegenel', 'Genel değerlendirme', ['Normal', 'Fizyolojik uyum (sporcu kalbi)', 'Gri bölge', 'Anormal']), text('iesonuc', 'Sonuç / yorum', { ph: 'Sonuç ve yorum' }),
-    multi('ieoneri', 'Öneri', ['Kontrol tetkiki', 'KMR', 'Stres eko', 'Sağ kalp kateterizasyonu', 'Konsültasyon']),
-    text('iekontrol', 'Kontrol tetkiki ne zaman', { line: true, w: 260, ph: 'ör. 3 ay sonra', when: (d) => (d.ieoneri || []).includes('Kontrol tetkiki') }),
-    text('iekons', 'Konsültasyon: hangi bölüm', { line: true, ph: 'Bölümü yazın', when: (d) => (d.ieoneri || []).includes('Konsültasyon') }), text('oneriler', 'Diğer öneriler (her satıra bir öneri; özetin sonunda büyük harfle numaralı yazılır)', { opt: true, ph: 'ör.\nCoversyl 5 1x1\nLipid kontrolü' })] },
-], sum: (d) => [d.iegenel, isNum(d.ielvef2) ? 'LVEF %' + d.ielvef2 : '', isNum(d.iegls) ? 'GLS ' + trn(d.iegls) + '%' : '', ieSpap(d) != null ? 'sPAP ' + ieSpap(d) + ' mmHg' : ''].filter(Boolean).join(' · ') };
+    ekn('eklvidd', 'LVİDd', 'mm', 'E 42,0–58,4 · K 37,8–52,2', (v, c) => ekR(v, ekX(c, 42, 37.8), ekX(c, 58.4, 52.2)), { min: 20, max: 90, start: 48, steps: [1, 5] }),
+    ekn('eklvids', 'LVİDs', 'mm', 'E 25,0–39,8 · K 21,6–34,8', (v, c) => ekR(v, ekX(c, 25, 21.6), ekX(c, 39.8, 34.8)), { min: 10, max: 80, start: 32, steps: [1, 5] }),
+    ekn('ekivs', 'IVSd', 'mm', 'E 6–10 · K 6–9', (v, c) => ekR(v, 6, ekX(c, 10, 9)), { min: 3, max: 40, start: 9, steps: [1, 2] }),
+    ekn('ekpw', 'Arka duvar (PWd)', 'mm', 'E 6–10 · K 6–9', (v, c) => ekR(v, 6, ekX(c, 10, 9)), { min: 3, max: 40, start: 9, steps: [1, 2] }),
+    ekn('ekedv', 'LVEDV (biplan)', 'mL', null, null, { min: 20, max: 500, start: 110, steps: [1, 10] }), ekn('ekesv', 'LVESV (biplan)', 'mL', null, null, { min: 5, max: 400, start: 45, steps: [1, 10] }),
+    ekCalc('ekedvi', 'LVEDV indeksi', (d, c) => { const v = ekIdx(d, 'ekedv'); if (v == null) return null; const g = ekR(v, ekX(c, 34, 29), ekX(c, 74, 61)); return { v: ekN(v, 0) + ' mL/m²', t: 'Referans ' + ekX(c, 'E 34–74', 'K 29–61'), l: g[0] === 'ok' ? 'ok' : 'warn' }; }),
+    ekCalc('ekesvi', 'LVESV indeksi', (d, c) => { const v = ekIdx(d, 'ekesv'); if (v == null) return null; const g = ekR(v, ekX(c, 11, 8), ekX(c, 31, 24)); return { v: ekN(v, 0) + ' mL/m²', t: 'Referans ' + ekX(c, 'E 11–31', 'K 8–24'), l: g[0] === 'ok' ? 'ok' : 'warn' }; }),
+    ekn('ekef', 'LVEF (biplan)', '%', 'E 52–72 · K 54–74 · hafif 41–51/53 · orta 30–40 · ciddi < 30', EK_EFG, { min: 5, max: 90, start: 60, steps: [1, 5] }),
+    ekCalc('ekrwt', 'RWT', (d) => { const r = ekRwt(d); return r == null ? null : { v: ekN(r, 2), t: '2 × PW / LVİDd · referans ≤ 0,42', l: r > 0.42 ? 'warn' : 'ok' }; }),
+    ekCalc('eklvmi', 'LV kütle indeksi (lineer)', (d, c) => { const m = ekLvmi(d); return m == null ? null : { v: ekN(m, 0) + ' g/m²', t: 'Referans ' + ekX(c, 'E 49–115', 'K 43–95'), l: m > ekX(c, 115, 95) ? 'warn' : 'ok' }; }),
+    ekCalc('ekgeo', 'Geometri', (d, c) => { const g = ekGeo(d, c); return g ? { v: ekUp(g), t: 'RWT ve kütle indeksine göre', l: g === 'normal' ? 'ok' : 'warn' } : null; }),
+    single('ekbdh', 'Bölgesel duvar hareketi', ['Normal', 'Bölgesel bozukluk var']), text('ekbdhnot', 'Bozukluk olan segmentler', { line: true, ph: 'ör. inferior bazal, inferolateral', when: (d) => d.ekbdh === 'Bölgesel bozukluk var' })] },
+  { ad: 'Diyastolik fonksiyon ve sol atriyum', f: [{ t: 'head', label: 'Referans: ASE 2025 (yaşa göre e′), ASE/EACVI 2015 (LA)' },
+    ekn('ekE', 'Mitral E', 'cm/s', null, null, { min: 10, max: 250, start: 75, steps: [1, 10] }), ekn('ekA', 'Mitral A', 'cm/s', null, null, { min: 10, max: 250, start: 65, steps: [1, 10] }),
+    ekCalc('ekea', 'E/A', (d) => { const r = ekEA(d); return r == null ? null : { v: ekN(r, 1), t: '≤ 0,8 ya da ≥ 2 anlamlı', l: r <= 0.8 || r >= 2 ? 'warn' : 'ok' }; }),
+    ekn('eksep', 'e′ septal', 'cm/s', 'yaşa göre: 20–39 ≥ 7 · 40–65 ≥ 6 · > 65 ≥ 6', (v, c) => (v < ekEcut(c, 's') ? ['1', 'Azalmış'] : EK_OK), { min: 1, max: 30, start: 8, steps: [0.5, 2], dec: 1 }),
+    ekn('eklat', 'e′ lateral', 'cm/s', 'yaşa göre: 20–39 ≥ 10 · 40–65 ≥ 8 · > 65 ≥ 7', (v, c) => (v < ekEcut(c, 'l') ? ['1', 'Azalmış'] : EK_OK), { min: 1, max: 35, start: 10, steps: [0.5, 2], dec: 1 }),
+    ekCalc('ekee', 'Ortalama E/e′', (d) => { const r = ekEE(d); return r == null ? null : { v: ekN(r, 1), t: 'referans < 14', l: r >= 14 ? 'warn' : 'ok' }; }),
+    ekn('eklav', 'LA hacmi (biplan)', 'mL', null, null, { min: 10, max: 300, start: 55, steps: [1, 5] }),
+    ekCalc('eklavi', 'LA hacim indeksi', (d) => { const v = ekIdx(d, 'eklav'); if (v == null) return null; const g = EK_LAVG(v); return { v: ekN(v, 0) + ' mL/m²', t: '16–34 · hafif 35–41 · orta 42–48 · ciddi > 48' + (g[0] !== 'ok' ? ' · ' + g[1] : ''), l: g[0] === 'ok' ? 'ok' : g[0] === '1' ? 'warn' : 'bad' }; }),
+    ekn('ektrv', 'TR Vmax', 'm/s', '< 2,8 · hafif 2,8–3,1 · orta 3,2–3,5 · ciddi ≥ 3,6 (sPAB ve diyastolik algoritmada kullanılır)', ekG(2.8, 3.2, 3.6, true), { min: 0.5, max: 6, start: 2.4, steps: [0.1, 0.5], dec: 1 }),
+    ekCalc('ekdia', 'Diyastolik fonksiyon (ASE 2025)', (d, c) => { const r = ekDia(d, c); return r ? { v: r.g, t: r.t, l: r.l } : null; })] },
+  { ad: 'Sağ kalp ve pulmoner basınç', f: [{ t: 'head', label: 'Referans: ASE 2025 sağ kalp kılavuzu, ESC/ERS 2022' },
+    ekn('ekrvb', 'RV bazal çap', 'mm', '< 41 · hafif 41–44 · orta 45–49 · ciddi > 49', ekG(41, 45, 50, true), { min: 15, max: 80, start: 36, steps: [1, 5] }),
+    ekn('ekrvm', 'RV orta çap', 'mm', '< 35 · hafif 35–38 · orta 39–42 · ciddi > 42', ekG(35, 39, 43, true), { min: 10, max: 70, start: 29, steps: [1, 5] }),
+    ekn('ekrvw', 'RV serbest duvar kalınlığı', 'mm', '< 5', ekG(5, 7.1, 9.1, true), { min: 1, max: 15, start: 4, steps: [0.5, 1], dec: 1 }),
+    ekn('ektapse', 'TAPSE', 'mm', '> 17 · hafif 13–17 · orta 11–12 · ciddi ≤ 10', ekG(17, 12.9, 10), { min: 3, max: 40, start: 22, steps: [1, 5] }),
+    ekn('eksp', 'RV S′ (doku Doppler)', 'cm/s', '> 9,5 · hafif 7,2–9,5 · orta 5,1–7,1 · ciddi ≤ 5', ekG(9.5, 7.19, 5), { min: 2, max: 25, start: 12, steps: [0.5, 2], dec: 1 }),
+    ekn('ekfac', 'RV FAC', '%', '> 35 · hafif 30–35 · orta 23–29 · ciddi ≤ 22', ekG(35, 29, 22), { min: 5, max: 75, start: 45, steps: [1, 5] }),
+    ekn('ekraa', 'RA alanı', 'cm²', '< 19 · hafif 19–22 · orta 23–24 · ciddi > 24', ekG(19, 22.1, 24.1, true), { min: 5, max: 60, start: 15, steps: [0.5, 2], dec: 1 }),
+    ekn('ekivc', 'IVC çapı', 'mm', '≤ 21', (v) => (v > 21 ? ['1', 'Geniş'] : EK_OK), { min: 5, max: 40, start: 17, steps: [1, 5] }), single('ekivck', 'IVC solunumla kollaps', ['≥ %50', '< %50']),
+    ekCalc('ekrap', 'Tahmini RAP', (d) => { const r = ekRap(d); return r == null ? null : { v: r + ' mmHg', t: 'IVC çapı ve kollapsına göre', l: r === 3 ? 'ok' : 'warn' }; }),
+    ekCalc('ekspap', 'sPAB', (d) => { const s = ekSpap(d); if (s == null) return null; const g = ekG(35, 50, 70, true)(s); return { v: s + ' mmHg', t: '4 × TR Vmax² + RAP · ≤ 34 · hafif 35–49 · orta 50–69 · ciddi ≥ 70', l: g[0] === 'ok' ? 'ok' : g[0] === '1' ? 'warn' : 'bad' }; }),
+    ekCalc('ekts', 'TAPSE / sPAB', (d) => { const r = ekTS(d); return r == null ? null : { v: ekN(r, 2) + ' mm/mmHg', t: 'PH ek bulgusu < 0,55', l: r < 0.55 ? 'warn' : 'ok' }; }),
+    ekn('ekrvotat', 'RVOT akselerasyon zamanı', 'ms', '> 105 · hafif 80–105 · orta 60–79 · ciddi ≤ 60', ekG(105, 79, 60), { min: 30, max: 200, start: 120, steps: [1, 10] }),
+    single('eknotch', 'RVOT sistol ortası çentik', ['Yok', 'Var'], { opt: true }), ekn('ekpa', 'Ana pulmoner arter çapı', 'mm', '≤ 25', (v) => (v > 25 ? ['1', 'Geniş'] : EK_OK), { min: 10, max: 60, start: 22, steps: [1, 5] }),
+    multi('ekphs', 'Diğer PH bulguları', ['RV/LV bazal oran > 1', 'Septum düzleşmesi (LVEI > 1,1)'], { opt: true }),
+    ekCalc('ekpho', 'Ekokardiyografik PH olasılığı', (d) => { const r = ekPh(d); return r ? { v: r.p, t: r.t, l: r.p === 'Düşük' ? 'ok' : r.p === 'Orta' ? 'warn' : 'bad' } : null; })] },
+  { ad: 'Aort ve kapaklar', f: [{ t: 'head', label: 'Aort kökü: ASE/EACVI 2015 (ortalama ± SS; "ort + 2 SS üstü" yaklaşık üst sınırdır)' },
+    ekn('ekann', 'Aort anulusu', 'mm', 'E 26 ± 3 · K 23 ± 2', EK_AO.ekann, { min: 10, max: 40, start: 23, steps: [1, 2] }), ekn('eksin', 'Valsalva sinüsü', 'mm', 'E 34 ± 3 · K 30 ± 3', EK_AO.eksin, { min: 15, max: 70, start: 32, steps: [1, 5] }),
+    ekn('ekstj', 'Sinotübüler bileşke', 'mm', 'E 29 ± 3 · K 26 ± 3', EK_AO.ekstj, { min: 15, max: 70, start: 28, steps: [1, 5] }), ekn('ekasc', 'Proksimal çıkan aort', 'mm', 'E 30 ± 4 · K 27 ± 4', EK_AO.ekasc, { min: 15, max: 70, start: 30, steps: [1, 5] }),
+    ...ekValf('av', 'Aort kapağı', ['Normal üç yaprakçık', 'Sklerotik', 'Kalsifik', 'Biküspit', 'Protez'], [
+      ekn('ekavmax', 'AS Vmax', 'm/s', '≤ 2,5 skleroz · 2,6–2,9 hafif · 3,0–3,9 orta · ≥ 4 ciddi (EACVI/ASE 2017)', (v) => (v >= 4 ? EK_C : v >= 3 ? EK_O : v > 2.5 ? EK_H : ['ok', 'Skleroz düzeyi']), { min: 0.5, max: 7, start: 2.5, steps: [0.1, 0.5], dec: 1, when: ekDarVar('ekdav') }),
+      ekn('ekavmg', 'AS ortalama gradyan', 'mmHg', '< 20 hafif · 20–39 orta · ≥ 40 ciddi', (v) => (v >= 40 ? EK_C : v >= 20 ? EK_O : EK_H), { min: 1, max: 120, start: 20, steps: [1, 5], when: ekDarVar('ekdav') }),
+      ekn('ekava', 'AVA (süreklilik)', 'cm²', '> 1,5 hafif · 1,0–1,5 orta · < 1,0 ciddi', (v) => (v < 1 ? EK_C : v <= 1.5 ? EK_O : EK_H), { min: 0.2, max: 4, start: 1.2, steps: [0.1, 0.5], dec: 1, when: ekDarVar('ekdav') }),
+      ekn('ekdvi', 'Hız oranı (DVI)', '', '> 0,50 hafif · 0,25–0,50 orta · < 0,25 ciddi', (v) => (v < 0.25 ? EK_C : v <= 0.5 ? EK_O : EK_H), { min: 0.05, max: 1, start: 0.4, steps: [0.01, 0.05], dec: 2, when: ekDarVar('ekdav') }),
+      ekn('ekarvc', 'AR vena kontrakta', 'mm', '< 3 hafif · 3–6 orta · > 6 ciddi (ASE 2017)', (v) => (v > 6 ? EK_C : v >= 3 ? EK_O : EK_H), { min: 0.5, max: 15, start: 3, steps: [0.5, 1], dec: 1, when: ekYetVar('ekyav') }),
+      ekn('ekarpht', 'AR basınç yarılanma zamanı', 'ms', '> 500 hafif · 200–500 orta · < 200 ciddi', (v) => (v < 200 ? EK_C : v <= 500 ? EK_O : EK_H), { min: 50, max: 1000, start: 400, steps: [10, 50], when: ekYetVar('ekyav') })]),
+    ...ekValf('mv', 'Mitral kapak', ['Normal', 'Miksomatöz / prolapsus', 'Romatizmal', 'Anüler kalsifikasyon', 'Protez / onarım'], [
+      ekn('ekmva', 'MVA (planimetri)', 'cm²', '> 1,5 hafif · 1,0–1,5 orta · < 1,0 ciddi (EAE/ASE 2009)', (v) => (v < 1 ? EK_C : v <= 1.5 ? EK_O : EK_H), { min: 0.3, max: 6, start: 1.5, steps: [0.1, 0.5], dec: 1, when: ekDarVar('ekdmv') }),
+      ekn('ekmvmg', 'Mitral ortalama gradyan', 'mmHg', '< 5 hafif · 5–10 orta · > 10 ciddi', (v) => (v > 10 ? EK_C : v >= 5 ? EK_O : EK_H), { min: 1, max: 40, start: 5, steps: [1, 2], when: ekDarVar('ekdmv') }),
+      ekn('ekmrvc', 'MR vena kontrakta', 'mm', '< 3 hafif · ≥ 7 ciddi (ASE 2017)', (v) => (v >= 7 ? EK_C : v >= 3 ? EK_O : EK_H), { min: 0.5, max: 15, start: 3, steps: [0.5, 1], dec: 1, when: ekYetVar('ekymv') }),
+      ekn('ekmreroa', 'MR EROA (PISA)', 'cm²', '< 0,20 hafif · 0,20–0,39 orta · ≥ 0,40 ciddi', (v) => (v >= 0.4 ? EK_C : v >= 0.2 ? EK_O : EK_H), { min: 0.02, max: 1.5, start: 0.2, steps: [0.01, 0.05], dec: 2, when: ekYetVar('ekymv') }),
+      ekn('ekmrrvol', 'MR regürjitan hacim', 'mL', '< 30 hafif · 30–59 orta · ≥ 60 ciddi', (v) => (v >= 60 ? EK_C : v >= 30 ? EK_O : EK_H), { min: 1, max: 200, start: 30, steps: [1, 5], when: ekYetVar('ekymv') })]),
+    ...ekValf('tv', 'Triküspit kapak', ['Normal', 'Anüler dilatasyon', 'Cihaz lead ilişkili', 'Romatizmal', 'Protez / onarım'], [
+      ekn('ektrvc', 'TR vena kontrakta', 'mm', '< 3 hafif · 3–6,9 orta · ≥ 7 ciddi (ASE 2017)', (v) => (v >= 7 ? EK_C : v >= 3 ? EK_O : EK_H), { min: 0.5, max: 20, start: 3, steps: [0.5, 1], dec: 1, when: ekYetVar('ekytv') }),
+      ekn('ektreroa', 'TR EROA (PISA)', 'cm²', '< 0,20 hafif · 0,20–0,39 orta · ≥ 0,40 ciddi', (v) => (v >= 0.4 ? EK_C : v >= 0.2 ? EK_O : EK_H), { min: 0.02, max: 2, start: 0.2, steps: [0.01, 0.05], dec: 2, when: ekYetVar('ekytv') })]),
+    ...ekValf('pv', 'Pulmoner kapak', ['Normal', 'Displastik', 'Protez'], [
+      ekn('ekpvmax', 'Pulmoner Vmax', 'm/s', '< 3 hafif · 3–4 orta · > 4 ciddi (EAE/ASE 2009)', (v) => (v > 4 ? EK_C : v >= 3 ? EK_O : EK_H), { min: 0.5, max: 7, start: 2, steps: [0.1, 0.5], dec: 1, when: ekDarVar('ekdpv') })])] },
+  { ad: 'Perikard ve diğer bulgular', f: [single('ekper', 'Perikardiyal efüzyon', ['Yok', 'Minimal', 'Hafif', 'Orta', 'Ciddi']), single('ektamp', 'Tamponad bulgusu', ['Yok', 'Şüpheli', 'Var'], { when: (d) => d.ekper && d.ekper !== 'Yok' }),
+    single('ekias', 'İnteratriyal septum', ['Normal', 'Anevrizmatik', 'PFO şüphesi', 'ASD']), multi('ekext', 'Ekstrakardiyak bulgu', ['Plevral efüzyon', 'Asit'], { opt: true }), text('ekdiger', 'Diğer bulgu', { opt: true, ph: 'Kitle, trombüs, cihaz vb.' })] },
+  { ad: 'İleri EKO', f: [{ norep: true, ...ekCalc('eksug', 'Temel bulgulara göre öneri', (d, c) => { const r = ekSuggest(d, c); return r.length ? { v: r.join(' · '), t: 'Öneri yalnızca yol göstericidir', l: 'warn' } : { v: 'Temel bulgulara göre özel öneri yok', t: '', l: 'ok' }; }) },
+    single('ekileri', 'İleri EKO\'ya geçilsin mi?', ['Hayır', 'Evet'], { hint: 'Hayır seçilirse rapor temel eko olarak kalır. Evet seçilirse seçilen modüllerin ölçümleri temel ölçümlerin üzerine eklenir.' }),
+    multi('ekmod', 'İleri EKO endikasyonu / modül', EK_MOD, { when: (d) => d.ekileri === 'Evet', hint: 'Kalp yetersizliği, kapak hastalığı, iskemik kalp hastalığı ve kontrast modülleri sonraki sürümde eklenecek.' })] },
+  { ad: 'İleri EKO · Kardiyo-onkoloji', when: ekMod('Kardiyo-onkoloji'), f: [{ t: 'head', label: 'IC-OS/ESC 2022 CTRCD tanımları · ASE/EACVI 2025 strain, Bölüm 4B: antrasiklin öncesi her hastada başlangıç strain; tedaviden hemen sonra ve başlangıç anormalse tedavi ortasında tekrar.' },
+    multi('ekonkt', 'Tedavi', ['Antrasiklin', 'HER2 hedefli', 'İmmün kontrol noktası inhibitörü', 'VEGF inhibitörü', 'Göğüs radyoterapisi', 'Diğer']),
+    single('ekonkz', 'Değerlendirme zamanı', ['Tedavi öncesi', 'Tedavi sırasında', 'Tedavi sonu', 'Uzun dönem izlem']), single('ekonkb', 'Yeni biyobelirteç yükselişi', ['Yok', 'Var', 'Bakılmadı'], { hint: 'Troponin > 99. persentil, BNP ≥ 35 pg/mL, NT-proBNP ≥ 125 pg/mL ya da başlangıca göre anlamlı artış' }),
+    ekn('ekef3', '3B LVEF', '%', 'mümkünse 3B tercih edilir (ASE/EACVI 2015); sınıflama 2B LVEF ile yapılır', null, { min: 5, max: 90, start: 60, steps: [1, 5] }), EK_GLS(),
+    ekn('ekef0', 'Başlangıç LVEF (2B)', '%', null, null, { min: 5, max: 90, start: 60, steps: [1, 5], when: (d) => d.ekonkz && d.ekonkz !== 'Tedavi öncesi' }),
+    ekn('ekgls0', 'Başlangıç GLS', '%', 'aynı cihaz ve yazılımla', null, { min: -35, max: 0, start: -20, steps: [0.1, 1], dec: 1, when: (d) => d.ekonkz && d.ekonkz !== 'Tedavi öncesi' }),
+    ekCalc('ekglsd', 'GLS relatif düşüş', (d) => { const a = ekAbs(d, 'ekgls0'), b = ekAbs(d, 'ekgls'); if (!a || !b) return null; const r = (a - b) / a * 100; return { v: '%' + ekN(r, 0), t: '> 15 CTRCD ölçütü · > 12 kardiyoprotektif tedavi düşünülebilir', l: r > 15 ? 'bad' : r > 12 ? 'warn' : 'ok' }; }),
+    ekCalc('ekonky', 'Kılavuza göre yorum', (d) => { const r = ekOnko(d); return { v: r.v, t: r.t, l: r.l }; })] },
+  { ad: 'İleri EKO · Amiloidoz', when: ekMod('Amiloidoz'), f: [{ t: 'head', label: 'ESC 2021 pozisyon bildirgesi: duvar ≥ 12 mm + karakteristik bulgulardan ≥ 2\'si ya da çok parametreli skor ≥ 8. ASE 2025 diyastol: apikal koruma oranları.' },
+    ekCalc('ekmwt', 'Maksimum LV duvar kalınlığı', (d) => { const w = ekMwt(d); return w == null ? null : { v: ekN(w, 0) + ' mm', t: '≥ 12 mm ESC ölçütünün ön koşulu', l: w >= 12 ? 'warn' : 'ok' }; }),
+    ekn('eksps', 'Mitral anulus s′ (septal)', 'cm/s', '< 5 karakteristik', (v) => (v < 5 ? ['2', '< 5'] : EK_OK), { min: 1, max: 20, start: 7, steps: [0.5, 1], dec: 1 }),
+    ekn('ekaps', 'Mitral anulus a′ (septal)', 'cm/s', '< 5 karakteristik', (v) => (v < 5 ? ['2', '< 5'] : EK_OK), { min: 1, max: 20, start: 8, steps: [0.5, 1], dec: 1 }), EK_GLS(),
+    ekn('ekapb', 'Apikal / bazal LS oranı', '', '> 1 apikal koruma (ASE 2025)', (v) => (v > 1 ? ['2', 'Apikal koruma'] : EK_OK), { min: 0.2, max: 4, start: 0.8, steps: [0.05, 0.2], dec: 2 }),
+    ekn('eksapb', 'Septal apikal / bazal LS oranı', '', '> 2,1 anlamlı (ASE 2025)', (v) => (v > 2.1 ? ['2', 'Anlamlı'] : EK_OK), { min: 0.2, max: 6, start: 1.2, steps: [0.05, 0.2], dec: 2 }),
+    ekn('ekapex', 'Apeks / baz LS oranı (skor için)', '', '> 2,9 skora 3 puan (ESC 2021)', (v) => (v > 2.9 ? ['2', '> 2,9'] : EK_OK), { min: 0.2, max: 6, start: 1.2, steps: [0.05, 0.2], dec: 2 }),
+    multi('ekamr', 'Diğer kırmızı bayraklar', ['Granüler parlak miyokard', 'Kapak kalınlaşması'], { opt: true }),
+    ekCalc('ekamy', 'Kılavuza göre yorum', (d, c) => { const r = ekAmil(d, c); return { v: r.v, t: r.t, l: r.l }; })] },
+  { ad: 'İleri EKO · Spor kardiyolojisi', when: ekMod('Spor kardiyolojisi'), f: [{ t: 'head', label: 'ASE 2020 genç erişkin yarışmacı sporcular · ASE/EACVI 2025 strain. LVİDd sınır değeriyle kardiyomiyopati konmaz ya da dışlanmaz.' },
+    single('ekspt', 'Spor türü', ['Dayanıklılık', 'Güç', 'Karma']), single('ekspe', 'Köken (duvar kalınlığı sınırı için)', ['Afrika kökenli değil', 'Afrika kökenli']),
+    ekCalc('ekmwt2', 'Maksimum LV duvar kalınlığı', (d) => { const w = ekMwt(d); return w == null ? null : { v: ekN(w, 0) + ' mm', t: '13 mm\'ye (Afrika kökenlide 15 mm) kadar sporla uyumlu; > 15 mm kardiyomiyopati araştırılır', l: w > 15 ? 'bad' : w > (d.ekspe === 'Afrika kökenli' ? 15 : 13) ? 'warn' : 'ok' }; }),
+    EK_GLS(), EK_RVFWS(),
+    ekn('ekncc', 'Non-kompakt / kompakt oranı (sistol)', '', '> 2,0 TTE ölçütü (aşırı tanıya dikkat)', (v) => (v > 2 ? ['1', '> 2,0'] : EK_OK), { min: 0.2, max: 5, start: 1, steps: [0.1, 0.5], dec: 1 }),
+    ekn('ekcomp', 'Kompakt tabaka kalınlığı', 'mm', '< 5 endişe verici', (v) => (v < 5 ? ['2', '< 5'] : EK_OK), { min: 1, max: 20, start: 8, steps: [0.5, 1], dec: 1 }),
+    ekCalc('eksporty', 'Kılavuza göre yorum', (d, c) => { const r = ekSpor(d, c); return { v: r.v, t: r.t, l: r.l }; })] },
+  { ad: 'İleri EKO · Pulmoner damar hastalıkları / PH', when: ekMod('Pulmoner damar hastalıkları / PH'), f: [{ t: 'head', label: 'ESC/ERS 2022 (Tablo 10, 16, 23; Şekil 5) · ASE 2025 sağ kalp · ASE/EACVI 2025 strain: PH\'de RV serbest duvar strain mümkünse ölçülür.' },
+    ekn('ekrvlvr', 'RV / LV bazal çap oranı', '', '> 1,0 ek bulgu (A)', (v) => (v > 1 ? ['1', '> 1,0'] : EK_OK), { min: 0.3, max: 2.5, start: 0.8, steps: [0.05, 0.1], dec: 2 }),
+    ekn('eklvei', 'LV eksantrisite indeksi', '', '> 1,1 ek bulgu (A)', (v) => (v > 1.1 ? ['1', '> 1,1'] : EK_OK), { min: 0.5, max: 3, start: 1, steps: [0.05, 0.1], dec: 2 }),
+    ekn('ekprv', 'Erken diyastolik PR hızı', 'm/s', '> 2,2 ek bulgu (B)', (v) => (v > 2.2 ? ['1', '> 2,2'] : EK_OK), { min: 0.3, max: 5, start: 1.5, steps: [0.1, 0.5], dec: 1 }),
+    EK_RVFWS(),
+    ekn('ekrvgls', 'RV GLS (6 segment)', '%', 'mutlak > 17 · hafif 14–17 · orta 10–13 · ciddi ≤ 9', (v) => { const a = Math.abs(v); return a <= 9 ? EK_C : a <= 13 ? EK_O : a <= 17 ? EK_H : EK_OK; }, { min: -40, max: 0, start: -21, steps: [0.5, 2], dec: 1 }),
+    ekn('ekrvef3', '3B RVEF', '%', '> 45 · hafif 40–45 · orta 32–39 · ciddi < 32', (v) => (v < 32 ? EK_C : v <= 39 ? EK_O : v <= 45 ? EK_H : EK_OK), { min: 10, max: 80, start: 50, steps: [1, 5] }),
+    ekn('ekhvsff', 'Hepatik ven sistolik dolum fraksiyonu', '%', '< 55 RAP artmış', (v) => (v < 55 ? ['1', '< 55'] : EK_OK), { min: 10, max: 90, start: 60, steps: [1, 5] }),
+    ekCalc('ekphy', 'Kılavuza göre yorum', (d) => { const r = ekPhMod(d); return { v: r.v, t: r.t, l: r.l }; })] },
+  { ad: 'Sonuç', f: [{ norep: true, ...ekCalc('ekoz', 'Otomatik özet (ASE 2025 rapor standardı)', (d, c) => { const o = ekOzet(d, c); return { v: o.crit ? 'Kritik ya da acil bulgu var' : 'Rapor özeti', t: '', l: o.crit ? 'bad' : 'ok', html: `<div class="small" style="margin-top:6px;line-height:1.55">${o.lines.map((x) => '• ' + esc(x) + '.').join('<br>')}${o.rec.length ? '<br><b>Öneriler:</b><br>' + o.rec.map((x) => '• ' + esc(x)).join('<br>') : ''}</div>` }; }) },
+    single('ekilet', 'Kritik ya da acil sonuç iletildi mi?', ['Evet', 'Hayır'], { when: (d, c) => ekOzet(d, c).crit > 0 }),
+    text('ekoneri', 'Ek öneri (isteğe bağlı)', { opt: true, ph: 'ör. 6 ay sonra kontrol eko' }), text('eknot', 'Hekim notu (isteğe bağlı)', { opt: true, ph: 'Rapora eklenecek serbest not' })] },
+], sum: (d) => [d.ekileri === 'Evet' && (d.ekmod || []).length ? 'Temel + ileri (' + d.ekmod.join(', ') + ')' : 'Temel eko', isNum(d.ekef) ? 'LVEF %' + d.ekef : '', isNum(d.ekgls) ? 'GLS ' + trn(d.ekgls) + '%' : '', ekSpap(d) != null ? 'sPAB ' + ekSpap(d) + ' mmHg' : ''].filter(Boolean).join(' · ') };
+
 
 const CLINICS = [
   { k: 'genel', ad: 'Genel Kardiyoloji', s: 'Anamnez, kontrol vizitleri, risk hesapları', cv: '--c-genel',
@@ -1089,9 +1299,9 @@ const CLINICS = [
   { k: 'tee', grp: 'lab', ad: 'TEE', s: 'Transözofageal ekokardiyografi', cv: '--c-lab',
     icon: '<path d="M12 4v4"/><path d="M12 8 5 19a13 13 0 0 0 14 0z"/><path d="M8.5 14.5a6 6 0 0 0 7 0"/>',
     forms: [TEE_FORM] },
-  { k: 'ileko', grp: 'lab', ad: 'İleri EKO', s: 'İleri ekokardiyografi: strain, 3B, sağ kalp, pulmoner basınç', cv: '--c-lab',
+  { k: 'ileko', grp: 'lab', ad: 'EKO', s: 'Temel ekokardiyografi; gerekirse ileri eko modülleri (kardiyo-onkoloji, amiloidoz, spor, PH)', cv: '--c-lab',
     icon: '<path d="M3 12h3l2-5 3 10 2-7 2 4h6"/><circle cx="12" cy="12" r="10"/>',
-    forms: [ILEKO_FORM] },
+    forms: [EKO_FORM] },
 ];
 const CL = Object.fromEntries(CLINICS.map((c) => [c.k, c]));
 /* Spor kardiyolojisi: ayrı formlar yerine tek akış; her bölüm sırayla gelir ve atlanabilir */
@@ -1219,9 +1429,11 @@ const COLS_MOD = {
   kmp: [OPT('fenotip', 'fenotip'), OPT('nyha', 'nyha'), S_('mwt', 'mwt'), S_('la', 'la'), S_('lvot', 'lvot'), S_('lvef', 'lvef'), S_('gls', 'gls'), YN('lge', 'lge', 'LGE'), S_('lge_yuzde', 'lgeyuz'), YN('nsvt', 'nsvt', 'NSVT'), YN('senkop', 'synk', 'Açıklanamayan senkop'),
     { k: 'aile_oko', ad: 'Ailede ani kardiyak ölüm', tip: 'kat', kod: { 0: 'Hayır', 1: 'Evet' }, fn: (P) => { const o = fv(P, 'aile'); return o && typeof o.scd === 'boolean' ? (o.scd ? 1 : 0) : null; } }, OPT('genetik', 'gen'),
     FN('hcm_risk', 'HCM Risk-SCD 5 yıllık risk', (P) => { const r = baseRec(P); if (!r || fv(P, 'fenotip') !== 'HKMP') return null; const h = hcmRisk(cx(P, r)); return h ? h.r : null; }, { birim: '%' }), { ...anyOf('girisim', ['ICD'], 'ICD'), k: 'icd' }],
-  ileko: [OPT('ie_endik', 'ieendik', { ad: 'Endikasyon' }), S_('ie_lvidd', 'ielvidd'), S_('ie_ivs', 'ieivs'), S_('ie_pw', 'iepw'), S_('ie_lvedvi', 'ielvedvi'), S_('ie_lvef', 'ielvef2'), S_('ie_gls', 'iegls'),
-    S_('ie_e_a_sep', 'iesep'), S_('ie_lavi', 'ielavi'), S_('ie_trv', 'ietrv'), S_('ie_tapse', 'ietapse'), S_('ie_rvfws', 'ierfws'), S_('ie_fac', 'iefac'),
-    FN('ie_spap', 'sPAP', (P) => { const r = P.recs.find((x) => ieSpap(x.d) != null); return r ? ieSpap(r.d) : null; }, { birim: 'mmHg' }), S_('ie_pa', 'iepa'), OPT('ie_pho', 'iepho', { ad: 'Eko PH olasılığı' }), OPT('ie_genel', 'iegenel', { ad: 'Genel değerlendirme' })],
+  ileko: [S_('ek_lvidd', 'eklvidd'), S_('ek_ivs', 'ekivs'), S_('ek_pw', 'ekpw'), S_('ek_lvef', 'ekef'),
+    FN('ek_lavi', 'LA hacim indeksi', (P) => { const r = P.recs.find((x) => ekIdx(x.d, 'eklav') != null); return r ? Math.round(ekIdx(r.d, 'eklav')) : null; }, { birim: 'mL/m²' }),
+    S_('ek_e_sep', 'eksep'), S_('ek_trv', 'ektrv'), S_('ek_tapse', 'ektapse'), S_('ek_rvb', 'ekrvb'),
+    FN('ek_spap', 'sPAB', (P) => { const r = P.recs.find((x) => ekSpap(x.d) != null); return r ? ekSpap(r.d) : null; }, { birim: 'mmHg' }), S_('ek_sin', 'eksin'), S_('ek_asc', 'ekasc'),
+    S_('ek_gls', 'ekgls'), S_('ek_rvfws', 'ekrvfws'), OPT('ek_ileri', 'ekileri', { ad: 'İleri EKO' })],
   tee: [{ ...anyOf('endik', ['Kardiyoversiyon'], 'Endikasyon: kardiyoversiyon öncesi'), k: 'endik_kv' }, { ...anyOf('endik', ['Emboli'], 'Endikasyon: emboli kaynağı'), k: 'endik_emboli' }, { ...anyOf('endik', ['Endokardit'], 'Endikasyon: endokardit'), k: 'endik_endokardit' },
     OPT('laa_trombus', 'laatrombus', { zero: true }), OPT('sec', 'sec', { zero: true, ad: 'Spontan eko kontrast' }), S_('laa_hiz', 'laav'), { k: 'pfo', ad: 'PFO', tip: 'kat', kod: { 0: 'Yok', 1: 'Var' }, fn: (P) => { const v = fv(P, 'ias'); return v ? (v === 'PFO' ? 1 : 0) : null; } }, S_('lvef', 'lvef'), OPT('mr', 'mr', { zero: true, ad: 'Mitral yetersizliği' }),
     FN('ava', 'AVA (süreklilik)', (P) => { const r = firstR(P, 'avvti'); if (!r || !isNum(r.d.lvotvti) || !isNum(r.d.lvotcap) || !r.d.avvti) return null; return Math.round(Math.PI * (r.d.lvotcap / 20) ** 2 * r.d.lvotvti / r.d.avvti * 100) / 100; }, { birim: 'cm²' }), S_('aterom', 'atero'),
@@ -1572,7 +1784,7 @@ function render() {
 }
 function topbar(right = '', sub = 'Poliklinik anamnez ve izlem') {
   const noBack = ['home', 'lock', 'setup', 'loading', 'nodb', 'wiz'].includes(S.view);
-  return `<div class="topbar"><div class="brand">${noBack ? '' : '<button class="btn backbtn" data-a="back" aria-label="Geri">‹ Geri</button><button class="btn backbtn homebtn" data-a="home" aria-label="Ana ekran"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></button>'}<div class="logo" aria-hidden="true">${LOGO}</div><div><h1 class="wordmark">RAN<span>KARA</span><b class="verbadge">v2.3</b></h1><small>${esc(sub)}</small></div></div><div class="row">${right}</div></div>`;
+  return `<div class="topbar"><div class="brand">${noBack ? '' : '<button class="btn backbtn" data-a="back" aria-label="Geri">‹ Geri</button><button class="btn backbtn homebtn" data-a="home" aria-label="Ana ekran"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></button>'}<div class="logo" aria-hidden="true">${LOGO}</div><div><h1 class="wordmark">RAN<span>KARA</span><b class="verbadge">v2.4</b></h1><small>${esc(sub)}</small></div></div><div class="row">${right}</div></div>`;
 }
 const LOGO = `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#E8711A"/><path d="M32 51 L14.5 33.5 C8.5 27.5 9.5 17.5 17 14.6 C22.6 12.5 28.4 14.6 32 19.6 C35.6 14.6 41.4 12.5 47 14.6 C54.5 17.5 55.5 27.5 49.5 33.5 Z" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round"/><path d="M5 34 H20.5 L24.5 27 L29.5 42.5 L35 18.5 L39.5 34 H59" fill="none" stroke="#E8711A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 34 H20.5 L24.5 27 L29.5 42.5 L35 18.5 L39.5 34 H59" fill="none" stroke="#13263A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const ICONSVG = (c) => `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${c.icon}</svg>`;
@@ -1778,9 +1990,9 @@ function fieldHTML(f, ctx) {
         ${f.noAll ? '' : `<div class="row"><button class="btn sm" data-a="fyall" data-k="${f.k}">Hepsi hayır</button></div>`}${f.alarm && any ? '<div class="alert bad">Eforla ilişkili yakınma var. Değerlendirme tamamlanana kadar yoğun egzersize ara verilmesi gerekebilir.</div>' : ''}</div>`; }
     case 'likert': { const o = d[f.k] || {};
       return `<div class="fld">${lb}${f.items.map(([ik, il, lo, hi]) => `<div class="stack" style="gap:6px;padding:8px 0"><div class="row between"><b>${il}</b>${o[ik] >= 6 ? '<span class="pill warn">Yüksek</span>' : ''}</div><div class="seg">${[1, 2, 3, 4, 5, 6, 7].map((n) => `<button class="chip" data-a="fl" data-k="${f.k}" data-i="${ik}" data-v="${n}" aria-pressed="${o[ik] === n}">${n}</button>`).join('')}</div><div class="ends"><span>1 = ${lo}</span><span>7 = ${hi}</span></div></div>`).join('')}</div>`; }
-    case 'num': { const v = d[f.k]; const [a, b] = f.steps; const rs = refState(f.k, v, ctx);
-      return `<div class="fld ${rs && rs.s ? 'outref' : ''}">${lb}<div class="stepper"><button class="btn" data-a="fn" data-k="${f.k}" data-v="${-b}">−${trn(b)}</button><button class="btn" data-a="fn" data-k="${f.k}" data-v="${-a}">−${trn(a)}</button><div class="val">${isNum(v) ? trn(v) : '—'}<small>${esc(f.unit)}</small></div><button class="btn" data-a="fn" data-k="${f.k}" data-v="${a}">+${trn(a)}</button><button class="btn" data-a="fn" data-k="${f.k}" data-v="${b}">+${trn(b)}</button></div>
-        <div class="row">${!isNum(v) ? `<button class="btn sm" data-a="fnset" data-k="${f.k}">${trn(startOf(f, ctx))} ile başla</button>` : ''}${f.opt && isNum(v) ? `<button class="btn sm ghost" data-a="fnclr" data-k="${f.k}">Boş bırak</button>` : ''}${rs ? `<span class="refnote ${rs.s ? 'out' : ''}">${rs.s === 1 ? '↑ Normalin üstünde · ' : rs.s === -1 ? '↓ Normalin altında · ' : ''}referans ${refTxt(rs.r)}${(d.labref || {})[f.k] ? ' (laboratuvar)' : ''}</span>` : ''}</div></div>`; }
+    case 'num': { const v = d[f.k]; const [a, b] = f.steps; const rs = refState(f.k, v, ctx); const gr = f.grade && isNum(v) ? f.grade(v, ctx) : null;
+      return `<div class="fld ${(rs && rs.s) || (gr && gr[0] !== 'ok') ? 'outref' : ''}">${lb}<div class="stepper"><button class="btn" data-a="fn" data-k="${f.k}" data-v="${-b}">−${trn(b)}</button><button class="btn" data-a="fn" data-k="${f.k}" data-v="${-a}">−${trn(a)}</button><div class="val">${isNum(v) ? trn(v) : '—'}<small>${esc(f.unit)}</small></div><button class="btn" data-a="fn" data-k="${f.k}" data-v="${a}">+${trn(a)}</button><button class="btn" data-a="fn" data-k="${f.k}" data-v="${b}">+${trn(b)}</button></div>
+        <div class="row">${!isNum(v) ? `<button class="btn sm" data-a="fnset" data-k="${f.k}">${trn(startOf(f, ctx))} ile başla</button>` : ''}${f.opt && isNum(v) ? `<button class="btn sm ghost" data-a="fnclr" data-k="${f.k}">Boş bırak</button>` : ''}${rs ? `<span class="refnote ${rs.s ? 'out' : ''}">${rs.s === 1 ? '↑ Normalin üstünde · ' : rs.s === -1 ? '↓ Normalin altında · ' : ''}referans ${refTxt(rs.r)}${(d.labref || {})[f.k] ? ' (laboratuvar)' : ''}</span>` : ''}${gr ? `<span class="pill ${gr[0] === 'ok' ? 'ok' : gr[0] === '1' ? 'warn' : 'bad'}">${esc(gr[1])}</span>` : ''}</div></div>`; }
     case 'text': return f.line ? `<div class="fld">${lb}<input type="text" data-tk="${f.k}" value="${esc(d[f.k] || '')}" placeholder="${esc(f.ph || '')}" autocomplete="off" ${f.im ? `inputmode="${f.im}"` : ''} style="max-width:${f.w || 520}px"></div>` : `<div class="fld">${lb}<textarea data-tk="${f.k}" placeholder="${esc(f.ph || 'Kısa not')}">${esc(d[f.k] || '')}</textarea></div>`;
     case 'date': return `<div class="fld">${lb}<div class="row"><button class="chip" data-a="fdt" data-k="${f.k}" aria-pressed="${d[f.k] === todayISO()}">Bugün</button><input type="date" data-dk="${f.k}" value="${esc(d[f.k] || '')}" style="max-width:240px" aria-label="${esc(f.label)}">${f.opt && d[f.k] ? `<button class="btn sm ghost" data-a="fdclr" data-k="${f.k}">Temizle</button>` : ''}</div></div>`;
     case 'calc': { const r = f.fn(ctx); if (!r) return `<div class="fld"><div class="calc"><span class="small muted">${esc(f.label)}</span><span class="muted small">Gerekli değerler girildiğinde hesaplanır.</span></div></div>`;
@@ -1845,23 +2057,23 @@ function reportHTML(p, ck, rec) {
     if (st.seg && (rec.d.skip || {})[st.seg]) return '';
     const rows = []; let scaleRows = '';
     for (const fl of st.f) {
-      if (!vis(fl, ctx) || fl.t === 'head') continue;
+      if (!vis(fl, ctx) || fl.t === 'head' || fl.norep) continue;
       if (fl.t === 'calc') { const r = fl.fn(ctx); if (r) rows.push(`<tr><th>${esc(fl.label)}</th><td class="${r.l === 'bad' || r.l === 'warn' ? 'flag' : ''}">${esc(trn(r.v))}${r.html ? r.html : r.t ? '<br><span style="font-weight:400">' + esc(trn(r.t)) + '</span>' : ''}</td></tr>`); continue; }
       if (fl.t === 'view') { const sub = []; for (const x of fl.f) { if (!vis(x, ctx)) continue; if (x.t === 'calc') { const r = x.fn(ctx); if (r) sub.push(`<tr><th>${esc(x.label)}</th><td class="${r.l === 'bad' || r.l === 'warn' ? 'flag' : ''}">${esc(trn(r.v))}${r.t ? '<br><span style="font-weight:400">' + esc(trn(r.t)) + '</span>' : ''}</td></tr>`); continue; } const v = fmtVal(x, rec.d[x.k]); if (v != null) sub.push(`<tr><th>${esc(x.label)}</th><td>${esc(v)}</td></tr>`); }
         if (sub.length) rows.push(`<tr><th colspan="2" style="background:#DCE6F0">${esc(fl.ad)} · ${esc(fl.aci)}</th></tr>` + sub.join('')); continue; }
       if (fl.t === 'scales') { const sc = rec.d.sc || {}; scaleRows = SCALES.filter((s) => sc[s.k] != null).map((s) => { const r = s.rd(sc[s.k], (rec.d.scx || {})[s.k], p); return `<tr><th>${s.ad} · ${s.ne}</th><td class="${r.l !== 'ok' ? 'flag' : ''}"><b>${esc(sc[s.k])}</b> ${s.unit || ''} · ${esc(r.t)}</td></tr>`; }).join(''); continue; }
       const v = fmtVal(fl, rec.d[fl.k]); if (v == null) continue;
-      const rs = fl.t === 'num' ? refState(fl.k, rec.d[fl.k], ctx) : null;
-      const flag = (fl.t === 'yn' && fl.alarm && Object.values(rec.d[fl.k] || {}).some((x) => x === true)) || (rs && rs.s);
-      rows.push(`<tr><th>${esc(fl.label)}</th><td class="${flag ? 'flag' : ''}${fl.tone && v !== 'Yok' ? ' tone-' + fl.tone : ''}">${esc(v).replace(/\n/g, '<br>')}${rs && rs.s ? (rs.s > 0 ? ' ↑' : ' ↓') + ' (ref ' + refTxt(rs.r) + ')' : ''}</td></tr>`);
+      const rs = fl.t === 'num' ? refState(fl.k, rec.d[fl.k], ctx) : null; const gr = fl.t === 'num' && fl.grade && isNum(rec.d[fl.k]) ? fl.grade(rec.d[fl.k], ctx) : null;
+      const flag = (fl.t === 'yn' && fl.alarm && Object.values(rec.d[fl.k] || {}).some((x) => x === true)) || (rs && rs.s) || (gr && gr[0] !== 'ok');
+      rows.push(`<tr><th>${esc(fl.label)}</th><td class="${flag ? 'flag' : ''}${fl.tone && v !== 'Yok' ? ' tone-' + fl.tone : ''}">${esc(v).replace(/\n/g, '<br>')}${rs && rs.s ? (rs.s > 0 ? ' ↑' : ' ↓') + ' (ref ' + refTxt(rs.r) + ')' : ''}${gr && gr[0] !== 'ok' ? ' (' + esc(gr[1].toLocaleLowerCase('tr-TR')) + ')' : ''}</td></tr>`);
     }
     const all = rows.join('') + scaleRows; return all ? `<h4>${esc(st.ad)}</h4><table>${all}</table>` : '';
   }).join('');
   const prevs = recsOf(p, ck).filter((r) => r.f === rec.f && (r.d.tarih || '') <= (rec.d.tarih || '')).slice(-6);
   const hist = prevs.length > 1 ? `<h4>Önceki kayıtlar (${esc(f.ad)})</h4><table>${prevs.map((r) => `<tr><th>${fmtDate(r.d.tarih)}</th><td>${esc(trn(f.sum ? f.sum(r.d, ctxOf(p, ck, r)) : ''))}</td></tr>`).join('')}</table>` : '';
-  return `<div class="paper" id="rpt"><div class="ph"><div style="display:flex;gap:10px;align-items:flex-start"><div style="width:34px;height:34px;flex:none">${LOGO}</div><div><b>Atatürk Sanatoryum Eğitim ve Araştırma Hastanesi</b><br>${esc(c.ad)} Polikliniği · ${esc(f.ad)}<br><span style="color:#5A6D80">Dosya no: <b style="font-size:13px;color:#13263A">${esc(fileNo(p, ck))}</b>${ck === 'spor' && p.rankara === 'Evet' ? ' · RANKARA çalışması' : ''} · ${p.sex === 'K' ? 'Kadın' : 'Erkek'}, ${ageOf(p)} yaş · Tarih: ${fmtDate(rec.d.tarih)}</span></div></div>${img ? `<img src="${img}" alt="">` : ''}</div>
+  return `<div class="paper" id="rpt"><div class="ph"><div style="display:flex;gap:10px;align-items:flex-start"><div style="width:34px;height:34px;flex:none">${LOGO}</div><div><b>Atatürk Sanatoryum Eğitim ve Araştırma Hastanesi</b><br>${esc(c.grp === 'lab' ? GR[c.grp].ad + ' · ' + f.ad : c.ad + ' Polikliniği · ' + f.ad)}<br><span style="color:#5A6D80">Dosya no: <b style="font-size:13px;color:#13263A">${esc(fileNo(p, ck))}</b>${ck === 'spor' && p.rankara === 'Evet' ? ' · RANKARA çalışması' : ''} · ${p.sex === 'K' ? 'Kadın' : 'Erkek'}, ${ageOf(p)} yaş · Tarih: ${fmtDate(rec.d.tarih)}</span></div></div>${img ? `<img src="${img}" alt="">` : ''}</div>
     ${kim ? `<table class="kim"><tr>${kim.ad ? `<th>Ad soyad</th><td><b>${esc(kim.ad)}</b></td>` : ''}${kim.tel ? `<th>Telefon</th><td>${esc(kim.tel)}</td>` : ''}${kim.meslek ? `<th>Meslek</th><td>${esc(kim.meslek)}</td>` : ''}</tr>${kim.adres ? `<tr><th>Adres</th><td colspan="5">${esc(kim.adres)}</td></tr>` : ''}</table>` : ''}
-    ${secs || '<p>Bu kayıtta doldurulmuş alan yok.</p>'}${hist}
+    ${f.top ? f.top(p, ck, rec) + '<h4 style="margin-top:14px">Ayrıntılı bulgular</h4>' : ''}${secs || '<p>Bu kayıtta doldurulmuş alan yok.</p>'}${hist}
     <div class="sig"><div>Hekim adı soyadı, imza</div><div>Tarih: ${fmtDate(rec.d.tarih)}</div></div>
     <div class="foot">RANKARA ile hazırlanmıştır. ${kim ? 'Kimlik ve iletişim bilgileri hastanın yazılı açık rızasıyla rapora eklenmiştir.' : 'Rapor ad ve kimlik numarası içermez; hasta dosya numarasıyla tanımlanır.'} Ölçekler Türkçe geçerli sürümleriyle uygulanmıştır.</div></div>`;
 }
@@ -1960,6 +2172,7 @@ function ozPhrase(fl, d, ctx) {
 }
 function summaryText(p, ck, rec) {
   if (ck === 'spor' && (rec.f === 'ilk' || rec.f === 'izlem')) return ozetSporIlk(p, ck, rec);
+  { const f0 = formOf(ck, rec.f); if (f0 && f0.ozet) return f0.ozet(p, ck, rec); }
   const c = CL[ck]; const f = formOf(ck, rec.f); const ctx = ctxOf(p, ck, rec); const d = rec.d;
   const age = p.by && d.tarih ? +String(d.tarih).slice(0, 4) - p.by : ageOf(p); const out = [];
   out.push(`${fileNo(p, ck)} dosya numaralı ${age != null ? age + ' yaşındaki ' : ''}${p.sex === 'K' ? 'kadın' : 'erkek'} hasta, ${fmtDate(d.tarih) || fmtDate(todayISO())} tarihinde ${c.grp === 'lab' ? 'Görüntüleme Laboratuvarında' : c.ad + ' polikliniğinde'} ${ozLow(f.ad)} için görüldü${ck === 'spor' && p.rankara === 'Evet' ? ' ve RANKARA çalışmasına dahildir' : ''}.`);
@@ -2287,7 +2500,7 @@ function vForms() {
 /* ---------- AYARLAR ---------- */
 function vSettings() {
   return `${topbar()}<div class="stack">
-    <div class="card stack"><div class="small muted">RANKARA sürüm 2.3 · 29.11.2026</div><h2>Veri güvenliği</h2><p>Kayıtlar ve fotoğraflar bu iPad’de, PIN’inizden türetilen anahtarla <b>AES-256</b> ile şifrelenir (PBKDF2, ${ITER.toLocaleString('tr-TR')} tur). Kayıtlar yalnızca bu iPad’de saklanır; uygulama internete ya da başka bir sisteme veri göndermez. Dışarıdan alabildiği tek şey hastanın ön anket dosyasıdır; bu dosya yalnızca bu iPad’deki özel anahtarla açılır, hasta eşleştirmesi yapılır ve siz önizleyip onaylamadan kaydedilmez. Cihaz dışına çıkabilen tek dosya, sizin aldığınız şifreli yedektir.</p>
+    <div class="card stack"><div class="small muted">RANKARA sürüm 2.4 · 29.11.2026</div><h2>Veri güvenliği</h2><p>Kayıtlar ve fotoğraflar bu iPad’de, PIN’inizden türetilen anahtarla <b>AES-256</b> ile şifrelenir (PBKDF2, ${ITER.toLocaleString('tr-TR')} tur). Kayıtlar yalnızca bu iPad’de saklanır; uygulama internete ya da başka bir sisteme veri göndermez. Dışarıdan alabildiği tek şey hastanın ön anket dosyasıdır; bu dosya yalnızca bu iPad’deki özel anahtarla açılır, hasta eşleştirmesi yapılır ve siz önizleyip onaylamadan kaydedilmez. Cihaz dışına çıkabilen tek dosya, sizin aldığınız şifreli yedektir.</p>
       <p>Ad soyad ve T.C. kimlik numarası tutulmaz. Fotoğraf yalnızca açık rıza işaretlenmiş hastada çekilir. 5 dakika işlem yapılmazsa uygulama kilitlenir.</p><p class="muted small">PIN unutulursa kayıtlar açılamaz. Düzenli yedek alın.</p></div>
     <div class="card stack"><h3>Tüm kayıtları sil</h3><p class="muted small">Deneme kayıtlarını temizlemek için. Hasta kayıtları, formlar ve fotoğraflar silinir; PIN ve ön anket bağlantısı kalır.</p><div class="row"><button class="btn danger" data-a="wipe">Tüm kayıtları sil</button></div></div>
     <div class="card stack"><h3>Şifreli yedek</h3><p class="muted small">Yedek dosyası da şifrelidir; yalnızca aynı PIN ile açılır. Kaydederken iCloud Drive’ı değil, <b>iPad’imde</b> klasörünü ya da USB belleği seçin.</p><div class="row"><button class="btn pri" data-a="backup" ${S.dl ? '' : 'disabled'}>Yedek al</button><button class="btn" data-a="restore">Yedekten geri yükle</button></div></div>

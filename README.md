@@ -53,3 +53,8 @@
 
 ## 2.3
 - PDF raporlarda yazı tipi Verdana, PDFte 10 punto; satır aralığı Wordün 1,15 aralığına eşit.
+
+## 2.4
+- Görüntüleme Laboratuvarı → EKO: temel ekokardiyografi formu (ASE/EACVI kılavuz referanslarıyla, derece etiketleri) ve isteğe bağlı ileri eko modülleri: kardiyo-onkoloji, amiloidoz, spor kardiyolojisi, pulmoner damar hastalıkları / PH. Eski İleri EKO formunun yerini aldı.
+- Rapor ASE 2025 standardına göre özetle başlar; kritik ve acil bulgular işaretlenir, ileri modüller kılavuza göre yorumlanır.
+- Laboratuvar raporlarının başlığı "Görüntüleme Laboratuvarı · …" oldu.
