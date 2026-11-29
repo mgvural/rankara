@@ -58,3 +58,7 @@
 - Görüntüleme Laboratuvarı → EKO: temel ekokardiyografi formu (ASE/EACVI kılavuz referanslarıyla, derece etiketleri) ve isteğe bağlı ileri eko modülleri: kardiyo-onkoloji, amiloidoz, spor kardiyolojisi, pulmoner damar hastalıkları / PH. Eski İleri EKO formunun yerini aldı.
 - Rapor ASE 2025 standardına göre özetle başlar; kritik ve acil bulgular işaretlenir, ileri modüller kılavuza göre yorumlanır.
 - Laboratuvar raporlarının başlığı "Görüntüleme Laboratuvarı · …" oldu.
+
+## 2.5
+- Tüm Word ve PDF belgelerinin altında "Sanatoryum Kardiyoloji" logosu.
+- EKO hekime özetinde öneriler numaralı liste olarak.
