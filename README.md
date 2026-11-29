@@ -50,3 +50,6 @@
 - Grafikler pano düzeninde: sayfa başına 3 test, her testte 6 eşit grafik; her test kendi renginde, eksenlerde yıllar ve değerler.
 - İzlem paragraflarının ilk cümlesi kalın; öneriler ayrı liste yerine her vizit paragrafının sonunda.
 - Tüm Word çıktılarında yazı tipi Verdana 10, satır aralığı 1,15.
+
+## 2.3
+- PDF raporlarda yazı tipi Verdana, PDFte 10 punto; satır aralığı Wordün 1,15 aralığına eşit.
