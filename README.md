@@ -44,3 +44,9 @@
 
 ## 2.1
 - "Tüm süreç özeti (Word)" grafikleri test türüne göre gruplandı (KPET, EKO, EKG, Holter, kan basıncı, biyokimya…). Aynı testin parametreleri aynı grafikte farklı renklerle; birimi ya da büyüklüğü farklı olanlar alt alta, kendi ölçekleri ve referans aralıklarıyla.
+
+## 2.2
+- "Tüm süreç özeti (Word)" sporcuya verilecek çıktı olarak yenilendi: poliklinik adı ve hekim adı başlıkta, elle doldurulacak "Hasta adı" satırı, dar kenar boşluğu, iki yana yaslı metin, soluk filigran.
+- Grafikler pano düzeninde: sayfa başına 3 test, her testte 6 eşit grafik; her test kendi renginde, eksenlerde yıllar ve değerler.
+- İzlem paragraflarının ilk cümlesi kalın; öneriler ayrı liste yerine her vizit paragrafının sonunda.
+- Tüm Word çıktılarında yazı tipi Verdana 10, satır aralığı 1,15.
