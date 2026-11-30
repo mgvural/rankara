@@ -62,3 +62,8 @@
 ## 2.5
 - Tüm Word ve PDF belgelerinin altında "Sanatoryum Kardiyoloji" logosu.
 - EKO hekime özetinde öneriler numaralı liste olarak.
+
+## 2.6
+- Görüntüleme Laboratuvarı → **PULREHABKONS** (dosya no PR-0001…): pulmoner rehabilitasyon öncesi kardiyoloji konsültasyonu. Göğüs hastalıklarının istemi, kardiyak öykü, kontrendikasyon taraması, muayene ve EKG, PH odaklı eko ve efor testi bölüm bölüm girilir.
+- Karar beş düzeyden biridir (engel yok · başlangıçta izlem · yakın izlem · ertele · kontrendike) ve kılavuz ölçütlerine göre kendiliğinden oluşur: ESC 2026 kardiyak rehabilitasyon Tablo 4, AHA 2013, ESC/ERS 2022, ESC/EACTS 2025, ATS 2023, BTS 2023 ve 2026, ESC 2023 kardiyomiyopati, GOLD 2027. Eksik ya da tutarsız veride olumlu yanıt verilmez.
+- Rapor göğüs hastalıkları hekimine yazılmış konsültasyon yanıtıyla başlar: doğrudan yanıt, gerekçe, izlem düzeyi, egzersizde kardiyak sınırlar, kesme ölçütleri ve öneriler, her maddede kaynağıyla. Karar motoru örnek sayfadaki doğrulanmış motorla aynıdır.
