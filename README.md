@@ -72,3 +72,7 @@
 - Word raporu, hekime özet ve tüm süreç özeti bazı cihazlarda oluşturulamıyordu: logo ve görseller artık ağ isteği olmadan dosyaya eklenir.
 - Belge hazırlanırken iPad paylaşım iznini düşürürse "Belge hazır · Paylaş / kaydet" penceresi açılır; tek dokunuşla paylaşım menüsü gelir.
 - Kaydetme hatasında hata nedeni mesajda gösterilir; paylaşım menüsünden vazgeçmek artık "iptal edildi" olarak bildirilir.
+
+## 2.8
+- **Güvenli çıkış** ("Kilitle"nin yerine): şifresi çözülmüş hasta verileri ekrandan ve bellekten silinir, anahtar unutulur; yeniden girişte PIN gerekir. Kaydedilmemiş form varsa önce sorar.
+- **Güncelle** (ana ekranda ve kilit ekranında): sunucudaki sürümü denetler; yeni sürüm varsa eski önbelleği silip uygulamayı yeni sürümle yeniden açar. Kayıtlar etkilenmez; internet gerekir.
