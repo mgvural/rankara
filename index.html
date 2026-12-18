@@ -76,6 +76,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .sechead { font-family: var(--f-head); font-weight: 700; font-size: 16px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; padding-top: 16px; }
 .progress { height: 8px; background: var(--surface2); border-radius: 99px; overflow: hidden; margin: 8px 0 16px; }
 .progress > i { display: block; height: 100%; background: var(--acc); border-radius: 99px; transition: width .25s; }
+body.wizwide .wrap, body.wizwide .navbar .inner { max-width: 1320px; }
+.stepnav { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 10px; margin: 4px 0 6px; scrollbar-width: thin; }
+.stepnav button { flex: none; border: 1.5px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 999px; padding: 7px 13px; font-size: 14px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.stepnav button.done { color: var(--ink, inherit); border-color: var(--rkline); }
+.stepnav button[aria-current="true"] { background: var(--org); border-color: var(--org); color: #fff; }
+.stepnav button:disabled { opacity: .45; cursor: not-allowed; }
+.pgsub { font-size: 18px; margin: 18px 0 8px; color: var(--muted); }
+@media (min-width: 1000px) { .wizcols { column-count: 2; column-gap: 36px; } .wizcols > * { break-inside: avoid; -webkit-column-break-inside: avoid; } .wizcols > .fld { border-bottom: 1px solid var(--line); } }
 .steplabel { font-size: 14px; color: var(--muted); font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
 .navbar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--surface); border-top: 1px solid var(--line); padding-top: 12px; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); z-index: 5; }
 .navbar .inner { max-width: 980px; margin: 0 auto; display: flex; gap: 12px; justify-content: space-between; }
@@ -395,7 +403,9 @@ const C_CHA = (ctx) => { const hasAF = (ctx.d.oyku || []).includes('AF / flutter
   return { v: `CHA₂DS₂-VA ${r.s}`, t: (r.parts.map((p) => p[0]).join(', ') || 'Risk faktörü yok') + (r.s >= 2 ? ' · Oral antikoagülan önerilir' : r.s === 1 ? ' · Oral antikoagülan düşünülmeli' : ' · Antikoagülan endikasyonu yok'), l: r.s >= 2 ? 'warn' : 'ok' }; };
 
 // Spor: stres EKO ve egzersiz önerisi
-const C_SEHR = (ctx) => { const d = ctx.d; const a = ageOf(ctx.p); if (!isNum(d.hrmax) || !a) return null; const pr = Math.round(100 * d.hrmax / (220 - a)); return { v: `Maksimal kalp hızı ${d.hrmax}/dk`, t: `Yaşa göre beklenenin (220−yaş) %${pr}'si${isNum(d.hrrec) ? ` · 1. dk düşüş ${d.hrrec}` : ''}`, l: pr < 85 ? 'warn' : 'ok' }; };
+const C_SEHR = (ctx) => { const d = ctx.d; const a = ageOf(ctx.p); if (!isNum(d.hrmax) || !a) return null; const pr = Math.round(100 * d.hrmax / (220 - a)); return { v: `Maksimal kalp hızı ${d.hrmax}/dk`, t: `Yaşa göre beklenen kalp hızına (220 − yaş) oranı %${pr}${isNum(d.hrrec) ? ` · 1. dk düşüş ${d.hrrec}/dk` : ''}`, l: pr < 85 ? 'warn' : 'ok' }; };
+const SE_YAP = (d) => d.seyap === 'Yapıldı' || (d.seyap == null && (isNum(d.ef0) || isNum(d.g0) || (d.sonuc || []).length > 0));
+const C_SECC = (ctx) => { const d = ctx.d; if (!isNum(d.hrmax) || !isNum(d.tamax)) return null; return { v: `${Math.round(d.hrmax * d.tamax)}`, t: 'Maksimal kalp hızı × tepe sistolik TA', l: 'neu' }; };
 const C_SEEF = (ctx) => { const d = ctx.d; if (!isNum(d.ef0) || !isNum(d.ef1)) return null; const dd = d.ef1 - d.ef0; return { v: `LVEF ${d.ef0} → ${d.ef1}% (${dd >= 0 ? '+' : ''}${dd})`, t: dd >= 11 ? 'Kontraktil rezerv korunmuş (≥11 puan)' : 'Artış <11 puan: DKMP ile ayırımda dikkat' + (d.ef1 <= 63 ? '; egzersiz sonrası LVEF ≤%63' : ''), l: dd >= 11 ? 'ok' : 'warn' }; };
 const C_SEGLS = (ctx) => { const d = ctx.d; if (!isNum(d.g0) || !isNum(d.g1)) return null; const dd = r1(Math.abs(d.g1) - Math.abs(d.g0)); return { v: `GLS ${d.g0} → ${d.g1}% (${dd >= 0 ? '+' : ''}${dd})`, t: dd < 2 ? 'Artış <2 puan: sınırlı rezerv' : 'Normal yanıt', l: dd < 2 ? 'warn' : 'ok' }; };
 const C_SELVOT = (ctx) => { const d = ctx.d; const m = Math.max(d.lv0 || 0, d.lv1 || 0); if (!isNum(d.lv0) && !isNum(d.lv1)) return null; return { v: `En yüksek LVOT gradyenti ${m} mmHg`, t: m >= 50 ? 'Hemodinamik olarak anlamlı obstrüksiyon (≥50)' : m >= 30 ? 'Obstrüksiyon (≥30)' : 'Obstrüksiyon yok', l: m >= 50 ? 'bad' : m >= 30 ? 'warn' : 'ok' }; };
@@ -495,8 +505,8 @@ const C_H2F = (ctx) => { const o = ctx.d.h2f || {}; if (!Object.keys(o).length) 
 const CFS = ['1 · Çok fit', '2 · Fit', '3 · İyi idare ediyor', '4 · Çok hafif kırılgan', '5 · Hafif kırılgan', '6 · Orta kırılgan', '7 · Ağır kırılgan', '8 · Çok ağır kırılgan', '9 · Terminal dönem'];
 
 // Duke treadmill skoru
-const C_DUKE = (ctx) => { const d = ctx.d; if (d.prot !== 'Bruce' || !isNum(d.esure) || !isNum(d.stmm) || !d.angina) return d.prot && d.prot !== 'Bruce' ? { v: 'Duke skoru yalnız Bruce protokolünde', t: '', l: 'neu' } : null; const ai = { 'Yok': 0, 'Sınırlamayan': 1, 'Testi durduran': 2 }[d.angina]; const s = r1(d.esure - 5 * d.stmm - 4 * ai);
-  return { v: `Duke treadmill skoru ${trn(s)}`, t: s >= 5 ? 'Düşük risk (≥5)' : s >= -10 ? 'Orta risk (−10 ile 4)' : 'Yüksek risk (≤−11)', l: s >= 5 ? 'ok' : s >= -10 ? 'warn' : 'bad' }; };
+const C_DUKE = (ctx) => { const d = ctx.d; const stv = isNum(d.stmm) ? Math.abs(d.stmm) : d.st === 'Yok' ? 0 : null; if (d.prot !== 'Bruce' || !isNum(d.esure) || stv == null || !d.angina) return d.prot && d.prot !== 'Bruce' ? { v: 'Duke skoru yalnız Bruce protokolünde', t: '', l: 'neu' } : null; const ai = { 'Yok': 0, 'Sınırlamayan': 1, 'Testi durduran': 2 }[d.angina]; const s = r1(d.esure - 5 * stv - 4 * ai);
+  return { v: `Duke treadmill skoru ${trn(s)}`, t: s >= 5 ? 'Düşük risk (≥ +5)' : s >= -10 ? 'Orta risk (−10 ile +4)' : 'Yüksek risk (−10’un altı)', l: s >= 5 ? 'ok' : s >= -10 ? 'warn' : 'bad' }; };
 
 // LV kitle indeksi (ASE/EACVI 2015, lineer yöntem)
 const C_LVM = (ctx) => { const d = ctx.d; if (!isNum(d.lvedd) || !isNum(d.ivs) || !isNum(d.pw)) return null; const L = d.lvedd / 10, S = d.ivs / 10, P = d.pw / 10; const m = Math.round(0.8 * 1.04 * (Math.pow(S + L + P, 3) - Math.pow(L, 3)) + 0.6); const bsa = bsaOf(latest(ctx, 'boy'), latest(ctx, 'kilo'));
@@ -1433,31 +1443,35 @@ const CLINICS = [
     trend: [['İyilik hali', (r) => wellTotal(r.d)], ['Haftalık yük', (r) => loadOf(r.d)]],
     forms: [
       { k: 'ilk', ad: 'İlk değerlendirme', tur: 'İlk değerlendirme', once: true, steps: [
-        { ad: 'Spor öyküsü', f: [date('tarih', 'Tarih'), single('spor', 'Birincil spor dalı', SPORTS), multi('spordiger', 'Diğer spor dalları', SPORTS, { none: 'Yok' }), single('duzey', 'Düzey', ['Sporcu değil', 'Rekreasyonel', 'Amatör yarışmacı', 'Profesyonel / milli']), single('lisans', 'Lisans / risk grubu', ['Lisans yok', 'A grubu', 'B grubu', 'C grubu'], { hint: LISANS_HINT }),
+        { ad: 'Başvuru nedeni ve yakınmalar (EK-1)', pg: 'a1', f: [date('tarih', 'Tarih'), multi('neden', 'Başvuru nedeni', ['Kendi isteği / tarama', 'Spora dönüş', 'Kalp hastalığı, spora devam', 'Kulüp taramasında bulgu', '35 yaş üstü, risk faktörlü']),
+          yn('ek1', 'Sporcunun beyanı (EK-1)', [['s5', '5. Eforla bayılma / presenkop'], ['s6', '6. Eforla göğüs ağrısı'], ['s7', '7. Eforla çarpıntı'], ['s8', '8. Bilinen kalp sorunu'], ['s9', '9. Önceden kalp tetkiki istenmiş'], ['s10', '10. Eforla aşırı nefes darlığı / baş dönmesi'], ['s12', '12. Ailede <35 yaş ani ölüm'], ['s13', '13. Ailede kalıtsal kalp hastalığı'], ['s14', '14. Ailede <35 yaş pil / ICD']]),
+          text('yaknot', 'Yakınmanın açıklaması', { ph: 'Ne zaman, hangi eforla, ne kadar sürdü', opt: true })] },
+        { ad: 'Özgeçmiş ve aile öyküsü', pg: 'a1', f: [multi('oz', 'Özgeçmiş', OZ_SPOR, { none: 'Yok' }), text('ozdig', 'Diğer hastalık', { line: true, ph: 'Hastalığı yazın', when: (d) => (d.oz || []).includes('Diğer') }),
+          multi('aile', 'Aile öyküsü', ['<35 yaş ani ölüm', 'HKMP', 'DKMP', 'ARVK', 'Uzun QT / Brugada / KPVT', 'Marfan / aortopati', 'Erken koroner hastalık', '<35 yaş pil / ICD'], { none: 'Yok' })] },
+        { ad: 'Spor öyküsü', pg: 'a2', f: [single('spor', 'Birincil spor dalı', SPORTS), multi('spordiger', 'Diğer spor dalları', SPORTS, { none: 'Yok' }), single('duzey', 'Düzey', ['Sporcu değil', 'Rekreasyonel', 'Amatör yarışmacı', 'Profesyonel / milli']), single('lisvar', 'Lisans', ['Lisans yok', 'Lisansı var']), text('federasyon', 'Federasyon', { line: true, ph: 'ör. Türkiye Yüzme Federasyonu', when: (d) => d.lisvar === 'Lisansı var', opt: true }),
+          single('lisans', 'Risk grubu (yönetmelik)', ['A grubu', 'B grubu', 'C grubu'], { hint: LISANS_HINT, opt: true }),
           single('tur', 'Spor türü', ['Beceri', 'Güç', 'Karma', 'Dayanıklılık']), num('yil', 'Kaç yıldır spor yapıyor', { unit: 'yıl', min: 0, max: 60, start: 3, steps: [1, 5], opt: true }),
           single('yaris', 'Yarışmaya katılım', ['Yok', 'Ulusal', 'Uluslararası']),
           text('sonyaris', 'En son katıldığı yarış', { line: true, ph: 'Yarışın adı, ör. İstanbul Maratonu 2026', when: (d) => d.yaris === 'Ulusal' || d.yaris === 'Uluslararası', opt: true }),
           text('sonyariskm', 'Yarış mesafesi (km)', { line: true, im: 'decimal', w: 200, ph: 'ör. 42,2', when: (d) => d.yaris === 'Ulusal' || d.yaris === 'Uluslararası', opt: true }),
-          text('sonyarissure', 'Bitirme süresi', { line: true, w: 200, ph: 'sa:dk:sn, ör. 3:45:20', when: (d) => d.yaris === 'Ulusal' || d.yaris === 'Uluslararası', opt: true }),
-          single('ped', 'Performans artırıcı madde', ['Hayır', 'Evet'])] },
-        { ad: 'Antrenman yükü', f: [single('gun', 'Haftada kaç gün antrenman yapıyor?', ['0', '1', '2', '3', '4', '5', '6', '7']), single('sure', 'Bir antrenman ortalama kaç dakika?', ['20', '30', '45', '60', '75', '90', '120', '150', '180']),
+          text('sonyarissure', 'Bitirme süresi', { line: true, w: 200, ph: 'sa:dk:sn, ör. 3:45:20', when: (d) => d.yaris === 'Ulusal' || d.yaris === 'Uluslararası', opt: true })] },
+        { ad: 'Antrenman yükü', pg: 'a2', f: [single('gun', 'Haftada kaç gün antrenman yapıyor?', ['0', '1', '2', '3', '4', '5', '6', '7']), single('sure', 'Bir antrenman ortalama kaç dakika?', ['20', '30', '45', '60', '75', '90', '120', '150', '180']),
           single('rpe', 'Ortalama zorluk (0 dinlenme, 5 zor, 10 en zor)', ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10']), calc('loadc', 'Haftalık yük', C_LOAD),
           ...SPOR_HAFTA(false),
           single('sezon', 'Dönem', ['Hazırlık', 'Yarışma sezonu', 'Geçiş / dinlenme', 'Belirli bir dönem yok'])] },
-        { ad: 'Sevk nedeni (EK-1, EK-2)', f: [yn('ek1', 'Sporcunun beyanı (EK-1)', [['s5', '5. Eforla bayılma / presenkop'], ['s6', '6. Eforla göğüs ağrısı'], ['s7', '7. Eforla çarpıntı'], ['s8', '8. Bilinen kalp sorunu'], ['s9', '9. Önceden kalp tetkiki istenmiş'], ['s10', '10. Eforla aşırı nefes darlığı / baş dönmesi'], ['s12', '12. Ailede <35 yaş ani ölüm'], ['s13', '13. Ailede kalıtsal kalp hastalığı'], ['s14', '14. Ailede <35 yaş pil / ICD']]),
-          multi('ek2', 'Muayene bulgusu (EK-2)', ['Marfan şüphesi', 'Anormal S2', '≥2/6 üfürüm', 'Düzensiz ritim', 'TA >140/90', 'Femoral nabız alınamıyor', 'Ödem', 'Solukluk', 'Siyanoz', 'Çomak parmak', 'Diğer'], { none: 'Yok' }),
-          text('ek2dig', 'Diğer muayene bulgusu', { line: true, ph: 'Bulguyu yazın', when: (d) => (d.ek2 || []).includes('Diğer') }),
-          multi('ek2e', 'EKG bulgusu (EK-2)', ['Anormal EKG', '≥2 sınırda EKG bulgusu'], { none: 'Yok' }), multi('neden', 'Diğer neden', ['Kendi isteği / tarama', 'Spora dönüş', 'Kalp hastalığı, spora devam', 'Kulüp taramasında bulgu', '35 yaş üstü, risk faktörlü'])] },
-        { ad: 'Öykü', f: [multi('oz', 'Özgeçmiş', OZ_SPOR, { none: 'Yok' }), text('ozdig', 'Diğer hastalık', { line: true, ph: 'Hastalığı yazın', when: (d) => (d.oz || []).includes('Diğer') }),
+        { ad: 'İyilik hali', pg: 'a3', f: [likert('well', 'Son 7 gün (1 en iyi, 7 en kötü)', WELL), single('uykus', 'Gece ortalama uyku süresi', ['<6 saat', '6–7 saat', '7–9 saat', '>9 saat']), calc('wellc', 'İyilik hali toplamı', C_WELL)] },
+        { ad: 'Kafein, takviye ve madde kullanımı', pg: 'a3', f: [single('caf', 'Günde kaç fincan kahve / çay?', ['0', '1', '2', '3', '4', '5', '6+']), single('enerji', 'Enerji içeceği', ['Hiç', 'Haftada 1–3', 'Hemen her gün']),
+          multi('takviye', 'Takviye', ['Protein', 'Kreatin', 'Vitamin / mineral', 'Kilo verme ürünü', 'Kafein / pre-workout'], { none: 'Kullanmıyor' }), single('alkol', 'Alkol', ['Hiç', 'Sosyal', 'Ayda birkaç kez', 'Haftada 1–2', 'Haftada 3 ve üzeri']),
           single('nikotin', 'Sigara / nikotin', ['Hiç', 'Bırakmış', 'Sigara', 'Elektronik sigara', 'Nargile']),
           num('sigyil', 'Kaç yıl sigara içti?', { unit: 'yıl', min: 0, max: 70, start: 10, steps: [1, 5], when: (d) => d.nikotin === 'Sigara' || d.nikotin === 'Bırakmış' }),
           num('sigpak', 'Günde kaç paket?', { unit: 'paket', min: 0, max: 5, start: 1, steps: [0.5, 1], dec: 1, when: (d) => d.nikotin === 'Sigara' || d.nikotin === 'Bırakmış' }),
           calc('pkyil', 'Paket-yıl', C_PKYIL, { when: (d) => d.nikotin === 'Sigara' || d.nikotin === 'Bırakmış' }),
           num('birakyil', 'Hangi yıl bıraktı?', { unit: '', min: 1950, max: 2030, start: new Date().getFullYear() - 1, steps: [1, 5], when: (d) => d.nikotin === 'Bırakmış' }),
-          multi('aile', 'Aile öyküsü', ['<35 yaş ani ölüm', 'HKMP', 'DKMP', 'ARVK', 'Uzun QT / Brugada / KPVT', 'Marfan / aortopati', 'Erken koroner hastalık', '<35 yaş pil / ICD'], { none: 'Yok' })] },
-        { ad: 'Muayene', f: [num('ta_s', 'Sistolik TA (sağ kol)', { unit: 'mmHg', min: 60, max: 260, start: 120, steps: [1, 10] }), num('ta_d', 'Diyastolik TA (sağ kol)', { unit: 'mmHg', min: 30, max: 160, start: 80, steps: [1, 10] }), num('ta_sol', 'Sistolik TA (sol kol)', { unit: 'mmHg', min: 60, max: 260, start: 120, steps: [1, 10], opt: true }), num('nabiz', 'Nabız', { unit: '/dk', min: 25, max: 220, start: 60, steps: [1, 10] }),
+          single('ped', 'Performans artırıcı madde', ['Hayır', 'Evet'])] },
+        { ad: 'Muayene', f: [num('ta_s', 'Sistolik TA (sağ kol)', { unit: 'mmHg', min: 60, max: 260, start: 120, steps: [1, 10] }), num('ta_d', 'Diyastolik TA (sağ kol)', { unit: 'mmHg', min: 30, max: 160, start: 80, steps: [1, 10] }), num('ta_sol', 'Sistolik TA (sol kol)', { unit: 'mmHg', min: 60, max: 260, start: 120, steps: [1, 10], opt: true }), num('ta_sol_d', 'Diyastolik TA (sol kol)', { unit: 'mmHg', min: 30, max: 160, start: 80, steps: [1, 10], opt: true }), num('nabiz', 'Nabız', { unit: '/dk', min: 25, max: 220, start: 60, steps: [1, 10] }),
           ...ANTROPO, num('yag', 'Tanita yağ oranı', { unit: '%', min: 3, max: 60, start: 18, steps: [0.5, 5], dec: 1, opt: true }), num('yagsiz', 'Yağsız kitle', { unit: 'kg', min: 20, max: 120, start: 55, steps: [0.5, 5], dec: 1, opt: true }),
-          multi('fm', 'Bulgular', ['Üfürüm (≥2/6)', 'Anormal S2', 'Klik', 'Düzensiz ritim', 'Femoral nabız zayıf', 'Marfan bulgusu', 'Diğer'], { none: 'Normal' }), text('fmdig', 'Diğer muayene bulgusu', { line: true, ph: 'Bulguyu yazın', when: (d) => (d.fm || []).includes('Diğer') })] },
+          multi('fm', 'Bulgular', ['Üfürüm (≥2/6)', 'Anormal S2', 'Klik', 'Düzensiz ritim', 'Femoral nabız zayıf', 'Marfan bulgusu', 'Diğer'], { none: 'Normal' }), text('fmdig', 'Diğer muayene bulgusu', { line: true, ph: 'Bulguyu yazın', when: (d) => (d.fm || []).includes('Diğer') }),
+          multi('ek2', 'Muayene bulgusu (EK-2)', ['Marfan şüphesi', 'Anormal S2', '≥2/6 üfürüm', 'Düzensiz ritim', 'TA >140/90', 'Femoral nabız alınamıyor', 'Ödem', 'Solukluk', 'Siyanoz', 'Çomak parmak', 'Diğer'], { none: 'Yok' }), text('ek2dig', 'Diğer muayene bulgusu', { line: true, ph: 'Bulguyu yazın', when: (d) => (d.ek2 || []).includes('Diğer') })] },
         { ad: 'EKG ve EKO', f: [single('ekgs', 'EKG (2017 uluslararası ölçütleri)', ['Antrenmana bağlı normal', 'Sınırda', 'Anormal']), multi('ekgb', 'EKG bulguları', ['T negatifliği', 'ST çökmesi', 'Patolojik Q', 'Sol dal bloğu', 'Preeksitasyon', 'Uzun QT', 'Brugada tip 1', '≥2 VES', 'Bradikardi <30', 'Aks sapması', 'Atriyum genişlemesi', 'Komplet sağ dal bloğu'], { none: 'Yok' }),
           num('lvedd', 'LVEDD', { unit: 'mm', min: 30, max: 80, start: 52, steps: [1, 5], opt: true }), num('ivs', 'IVS', { unit: 'mm', min: 5, max: 30, start: 10, steps: [1, 2], opt: true }), num('pw', 'Arka duvar', { unit: 'mm', min: 5, max: 30, start: 9, steps: [1, 2], opt: true }),
           num('lvef', 'LVEF', { unit: '%', min: 10, max: 85, start: 60, steps: [1, 5], opt: true }), num('gls', 'GLS', { unit: '%', min: -35, max: 0, start: -20, steps: [0.5, 2], dec: 1, opt: true }), num('rvd', 'RV bazal çap', { unit: 'mm', min: 20, max: 70, start: 38, steps: [1, 5], opt: true }),
@@ -1465,16 +1479,16 @@ const CLINICS = [
         labStep(),
         { ad: 'Tanı ve karar', f: [multi('tani', 'Tanı', ['Sporcu kalbi', 'HKMP', 'DKMP', 'ARVK', 'Miyokardit / perikardit', 'Kanalopati', 'Preeksitasyon', 'Koroner anomali', 'Koroner arter hastalığı', 'Aortopati', 'Kapak hastalığı', 'Hipertansiyon', 'AF', 'Ventriküler aritmi', 'Bulgu saptanmadı']),
           single('karar', 'Spora katılım kararı (EK-3)', ['Kısıtlamasız uygun', 'Önerilerle kısıtlamasız uygun', 'Belirli sporlar için uygun', 'Değerlendirme sürüyor (şimdilik uygun değil)', 'Hiçbir spor için uygun değil']),
-          multi('istek', 'İstenen tetkikler', ['Stres EKO', 'Holter', 'Koroner BT anjiyografi', 'KMR (Ankara EAH)', 'Genetik danışmanlık', 'Ambulatuvar kan basıncı']), multi('refs', 'Yönlendirme', REFS),
+          multi('istek', 'İstenen tetkikler', ['Treadmill efor testi', 'Stres EKO', 'Holter', 'Koroner BT anjiyografi', 'KMR (Ankara EAH)', 'Genetik danışmanlık', 'Ambulatuvar kan basıncı']), multi('refs', 'Yönlendirme', REFS),
           single('rapor', 'Rapor kontrol süresi', ['3 yıl', '1 yıl', '6 ay']), yn('izin', 'Bilgi paylaşım izni', [['kulup', 'Kulüp hekimi'], ['antrenor', 'Antrenör / kulüp'], ['fed', 'Federasyon']]), ...KARAR_ORTAK] },
       ], sum: (d) => [d.spor, d.karar].filter(Boolean).join(' · ') },
       { k: 'izlem', ad: 'İzlem vizit ve anket', tur: 'Vizit', steps: [
-        { ad: 'Vizit', f: [date('tarih', 'Tarih'), single('vtur', 'Vizit türü', ['Kontrol', 'Sonuç kontrol', 'Spora dönüş'])] },
-        { ad: 'İyilik hali', f: [likert('well', 'Son 7 gün (1 en iyi, 7 en kötü)', WELL), single('uykus', 'Gece ortalama uyku süresi', ['<6 saat', '6–7 saat', '7–9 saat', '>9 saat']), calc('wellc', 'İyilik hali toplamı', C_WELL)] },
-        { ad: 'Antrenman yükü', f: [single('gun', 'Son 7 günde kaç gün antrenman?', ['0', '1', '2', '3', '4', '5', '6', '7']), single('sure', 'Bir antrenman ortalama kaç dakika?', ['20', '30', '45', '60', '75', '90', '120', '150', '180']),
+        { ad: 'Vizit', pg: 'i1', f: [date('tarih', 'Tarih'), single('vtur', 'Vizit türü', ['Kontrol', 'Sonuç kontrol', 'Spora dönüş'])] },
+        { ad: 'İyilik hali', pg: 'i1', f: [likert('well', 'Son 7 gün (1 en iyi, 7 en kötü)', WELL), single('uykus', 'Gece ortalama uyku süresi', ['<6 saat', '6–7 saat', '7–9 saat', '>9 saat']), calc('wellc', 'İyilik hali toplamı', C_WELL)] },
+        { ad: 'Antrenman yükü', pg: 'i2', f: [single('gun', 'Son 7 günde kaç gün antrenman?', ['0', '1', '2', '3', '4', '5', '6', '7']), single('sure', 'Bir antrenman ortalama kaç dakika?', ['20', '30', '45', '60', '75', '90', '120', '150', '180']),
           single('rpe', 'Ortalama zorluk (0 dinlenme, 5 zor, 10 en zor)', ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10']), calc('loadc', 'Haftalık yük', C_LOAD),
           ...SPOR_HAFTA(true)] },
-        { ad: 'Kullandıkları', f: [single('caf', 'Günde kaç fincan kahve / çay?', ['0', '1', '2', '3', '4', '5', '6+']), single('enerji', 'Enerji içeceği', ['Hiç', 'Haftada 1–3', 'Hemen her gün']),
+        { ad: 'Kullandıkları', pg: 'i2', f: [single('caf', 'Günde kaç fincan kahve / çay?', ['0', '1', '2', '3', '4', '5', '6+']), single('enerji', 'Enerji içeceği', ['Hiç', 'Haftada 1–3', 'Hemen her gün']),
           multi('takviye', 'Takviye', ['Protein', 'Kreatin', 'Vitamin / mineral', 'Kilo verme ürünü', 'Kafein / pre-workout'], { none: 'Kullanmıyor' }), single('alkol', 'Alkol', ['Hiç', 'Ayda birkaç kez', 'Haftada 1–2', 'Haftada 3 ve üzeri']),
           single('nikotin', 'Sigara / nikotin', ['Hiç', 'Bırakmış', 'Sigara', 'Elektronik sigara', 'Nargile']), single('ped', 'Performans artırıcı madde', ['Hayır', 'Evet'])] },
         { ad: 'Yakınmalar', f: [yn('sym', 'Son vizitten bu yana, egzersiz sırasında ya da hemen sonra', [['senkop', 'Bayılma ya da bayılacak gibi olma'], ['gogus', 'Göğüs ağrısı, sıkışma ya da baskı'], ['carp', 'Çarpıntı ya da düzensiz atım'], ['nefes', 'Alışılmadık nefes darlığı ya da performans düşüşü'], ['ara', 'Hastalık, ateş ya da sakatlık nedeniyle antrenmana ara']], { alarm: true })] },
@@ -1482,26 +1496,32 @@ const CLINICS = [
         { ad: 'Klinik', f: [...COMMON_VITAL, num('kilo', 'Kilo', { unit: 'kg', min: 30, max: 220, start: 70, steps: [0.5, 5], dec: 1 }), single('ekgs', 'EKG', ['Antrenmana bağlı normal', 'Sınırda', 'Anormal']), single('ekos', 'EKO', ['Sporcu kalbiyle uyumlu', 'Gri bölge', 'Patolojik', 'Yapılmadı']),
           num('lvef', 'LVEF', { unit: '%', min: 10, max: 85, start: 60, steps: [1, 5], opt: true }), num('gls', 'GLS', { unit: '%', min: -35, max: 0, start: -20, steps: [0.5, 2], dec: 1, opt: true })] },
         { ad: 'Karar', f: [single('karar', 'Spora katılım kararı (EK-3)', ['Kısıtlamasız uygun', 'Önerilerle kısıtlamasız uygun', 'Belirli sporlar için uygun', 'Değerlendirme sürüyor (şimdilik uygun değil)', 'Hiçbir spor için uygun değil']),
-          multi('istek', 'İstenen tetkikler', ['Stres EKO', 'Holter', 'Koroner BT anjiyografi', 'KMR (Ankara EAH)', 'Genetik danışmanlık', 'Ambulatuvar kan basıncı', 'Laboratuvar']), multi('refs', 'Yönlendirme', REFS, { autoRefs: true }), ...KARAR_ORTAK] },
+          multi('istek', 'İstenen tetkikler', ['Treadmill efor testi', 'Stres EKO', 'Holter', 'Koroner BT anjiyografi', 'KMR (Ankara EAH)', 'Genetik danışmanlık', 'Ambulatuvar kan basıncı', 'Laboratuvar']), multi('refs', 'Yönlendirme', REFS, { autoRefs: true }), ...KARAR_ORTAK] },
       ], sum: (d) => [wellTotal(d) != null ? 'İyilik ' + wellTotal(d) : '', loadOf(d) != null ? 'Yük ' + loadOf(d) : '', d.karar].filter(Boolean).join(' · ') },
-      { k: 'stres', ad: 'Treadmill stres EKO', tur: 'Tetkik raporu', steps: [
-        { ad: 'Endikasyon', f: [date('strtar', 'Test tarihi (farklıysa)', { opt: true }), multi('end', 'Endikasyon', ['Geniş LV, EF sınırda', 'Gri bölge hipertrofi', 'Sağ ventrikül genişlemesi', 'İskemi / T negatifliği', 'Koroner anomali', 'Eforla senkop / presenkop', 'Kapak hastalığı', 'Eforla aritmi']),
-          single('prot', 'Protokol', ['Bruce', 'Rampa', 'Diğer']), num('hrrest', 'Dinlenme kalp hızı', { unit: '/dk', min: 30, max: 140, start: 60, steps: [1, 10] }), num('ta0', 'Dinlenme sistolik TA', { unit: 'mmHg', min: 70, max: 220, start: 120, steps: [1, 10] })] },
-        { ad: 'Egzersiz', f: [num('esure', 'Egzersiz süresi', { unit: 'dk', min: 1, max: 30, start: 10, steps: [0.5, 2], dec: 1 }), num('met', 'MET', { unit: '', min: 1, max: 25, start: 12, steps: [0.5, 2], dec: 1, opt: true }), num('hrmax', 'Maksimal kalp hızı', { unit: '/dk', min: 80, max: 230, start: 170, steps: [1, 10] }),
-          num('hrrec', '1. dakika kalp hızı düşüşü', { unit: '/dk', min: 0, max: 80, start: 20, steps: [1, 5], opt: true }), calc('sehr', 'Kalp hızı yanıtı', C_SEHR), num('tamax', 'Tepe sistolik TA', { unit: 'mmHg', min: 80, max: 280, start: 170, steps: [1, 10] }),
-          single('tayan', 'Kan basıncı yanıtı', ['Normal', 'Hipertansif (≥220)', 'Yetersiz yükselme', 'Düşme']), multi('dur', 'Durdurma nedeni', ['Maksimal efor / yorgunluk', 'Göğüs ağrısı', 'Presenkop', 'Nefes darlığı', 'TA düşmesi', 'Hipertansif yanıt', 'Ventriküler aritmi', 'ST değişikliği']),
-          single('st', 'ST değişikliği', ['Yok', 'Çökme', 'Yükselme']), num('stmm', 'En fazla ST sapması', { unit: 'mm', min: 0, max: 10, start: 0, steps: [0.5, 1], dec: 1, opt: true }), single('angina', 'Anjina', ['Yok', 'Sınırlamayan', 'Testi durduran']), calc('duke', 'Duke treadmill skoru', C_DUKE), multi('arit', 'Aritmi', ['VES eforla azalan', 'VES eforla artan', 'NSVT', 'SVT / AF'], { none: 'Yok' })] },
-        { ad: 'EKO', f: [num('ef0', 'LVEF dinlenme', { unit: '%', min: 10, max: 85, start: 58, steps: [1, 5] }), num('ef1', 'LVEF egzersiz sonrası', { unit: '%', min: 10, max: 90, start: 70, steps: [1, 5] }), calc('seef', 'Kontraktil rezerv', C_SEEF),
+      { k: 'stres', ad: 'Treadmill efor testi (± stres EKO)', tur: 'Tetkik raporu', steps: [
+        { ad: 'Endikasyon ve dinlenme', f: [date('strtar', 'Test tarihi (farklıysa)', { opt: true }), multi('end', 'Endikasyon', ['Tarama (yaş / risk faktörü)', 'Göğüs ağrısı', 'Eforla senkop / presenkop', 'Çarpıntı / eforla aritmi', 'Anormal EKG', 'Eforla TA yanıtı', 'Fonksiyonel kapasite', 'Geniş LV, EF sınırda', 'Gri bölge hipertrofi', 'Sağ ventrikül genişlemesi', 'İskemi / T negatifliği', 'Koroner anomali', 'Kapak hastalığı']),
+          single('prot', 'Protokol', ['Bruce', 'Modifiye Bruce', 'Rampa', 'Diğer']), num('hrrest', 'Dinlenme kalp hızı', { unit: '/dk', min: 30, max: 140, start: 60, steps: [1, 10] }), num('ta0', 'Dinlenme sistolik TA', { unit: 'mmHg', min: 70, max: 220, start: 120, steps: [1, 10] }), num('ta0d', 'Dinlenme diyastolik TA', { unit: 'mmHg', min: 30, max: 140, start: 75, steps: [1, 10], opt: true })] },
+        { ad: 'Egzersiz', f: [num('esure', 'Egzersiz süresi', { unit: 'dk', min: 1, max: 30, start: 10, steps: [0.5, 2], dec: 1 }), num('evre', 'Ulaşılan evre', { unit: '', min: 1, max: 10, start: 4, steps: [1, 2], opt: true }), num('met', 'METs', { unit: '', min: 1, max: 25, start: 12, steps: [0.5, 2], dec: 1, opt: true }),
+          num('hrmax', 'Maksimal kalp hızı', { unit: '/dk', min: 80, max: 230, start: 170, steps: [1, 10] }), calc('sehr', 'Kalp hızı yanıtı', C_SEHR), num('tamax', 'Tepe sistolik TA', { unit: 'mmHg', min: 80, max: 280, start: 170, steps: [1, 10] }), num('tamaxd', 'Tepe diyastolik TA', { unit: 'mmHg', min: 30, max: 140, start: 75, steps: [1, 10], opt: true }), calc('secc', 'Çift çarpım (KH × sistolik TA)', C_SECC),
+          single('tayan', 'Kan basıncı yanıtı', ['Normal', 'Hipertansif yanıt', 'Yetersiz yükselme', 'Düşme'])] },
+        { ad: 'Toparlanma ve EKG', f: [num('hrrec', '1. dakika kalp hızı düşüşü', { unit: '/dk', min: 0, max: 80, start: 20, steps: [1, 5], opt: true }), num('ta3', '3. dakika sistolik TA', { unit: 'mmHg', min: 70, max: 260, start: 140, steps: [1, 10], opt: true }),
+          single('st', 'ST değişikliği', ['Yok', 'Yatay / aşağı eğimli çökme', 'Yukarı eğimli çökme', 'Yükselme']), num('stmm', 'En fazla ST sapması', { unit: 'mm', min: 0, max: 10, start: 0, steps: [0.5, 1], dec: 1, opt: true }), text('stder', 'Derivasyonlar', { line: true, w: 260, ph: 'ör. V4–V6', when: (d) => d.st && d.st !== 'Yok', opt: true }),
+          multi('arit', 'Aritmi', ['VES eforla azalan', 'VES eforla artan', 'NSVT', 'SVT / AF', 'İleti bozukluğu'], { none: 'Yok' })] },
+        { ad: 'Yakınma, durdurma ve sonuç', f: [single('angina', 'Anjina', ['Yok', 'Sınırlamayan', 'Testi durduran']), multi('tmsemp', 'Diğer yakınma', ['Nefes darlığı', 'Presenkop', 'Çarpıntı'], { none: 'Yok' }),
+          multi('dur', 'Durdurma nedeni', ['Maksimal efor / yorgunluk', 'Göğüs ağrısı', 'Presenkop', 'Nefes darlığı', 'TA düşmesi', 'Hipertansif yanıt', 'Ventriküler aritmi', 'ST değişikliği']), calc('duke', 'Duke treadmill skoru', C_DUKE),
+          multi('tmson', 'Efor testi sonucu', ['Normal yanıt', 'İskemi açısından pozitif', 'Şüpheli', 'Tanısal değil (yetersiz efor)', 'Hipertansif yanıt', 'Kronotropik yetersizlik', 'Eforla aritmi']), text('stresnot', 'Yorum (isteğe bağlı)'),
+          single('seyap', 'Efor sonrası EKO (stres EKO)', ['Yapılmadı', 'Yapıldı'])] },
+        { ad: 'Stres EKO', when: SE_YAP, f: [num('ef0', 'LVEF dinlenme', { unit: '%', min: 10, max: 85, start: 58, steps: [1, 5] }), num('ef1', 'LVEF egzersiz sonrası', { unit: '%', min: 10, max: 90, start: 70, steps: [1, 5] }), calc('seef', 'Kontraktil rezerv', C_SEEF),
           num('g0', 'GLS dinlenme', { unit: '%', min: -35, max: 0, start: -19, steps: [0.5, 2], dec: 1, opt: true }), num('g1', 'GLS egzersiz sonrası', { unit: '%', min: -40, max: 0, start: -22, steps: [0.5, 2], dec: 1, opt: true }), calc('segls', 'GLS yanıtı', C_SEGLS),
           num('lv0', 'LVOT gradyenti dinlenme / Valsalva', { unit: 'mmHg', min: 0, max: 200, start: 5, steps: [1, 10], opt: true }), num('lv1', 'LVOT gradyenti egzersiz sonrası / ayakta', { unit: 'mmHg', min: 0, max: 200, start: 10, steps: [1, 10], opt: true }), calc('selv', 'LVOT', C_SELVOT),
           num('ee1', 'Egzersiz sonrası ortalama E/e′', { unit: '', min: 2, max: 40, start: 8, steps: [1, 5], opt: true }), calc('seee', 'Diyastolik stres', C_SEEE),
           single('rvyan', 'Sağ ventrikül yanıtı', ['Normal artış', 'Yetersiz', 'Paradoks']), single('dhb', 'Yeni duvar hareket bozukluğu', ['Yok', 'Var']), single('kalite', 'Görüntü kalitesi', ['İyi', 'Yeterli', 'Sınırlı'])] },
-        { ad: 'Sonuç', f: [multi('sonuc', 'Sonuç', ['Normal sporcu yanıtı', 'Kontraktil rezerv yetersiz', 'LVOT obstrüksiyonu', 'İskemi', 'Sağ ventrikül yanıtı yetersiz', 'Diyastolik stres pozitif', 'Eforla aritmi', 'Hipertansif yanıt', 'Yetersiz stres']), text('stresnot', 'Yorum (isteğe bağlı)')] },
-      ], sum: (d) => (d.sonuc || []).join(', ') },
+        { ad: 'Stres EKO sonucu', when: SE_YAP, f: [multi('sonuc', 'Stres EKO sonucu', ['Normal sporcu yanıtı', 'Kontraktil rezerv yetersiz', 'LVOT obstrüksiyonu', 'İskemi', 'Sağ ventrikül yanıtı yetersiz', 'Diyastolik stres pozitif', 'Eforla aritmi', 'Hipertansif yanıt', 'Yetersiz stres'])] },
+      ], sum: (d) => [...(d.tmson || []), ...(d.sonuc || [])].join(', ') },
       { k: 'sekg', ad: 'Sporcu EKG’si (uluslararası ölçütler)', tur: 'Tetkik', steps: [
         { ad: 'EKG ölçümleri', f: [date('ekgtar', 'EKG tarihi (farklıysa)', { opt: true }), num('ekhr', 'Kalp hızı', { unit: '/dk', min: 25, max: 200, start: 55, steps: [1, 5] }), num('pr', 'PR', { unit: 'ms', min: 60, max: 500, start: 160, steps: [5, 20], opt: true }), num('qrs', 'QRS', { unit: 'ms', min: 50, max: 220, start: 95, steps: [2, 10], opt: true }),
           num('qtc', 'QTc (EKG cihazının hesapladığı)', { unit: 'ms', min: 300, max: 650, start: 410, steps: [1, 10], opt: true }), calc('sqt', 'QTc değerlendirmesi', C_SQT), single('aks', 'QRS aksı', ['Normal', 'Sol aks', 'Sağ aks'])] },
-        { ad: 'Bulgular', f: [multi('ekgn', 'Antrenmana bağlı (normal) bulgular', SEKG_N, { none: 'Yok', tone: 'n' }), multi('ekgbl', 'Sınırda bulgular', SEKG_B, { none: 'Yok', tone: 'b' }), multi('ekgab', 'Anormal bulgular', SEKG_A, { none: 'Yok', tone: 'a' }), calc('sekgc', 'Uluslararası ölçütlere göre sonuç', C_SEKG), text('sekgnot', 'Yorum (isteğe bağlı)')] },
+        { ad: 'Bulgular', f: [multi('ekgn', 'Antrenmana bağlı (normal) bulgular', SEKG_N, { none: 'Yok', tone: 'n' }), multi('ekgbl', 'Sınırda bulgular', SEKG_B, { none: 'Yok', tone: 'b' }), multi('ekgab', 'Anormal bulgular', SEKG_A, { none: 'Yok', tone: 'a' }), calc('sekgc', 'Uluslararası ölçütlere göre sonuç', C_SEKG), text('sekgnot', 'Yorum (isteğe bağlı)'), multi('ek2e', 'EKG bulgusu (EK-2)', ['Anormal EKG', '≥2 sınırda EKG bulgusu'], { none: 'Yok', opt: true })] },
       ], sum: (d, ctx) => { const r = C_SEKG({ ...ctx, d }); return r ? r.v : ''; } },
       { k: 'ileko', ad: 'İleri EKO (strain dahil)', tur: 'Tetkik', steps: [
         { ad: 'Boyut ve hacim', f: [date('ekotar', 'EKO tarihi (farklıysa)', { opt: true }), single('ekocihaz', 'Cihaz / yazılım', ['Vivid / EchoPAC', 'Epiq / QLAB', 'TOMTEC', 'Diğer'], { opt: true }),
@@ -1651,13 +1671,13 @@ const CL = Object.fromEntries(CLINICS.map((c) => [c.k, c]));
   const sp = CL.spor; const F = Object.fromEntries(sp.forms.map((f) => [f.k, f]));
   const by = (f, ad) => f.steps.find((x) => x.ad === ad);
   const drop = (st, keys) => ({ ...st, f: st.f.filter((x) => !keys.includes(x.k)) });
-  const seg = (k, ad, steps) => steps.map((st, i) => ({ ...st, ad: steps.length > 1 ? `${ad} · ${st.ad}` : ad, seg: k, segAd: ad, segFirst: i === 0, when: i === 0 ? st.when : (d) => !((d.skip || {})[k]) }));
+  const seg = (k, ad, steps) => steps.map((st, i) => ({ ...st, ad: steps.length > 1 ? `${ad} · ${st.ad}` : ad, seg: k, segAd: ad, segFirst: i === 0, when: i === 0 ? st.when : (d, c) => !((d.skip || {})[k]) && (!st.when || st.when(d, c)) }));
   const lvm = by(F.ilk, 'EKG ve EKO').f.find((x) => x.k === 'lvm');
   const eko = [{ ...F.ileko.steps[0], ad: 'Boyut ve hacim', f: [...F.ileko.steps[0].f.filter((x) => x.t !== 'calc'), lvm, ...F.ileko.steps[0].f.filter((x) => x.t === 'calc')] }, F.ileko.steps[1], F.ileko.steps[2]];
   const slabX = { ad: 'Sporcuya özel tetkikler', f: [...drop(F.slab.steps[0], ['hb', 'ferritin', 'tsat']).f, ...F.slab.steps[1].f.filter((x) => ['trop', 'ck', 'tg', 'mg', 'slabnot'].includes(x.k))] };
   const egz = [drop(F.egz.steps[0], []), drop(F.egz.steps[1], ['kontrol', 'not'])];
   const segs = (izlem) => [
-    ...seg('ekg', 'Sporcu EKG’si', F.sekg.steps), ...seg('eko', 'EKO (strain dahil)', eko), ...seg('stres', 'Treadmill stres EKO', F.stres.steps),
+    ...seg('ekg', 'Sporcu EKG’si', F.sekg.steps), ...seg('eko', 'EKO (strain dahil)', eko), ...seg('stres', 'Treadmill efor testi', F.stres.steps),
     ...seg('kpet', 'KPET', F.kpet.steps), ...seg('holter', 'Ritim Holter', F.holter.steps), ...seg('tah', 'TA Holter', F.tah.steps),
     ...seg('mr', 'Kardiyak MR', F.skmr.steps), ...seg('bt', 'Koroner BT', F.kbt.steps), ...seg('lab', 'Laboratuvar', [labStep(), slabX]),
     ...seg('vk', 'Vücut kompozisyonu', [drop(F.vk.steps[0], izlem ? ['boy', 'kilo', 'bmi'] : ['boy', 'kilo', 'bmi', 'yag', 'yagsiz'])]),
@@ -2152,7 +2172,7 @@ function secureExit(force) {
   lock('Güvenli çıkış yapıldı. Hasta verileri ekrandan ve bellekten silindi.');
 }
 /* Güncelle: sunucudaki sürümü denetler; yeni sürüm varsa eski önbelleği silip yeni sürümle yeniden açar (kayıtlar etkilenmez) */
-const APP_VER = '2.9';
+const APP_VER = '3.0';
 async function appUpdate() {
   if (S.wiz && !S.wiz.saved) { toast('Önce açık formu kaydedin ya da vazgeçin'); return; }
   if (!navigator.onLine) { toast('Güncelleme için internet bağlantısı gerekir'); return; }
@@ -2390,16 +2410,31 @@ function scalesHTML(ctx) {
 
 /* ---------- SİHİRBAZ ---------- */
 function vWiz() {
-  const W = S.wiz; const p = S.pts.get(S.cur); const c = CL[S.clinic]; const f = formOf(c.k, W.rec.f); const steps = [...f.steps, { ad: 'Özet ve rapor', ozet: true }];
-  const st = steps[W.step]; const ctx = ctxOf(p, c.k, W.rec);
-  const hdr = `${topbar(`<button class="btn" data-a="wizcancel">Vazgeç</button>`, c.ad)}<div class="row between"><div class="steplabel">${f.ad} · Bölüm ${W.step + 1} / ${steps.length} · ${esc(fileNo(p, c.k))}</div></div><div class="progress"><i style="width:${Math.round(100 * (W.step + 1) / steps.length)}%"></i></div><h2 style="margin-bottom:12px">${st.ad}</h2>${alertsHTML(ctx)}`;
-  if (st.ozet) return hdr + `<div class="card row between"><span class="muted small">Raporu kontrol edin. Kaydet’e basınca kayıt şifrelenerek saklanır.</span><div class="row"><button class="btn pri big" data-a="wizsave">${W.saved ? 'Kaydedildi ✓' : 'Kaydet'}</button><button class="btn big" data-a="pdf" ${S.dl ? '' : 'hidden'}>PDF rapor</button><button class="btn big" data-a="ozetdocx" ${S.dl ? '' : 'hidden'}>Özet (Word)</button></div></div><div class="sheetwrap" style="margin-top:14px">${reportHTML(p, c.k, W.rec)}</div>`;
-  const gate = st.gate ? st.gate(W.rec.d, ctx) : null;
-  if (st.segFirst && (W.rec.d.skip || {})[st.seg]) return hdr + `<div class="card stack"><h3>${esc(st.segAd)} bölümü atlandı</h3><p class="muted" style="margin:0">Bu bölüm raporda yer almaz. Devam ederek sonraki bölüme geçebilirsiniz.</p><div class="row"><button class="btn" data-a="segundo" data-v="${st.seg}">Bu bölümü doldur</button></div></div>`;
-  const segbar = st.segFirst ? `<div class="segbar"><div><div class="steplabel" style="margin:0">Bölüm</div><b style="font-size:20px">${esc(st.segAd)}</b></div><button class="btn" data-a="segskip" data-v="${st.seg}">Bu bölümü atla</button></div>` : '';
-  const oaN = W.rec.oa && st.f.flatMap((x) => (x.t === 'view' ? x.f : [x])).some((x) => W.rec.oa.keys.includes(x.k)) ? `<div class="alert warn" style="margin-bottom:12px">Bu bölümdeki bazı yanıtlar hastanın ön anketinden dolduruldu (${fmtDate(isoOf(W.rec.oa.ts))}). Hastayla birlikte gözden geçirin, gerekirse düzeltin.</div>` : '';
-  return hdr + segbar + oaN + viewSummary(st, ctx) + `<div class="card">${st.f.map((fl) => fieldHTML(fl, ctx)).join('')}</div>` + (gate ? `<div class="alert ${gate.l || 'warn'}" style="margin-top:12px">${esc(gate.t)}</div>` : '');
+  const W = S.wiz; const p = S.pts.get(S.cur); const c = CL[S.clinic]; const f = formOf(c.k, W.rec.f); const ctx = ctxOf(p, c.k, W.rec); const D = W.rec.d;
+  const pages = wizPages(f, D, ctx); const ozet = W.step >= f.steps.length; let pi = ozet ? pages.length : wizPageIdx(pages, W.step); if (!ozet && pi < 0) { W.step = f.steps.length; pi = pages.length; }
+  if (!ozet && pages[pi] && pages[pi][0] !== W.step) W.step = pages[pi][0];
+  const nPg = pages.length + 1; const page = ozet ? null : pages[pi];
+  let gateBefore = false; const nav = pages.map((pg, i) => { const dis = gateBefore; if (pg.some((j) => f.steps[j].gate && f.steps[j].gate(D, ctx))) gateBefore = true;
+    return `<button data-a="wizgo" data-v="${pg[0]}" ${i === pi ? 'aria-current="true"' : ''} class="${i < pi ? 'done' : ''}" ${dis && i > pi ? 'disabled' : ''}>${esc(pageLabel(f, pg))}</button>`; }).join('') + `<button data-a="wizgo" data-v="${f.steps.length}" ${ozet ? 'aria-current="true"' : ''} ${gateBefore ? 'disabled' : ''}>Özet ve rapor</button>`;
+  const title = ozet ? 'Özet ve rapor' : pageLabel(f, page);
+  const hdr = `${topbar(`<button class="btn" data-a="wizcancel">Vazgeç</button>`, c.ad)}<div class="row between"><div class="steplabel">${f.ad} · Bölüm ${pi + 1} / ${nPg} · ${esc(fileNo(p, c.k))}</div></div><div class="progress"><i style="width:${Math.round(100 * (pi + 1) / nPg)}%"></i></div><div class="stepnav" role="navigation" aria-label="Bölümler">${nav}</div><h2 style="margin-bottom:12px">${esc(title)}</h2>${alertsHTML(ctx)}`;
+  if (ozet) return hdr + `<div class="card row between"><span class="muted small">Raporu kontrol edin. Kaydet’e basınca kayıt şifrelenerek saklanır.</span><div class="row"><button class="btn pri big" data-a="wizsave">${W.saved ? 'Kaydedildi ✓' : 'Kaydet'}</button><button class="btn big" data-a="pdf" ${S.dl ? '' : 'hidden'}>PDF rapor</button><button class="btn big" data-a="ozetdocx" ${S.dl ? '' : 'hidden'}>Özet (Word)</button></div></div><div class="sheetwrap" style="margin-top:14px">${reportHTML(p, c.k, W.rec)}</div>`;
+  const st0 = f.steps[page[0]];
+  if (st0.segFirst && (D.skip || {})[st0.seg]) return hdr + `<div class="card stack"><h3>${esc(st0.segAd)} bölümü atlandı</h3><p class="muted" style="margin:0">Bu bölüm raporda yer almaz. Devam ederek sonraki bölüme geçebilirsiniz.</p><div class="row"><button class="btn" data-a="segundo" data-v="${st0.seg}">Bu bölümü doldur</button></div></div>`;
+  const segbar = st0.segFirst ? `<div class="segbar"><div><div class="steplabel" style="margin:0">Bölüm</div><b style="font-size:20px">${esc(st0.segAd)}</b></div><button class="btn" data-a="segskip" data-v="${st0.seg}">Bu bölümü atla</button></div>` : '';
+  const body = page.map((j) => { const st = f.steps[j]; const gate = st.gate ? st.gate(D, ctx) : null;
+    const oaN = W.rec.oa && st.f.flatMap((x) => (x.t === 'view' ? x.f : [x])).some((x) => W.rec.oa.keys.includes(x.k)) ? `<div class="alert warn" style="margin-bottom:12px">Bu bölümdeki bazı yanıtlar hastanın ön anketinden dolduruldu (${fmtDate(isoOf(W.rec.oa.ts))}). Hastayla birlikte gözden geçirin, gerekirse düzeltin.</div>` : '';
+    const sub = page.length > 1 ? `<h3 class="pgsub">${esc(st.seg ? st.ad.replace(st.segAd + ' · ', '') : st.ad)}</h3>` : '';
+    return sub + oaN + viewSummary(st, ctx) + `<div class="card wizcols">${st.f.map((fl) => fieldHTML(fl, ctx)).join('')}</div>` + (gate ? `<div class="alert ${gate.l || 'warn'}" style="margin-top:12px">${esc(gate.t)}</div>` : ''); }).join('');
+  return hdr + segbar + body;
 }
+function wizPages(f, d, ctx) {
+  const pages = []; let cur = null, key = null;
+  f.steps.forEach((st, i) => { if (st.when && !st.when(d, ctx)) return; const g = st.gate ? 'g' + i : st.seg ? 's:' + st.seg : st.pg ? 'p:' + st.pg : 'n' + i;
+    if (cur && key === g) cur.push(i); else { cur = [i]; key = g; pages.push(cur); } });
+  return pages; }
+function wizPageIdx(pages, step) { let i = pages.findIndex((pg) => pg.includes(step)); if (i < 0) i = pages.findIndex((pg) => pg[0] > step); return i; }
+function pageLabel(f, pg) { const st = f.steps[pg[0]]; if (st.seg) return st.segAd; return pg.map((i) => f.steps[i].ad.replace(/\s*\(.*?\)\s*/g, ' ').trim()).join(' · '); }
 function curFields() { const W = S.wiz; const f = formOf(S.clinic, W.rec.f); const st = f.steps[W.step]; return st ? st.f : []; }
 function fieldByKey(k) { const f = formOf(S.clinic, S.wiz.rec.f); for (const st of f.steps) for (const fl of st.f) { if (fl.k === k) return fl; if (fl.t === 'view') for (const x of fl.f) if (x.k === k) return x; } return null; }
 
@@ -2774,7 +2809,7 @@ async function saveSummaryDOCX() {
 
 /* Spor kardiyolojisi ilk değerlendirme: hekim diliyle özet */
 function ozetSporIlk(p, ck, rec) {
-  const d = rec.d; const ctx = ctxOf(p, ck, rec); const sk = d.skip || {}; const S2 = [];
+  const d = rec.d; const ctx = ctxOf(p, ck, rec); const sk = d.skip || {}; const S2 = []; let EKV = null;
   const has = (k) => d[k] != null && d[k] !== '' && !(Array.isArray(d[k]) && !d[k].length);
   const N = (k, u = '') => (isNum(d[k]) ? (u === '%' ? '%' + trn(d[k]).replace(/^-/, '−') : trn(d[k]) + (u ? (u === '/dk' ? '/dk' : ' ' + u) : '')) : null);
   const F = (k, u, lb) => { const x = N(k, u); if (x == null) return null; const rs = refState(k, d[k], ctx); return `${lb ? lb + ' ' : ''}${x}${rs && rs.s ? (rs.s > 0 ? ' (yüksek)' : ' (düşük)') : ''}`; };
@@ -2791,9 +2826,12 @@ function ozetSporIlk(p, ck, rec) {
     if (v.length) S2.push(ozCap(v.join('; ')) + '.');
     const k2 = []; if (has('caf')) k2.push(`günde ${d.caf} fincan kahve/çay içiyor`); if (d.enerji && d.enerji !== 'Hiç') k2.push(`enerji içeceği ${low(d.enerji)}`); const tk = (d.takviye || []).filter((x) => x !== 'Kullanmıyor'); if (tk.length) k2.push(`takviye olarak ${J(tk.map(low))} kullanıyor`); if (d.alkol && d.alkol !== 'Hiç') k2.push(`alkol ${low(d.alkol)}`); if (d.ped === 'Evet') k2.push('performans artırıcı madde kullandığını bildirdi');
     if (k2.length) S2.push(ozCap(k2.join('; ')) + '.'); }
+  if (!iz) { const v = []; const wt = typeof wellTotal === 'function' ? wellTotal(d) : null; if (wt != null) v.push(`son 7 gün iyilik hali toplamı ${wt} (5 madde, 1–7; düşük değer iyi)`); if (has('uykus')) v.push(`gece ortalama ${d.uykus} uyuyor`);
+    const k2 = []; if (has('caf')) k2.push(`günde ${d.caf} fincan kahve/çay içiyor`); if (d.enerji && d.enerji !== 'Hiç') k2.push(`enerji içeceği ${low(d.enerji)}`); const tk = (d.takviye || []).filter((x) => x !== 'Kullanmıyor'); if (tk.length) k2.push(`takviye olarak ${J(tk.map(low))} kullanıyor`); else if ((d.takviye || []).includes('Kullanmıyor')) k2.push('takviye kullanmıyor'); if (d.alkol && d.alkol !== 'Hiç') k2.push(`alkol ${low(d.alkol)}`);
+    EKV = [v, k2]; }
   if (!iz) { let s = `${fileNo(p, ck)} dosya numaralı ${age != null ? age + ' yaşında ' : ''}${p.sex === 'K' ? 'kadın' : 'erkek'}${has('duzey') ? ', ' + ({ 'Sporcu değil': 'düzenli spor yapan', 'Rekreasyonel': 'rekreasyonel düzeyde', 'Amatör yarışmacı': 'amatör yarışmacı', 'Profesyonel / milli': 'profesyonel/milli' })[d.duzey] : ''}${has('tur') ? ' ' + low(d.tur) + ' sporcusu' : ' sporcu'}${sp.length ? ' (' + J(sp) + ')' : ''}, ${fmtDate(d.tarih) || ''} tarihinde ilk değerlendirme için görüldü`;
   s += p.rankara === 'Evet' ? ' ve RANKARA çalışmasına dahildir.' : '.'; S2.push(s); }
-  if (!iz) { const a = []; if (isNum(d.yil)) a.push(`${d.yil} yıldır spor yapıyor`); if (has('lisans')) a.push(d.lisans === 'Lisans yok' ? 'lisansı yok' : `${d.lisans} lisanslı`);
+  if (!iz) { const a = []; if (isNum(d.yil)) a.push(`${d.yil} yıldır spor yapıyor`); if (d.lisvar === 'Lisans yok' || d.lisans === 'Lisans yok') a.push('lisansı yok'); else if (d.lisvar === 'Lisansı var' || has('federasyon')) a.push(has('federasyon') ? `${d.federasyon} lisansı var` : 'lisansı var'); if (has('lisans') && d.lisans !== 'Lisans yok') a.push(`risk grubu ${d.lisans}`);
   if (d.yaris && d.yaris !== 'Yok') a.push(`${low(d.yaris)} yarışlara katılıyor${has('sonyaris') ? ` (son yarış: ${[d.sonyaris, has('sonyariskm') ? d.sonyariskm + ' km' : '', d.sonyarissure].filter(Boolean).join(', ')})` : ''}`); else if (d.yaris === 'Yok') a.push('yarışlara katılmıyor');
   if (d.ped === 'Evet') a.push('performans artırıcı madde kullandığını bildirdi');
   if (a.length) S2.push(ozCap(J(a)) + '.'); }
@@ -2805,11 +2843,12 @@ function ozetSporIlk(p, ck, rec) {
   if (isNum(d.direncdk)) w.push('direnç egzersizi ' + N('direncdk', 'dk')); if (w.length) y.push('haftalık hacmi ' + J(w));
   if (has('sezon')) y.push(d.sezon === 'Belirli bir dönem yok' ? 'belirli bir sezon dönemi yok' : low(d.sezon) + ' dönemindedir');
   if (y.length) S2.push(ozCap(y.join('; ')) + '.');
+  if (EKV) { const [v, k2] = EKV; if (v.length) S2.push(ozCap(v.join('; ')) + '.'); if (k2.length) S2.push(ozCap(k2.join('; ')) + '.'); }
   // başvuru ve öykü
   const ek1 = d.ek1 || {}; const ekY = [['s5', 'eforla bayılma ya da presenkop'], ['s6', 'eforla göğüs ağrısı'], ['s7', 'eforla çarpıntı'], ['s8', 'bilinen kalp sorunu'], ['s9', 'daha önce kalp tetkiki istenmesi'], ['s10', 'eforla aşırı nefes darlığı ya da baş dönmesi']].filter(([k]) => ek1[k] === true).map(([, l]) => l);
   const NED = { 'Kendi isteği / tarama': 'kendi isteğiyle tarama amacıyla', 'Spora dönüş': 'spora dönüş değerlendirmesi için', 'Kalp hastalığı, spora devam': 'bilinen kalp hastalığıyla spora devam değerlendirmesi için', 'Kulüp taramasında bulgu': 'kulüp taramasında saptanan bulgu nedeniyle', '35 yaş üstü, risk faktörlü': '35 yaş üstü ve risk faktörü bulunduğu için' };
   const b = []; if (L('neden').length) b.push(`${J(L('neden').map((x) => NED[x] || low(x)))} başvurdu`);
-  if (Object.keys(ek1).length) b.push(ekY.length ? `${J(ekY)} tarifledi` : 'eforla ilişkili yakınma tarif etmedi');
+  if (Object.keys(ek1).length) b.push(ekY.length ? `${J(ekY)} tarifledi` : 'eforla ilişkili yakınma tarif etmedi'); if (has('yaknot')) b.push(`yakınmasını şöyle tanımladı: ${d.yaknot}`);
   const ek2 = [...L('ek2').filter((x) => x !== 'Diğer').map(low), has('ek2dig') ? d.ek2dig : ''].filter(Boolean); if (ek2.length) b.push(`ön değerlendirmede ${J(ek2)} saptandı`);
   if (b.length) S2.push(ozCap(b.join('; ')) + '.');
   const o = []; const OZM = { 'Geçirilmiş viral enfeksiyon (son 3 ay)': 'son 3 ayda geçirilmiş viral enfeksiyon', 'Aritmi (AF, SVT, VT)': 'aritmi' }; const oz = [...L('oz').filter((x) => x !== 'Diğer').map((x) => OZM[x] || low(x)), has('ozdig') ? d.ozdig : ''].filter(Boolean); if (has('oz')) o.push(oz.length ? `özgeçmişinde ${J(oz)} var` : 'özgeçmişi özellik göstermiyor');
@@ -2817,7 +2856,7 @@ function ozetSporIlk(p, ck, rec) {
   if (has('aile')) o.push(L('aile').length ? `aile öyküsünde ${J(L('aile').map(low))} var` : 'ailede erken ani ölüm ya da kalıtsal kalp hastalığı öyküsü yok');
   if (o.length) S2.push(ozCap(o.join('; ')) + '.');
   // muayene
-  const m = []; if (isNum(d.ta_s) && isNum(d.ta_d)) m.push(`TA ${d.ta_s}/${d.ta_d} mmHg${isNum(d.ta_sol) ? ' (sol kol sistolik ' + d.ta_sol + ')' : ''}`); if (isNum(d.nabiz)) m.push('nabız ' + d.nabiz + '/dk');
+  const m = []; if (isNum(d.ta_s) && isNum(d.ta_d)) m.push(`TA sağ koldan ${d.ta_s}/${d.ta_d} mmHg${isNum(d.ta_sol) ? (isNum(d.ta_sol_d) ? ', sol koldan ' + d.ta_sol + '/' + d.ta_sol_d + ' mmHg' : ' (sol kol sistolik ' + d.ta_sol + ')') : ''}`); if (isNum(d.nabiz)) m.push('nabız ' + d.nabiz + '/dk');
   const bmi = bsaOf ? (isNum(d.boy) && isNum(d.kilo) ? Math.round(d.kilo / ((d.boy / 100) ** 2) * 10) / 10 : null) : null; if (bmi) m.push('VKİ ' + trn(bmi) + ' kg/m²'); else if (isNum(d.kilo)) m.push('kilo ' + trn(d.kilo) + ' kg'); if (isNum(d.yag)) m.push('yağ oranı %' + trn(d.yag));
   const fm = [...L('fm').filter((x) => x !== 'Diğer').map(low), has('fmdig') ? d.fmdig : ''].filter(Boolean);
   if (m.length || has('fm')) S2.push(`Muayenede ${m.length ? m.join(', ') + ' olarak ölçüldü' : ''}${has('fm') ? (m.length ? '; ' : '') + (fm.length ? J(fm) + ' saptandı' : 'fizik muayenede patolojik bulgu saptanmadı') : ''}.`);
@@ -2830,11 +2869,22 @@ function ozetSporIlk(p, ck, rec) {
   if (on('eko') && (isNum(d.lvedd) || isNum(d.lvef) || isNum(d.gls))) { const e = [F('lvedd', 'mm', 'LVEDD'), F('ivs', 'mm', 'IVS'), F('pw', 'mm', 'arka duvar'), F('lvef', '%', 'LVEF')]; const lvm = C('lvm'); if (lvm) e.push(low(trn(lvm.v))); const idx = C('ieidx'); if (idx) e.push(low(trn(idx.v)));
     e.push(F('gls', '%', 'LV GLS'), F('rvfws', '%', 'RV serbest duvar strain'), F('lasr', '%', 'LA rezervuar strain')); const dia = C('iedia'); if (dia) e.push(low(trn(dia.v))); e.push(F('tapse', 'mm', 'TAPSE'), F('rvs', 'cm/s', 'RV S′'), F('spab', 'mmHg', 'sPAB'), F('aort', 'mm', 'aort kökü'));
     S2.push(`Ekokardiyografide ${e.filter(Boolean).join(', ')} olarak ölçüldü${has('ekos') ? '; ' + (d.ekos === 'Sporcu kalbiyle uyumlu' ? 'bulgular sporcu kalbiyle uyumlu bulundu' : d.ekos === 'Gri bölge' ? 'bulgular gri bölgede değerlendirildi' : 'patolojik bulgular saptandı') : ''}${has('ilekonot') ? ' (' + d.ilekonot + ')' : ''}.`); }
-  // Stres EKO
-  if (on('stres') && (isNum(d.esure) || isNum(d.hrmax) || has('sonuc'))) { const e = []; if (isNum(d.esure)) e.push(`${has('prot') ? d.prot + ' protokolüyle ' : ''}${trn(d.esure)} dakika${isNum(d.met) ? ' (' + trn(d.met) + ' MET)' : ''} egzersiz yaptı`); const hr = [N('hrmax', '/dk') && 'maksimal kalp hızı ' + N('hrmax', '/dk'), N('tamax', 'mmHg') && 'tepe sistolik TA ' + N('tamax', 'mmHg')].filter(Boolean); if (hr.length) e.push(hr.join(', ') + ' olarak ölçüldü');
-    const neg = []; if (d.st === 'Yok') neg.push('ST değişikliği'); if (d.angina === 'Yok') neg.push('anjina'); if (neg.length) e.push(J(neg) + ' saptanmadı'); if (d.st && d.st !== 'Yok') e.push('ST ' + low(d.st) + 'si' + (isNum(d.stmm) ? ' (' + trn(d.stmm) + ' mm)' : '') + ' saptandı'); if (d.angina && d.angina !== 'Yok') e.push(low(d.angina) + ' anjina tespit edildi'); if (L('arit').length) e.push(J(L('arit').map((x) => ({ 'VES eforla azalan': 'eforla azalan VES', 'VES eforla artan': 'eforla artan VES' })[x] || low(x))) + ' tespit edildi');
-    if (isNum(d.ef0) && isNum(d.ef1)) e.push(`LVEF dinlenmede ${N('ef0', '%')}, egzersiz sonrası ${N('ef1', '%')}`); if (isNum(d.g0) && isNum(d.g1)) e.push(`GLS dinlenmede ${N('g0', '%')}, egzersiz sonrası ${N('g1', '%')}`); if (isNum(d.ef0) || isNum(d.g0)) e[e.length - 1] += ' olarak ölçüldü'; if (d.dhb === 'Var') e.push('yeni duvar hareket bozukluğu saptandı'); else if (d.dhb === 'Yok') e.push('yeni duvar hareket bozukluğu saptanmadı');
-    S2.push(`Treadmill stres ekokardiyografide ${e.join('; ')}${L('sonuc').length ? '; test ' + J(L('sonuc').map(low)) + ' olarak değerlendirildi' : ''}${has('stresnot') ? ' (' + d.stresnot + ')' : ''}.`); }
+  // Treadmill efor testi ve stres EKO
+  if (on('stres') && (isNum(d.esure) || isNum(d.hrmax) || has('sonuc') || has('tmson'))) { const e = [];
+    if (isNum(d.esure)) e.push(`${has('prot') && d.prot !== 'Diğer' ? d.prot + ' protokolüyle ' : ''}${trn(d.esure)} dakika${isNum(d.evre) ? ', ' + d.evre + '. evreye kadar' : ''}${isNum(d.met) ? ' (' + trn(d.met) + ' MET)' : ''} egzersiz yaptı`);
+    const hr = [isNum(d.hrrest) ? 'dinlenme kalp hızı ' + d.hrrest + '/dk' : '', isNum(d.ta0) ? 'dinlenme TA ' + d.ta0 + (isNum(d.ta0d) ? '/' + d.ta0d : '') + ' mmHg' : '', N('hrmax', '/dk') && 'maksimal kalp hızı ' + N('hrmax', '/dk'), isNum(d.tamax) ? 'tepe TA ' + d.tamax + (isNum(d.tamaxd) ? '/' + d.tamaxd : '') + ' mmHg' : '', isNum(d.hrmax) && isNum(d.tamax) ? 'çift çarpım ' + Math.round(d.hrmax * d.tamax) : ''].filter(Boolean); if (hr.length) e.push(hr.join(', ') + ' olarak ölçüldü');
+    const TAY = { 'Normal': 'kan basıncı yanıtı normaldi', 'Hipertansif yanıt': 'hipertansif kan basıncı yanıtı izlendi', 'Hipertansif (≥220)': 'hipertansif kan basıncı yanıtı izlendi', 'Yetersiz yükselme': 'kan basıncı yeterince yükselmedi', 'Düşme': 'egzersizle kan basıncı düştü' }; if (has('tayan')) e.push(TAY[d.tayan] || low(d.tayan));
+    const tp = [isNum(d.hrrec) ? '1. dakikada kalp hızı ' + d.hrrec + '/dk düştü' : '', isNum(d.ta3) ? '3. dakika sistolik TA ' + d.ta3 + ' mmHg' : ''].filter(Boolean); if (tp.length) e.push('toparlanmada ' + tp.join(', '));
+    const neg = []; if (d.st === 'Yok') neg.push('ST değişikliği'); if (d.angina === 'Yok') neg.push('anjina'); if (neg.length) e.push(J(neg) + ' saptanmadı'); if (d.st && d.st !== 'Yok') e.push('ST segmentinde ' + low(d.st) + (isNum(d.stmm) || has('stder') ? ' (' + [isNum(d.stmm) ? trn(d.stmm) + ' mm' : '', has('stder') ? d.stder : ''].filter(Boolean).join(', ') + ')' : '') + ' saptandı'); if (d.angina && d.angina !== 'Yok') e.push(low(d.angina) + ' anjina tespit edildi');
+    const smp = L('tmsemp').filter((x) => x !== 'Yok'); if (smp.length) e.push('eşlik eden yakınma olarak ' + J(smp.map(low)) + ' oldu');
+    if (L('arit').length) e.push(L('arit').includes('Yok') ? 'aritmi izlenmedi' : J(L('arit').map((x) => ({ 'VES eforla azalan': 'eforla azalan VES', 'VES eforla artan': 'eforla artan VES' })[x] || low(x))) + ' tespit edildi');
+    if (L('dur').length) e.push('test ' + J(L('dur').map(low)) + ' nedeniyle sonlandırıldı');
+    const dk = C('duke'); if (dk && /^Duke treadmill skoru/.test(dk.v)) e.push(trn(dk.v) + ' (' + low(dk.t) + ')');
+    S2.push(`Treadmill efor testinde ${e.join('; ')}${L('tmson').length ? '; test ' + J(L('tmson').map(low)) + ' olarak değerlendirildi' : ''}${has('stresnot') ? ' (' + d.stresnot + ')' : ''}.`);
+    if (SE_YAP(d)) { const x = []; if (isNum(d.ef0) && isNum(d.ef1)) x.push(`LVEF dinlenmede ${N('ef0', '%')}, egzersiz sonrası ${N('ef1', '%')}`); if (isNum(d.g0) && isNum(d.g1)) x.push(`GLS dinlenmede ${N('g0', '%')}, egzersiz sonrası ${N('g1', '%')}`); if (x.length) x[x.length - 1] += ' olarak ölçüldü';
+      if (isNum(d.lv0) || isNum(d.lv1)) x.push(`LVOT gradyenti ${[isNum(d.lv0) ? 'dinlenmede/Valsalva ile ' + d.lv0 : '', isNum(d.lv1) ? 'egzersiz sonrası/ayakta ' + d.lv1 : ''].filter(Boolean).join(', ')} mmHg`); if (isNum(d.ee1)) x.push('egzersiz sonrası ortalama E/e′ ' + trn(d.ee1));
+      if (d.rvyan) x.push('sağ ventrikül yanıtı ' + low(d.rvyan)); if (d.dhb === 'Var') x.push('yeni duvar hareket bozukluğu saptandı'); else if (d.dhb === 'Yok') x.push('yeni duvar hareket bozukluğu saptanmadı');
+      if (x.length || L('sonuc').length) S2.push(`Efor sonrası ekokardiyografide ${x.join('; ')}${L('sonuc').length ? (x.length ? '; ' : '') + 'stres EKO ' + J(L('sonuc').map(low)) + ' olarak değerlendirildi' : ''}.`); } }
   // KPET
   if (on('kpet') && (isNum(d.vo2) || has('kson'))) { const e = [isNum(d.vo2) ? `tepe VO₂ ${trn(d.vo2)} mL/kg/dk${isNum(d.vo2pred) ? ' (beklenen değere oranı %' + trn(d.vo2pred) + ')' : ''}` : null, F('rer', '', 'RER'), F('hrpeak', '/dk', 'tepe kalp hızı'),
       isNum(d.vt1) ? `VT1 ${trn(d.vt1)} mL/kg/dk${isNum(d.vt1hr) ? ' (' + d.vt1hr + '/dk)' : ''}` : null, isNum(d.vt2) ? `VT2 ${trn(d.vt2)} mL/kg/dk${isNum(d.vt2hr) ? ' (' + d.vt2hr + '/dk)' : ''}` : null, F('vevco2', '', 'VE/VCO₂ eğimi'), F('bres', '%', 'solunum rezervi'), F('spo2min', '%', 'en düşük SpO₂')];
@@ -2933,10 +2983,11 @@ function confirmBox(msg, okLabel, fn) {
   document.body.appendChild(host);
 }
 function renderNav() {
-  const nav = $('#nav'); if (S.view !== 'wiz') { nav.hidden = true; return; }
-  const f = formOf(S.clinic, S.wiz.rec.f); const last = S.wiz.step === f.steps.length; nav.hidden = false;
-  const st = f.steps[S.wiz.step]; const gate = st && st.gate ? st.gate(S.wiz.rec.d, ctxOf(S.pts.get(S.cur), S.clinic, S.wiz.rec)) : null;
-  $('#navInner').innerHTML = `<button class="btn big" data-a="wizback" ${S.wiz.step === 0 ? 'disabled' : ''}>Geri</button>${last ? `<button class="btn big pri" data-a="wizdone">${S.wiz.saved ? 'Hastaya dön' : 'Kaydet ve bitir'}</button>` : `<button class="btn big pri" data-a="wiznext" ${gate ? 'disabled' : ''}>${gate ? 'Önce bu bölümü tamamlayın' : 'Devam'}</button>`}`;
+  const nav = $('#nav'); document.body.classList.toggle('wizwide', S.view === 'wiz'); if (S.view !== 'wiz') { nav.hidden = true; return; }
+  const f = formOf(S.clinic, S.wiz.rec.f); const D = S.wiz.rec.d; const ctx = ctxOf(S.pts.get(S.cur), S.clinic, S.wiz.rec); const last = S.wiz.step >= f.steps.length; nav.hidden = false;
+  const pages = wizPages(f, D, ctx); const pi = last ? pages.length : wizPageIdx(pages, S.wiz.step); const pg = last ? [] : (pages[pi] || []);
+  const g = pg.map((j) => f.steps[j].gate ? f.steps[j].gate(D, ctx) : null).find(Boolean);
+  $('#navInner').innerHTML = `<button class="btn big" data-a="wizback" ${pi <= 0 ? 'disabled' : ''}>Geri</button>${last ? `<button class="btn big pri" data-a="wizdone">${S.wiz.saved ? 'Hastaya dön' : 'Kaydet ve bitir'}</button>` : `<button class="btn big pri" data-a="wiznext" ${g ? 'disabled' : ''}>${g ? 'Önce bu bölümü tamamlayın' : 'Devam'}</button>`}`;
 }
 
 /* =====================================================================
@@ -2959,6 +3010,11 @@ async function pinOk() {
     }
   } catch (e) { S.busy = false; S.err = 'İşlem tamamlanamadı. Bağlantıyı kontrol edip tekrar deneyin.'; render(); }
 }
+function wizRefs() { const f = formOf(S.clinic, S.wiz.rec.f); const ctx = ctxOf(S.pts.get(S.cur), S.clinic, S.wiz.rec); const D = S.wiz.rec.d; const pages = wizPages(f, D, ctx); const pg = pages[wizPageIdx(pages, S.wiz.step)] || [];
+  if (pg.some((j) => f.steps[j].f.some((x) => x.autoRefs))) D.refs = [...new Set([...(D.refs || []), ...autoRefs(ctx)])]; }
+function wizMove(dir) { const f = formOf(S.clinic, S.wiz.rec.f); const ctx = ctxOf(S.pts.get(S.cur), S.clinic, S.wiz.rec); const pages = wizPages(f, S.wiz.rec.d, ctx);
+  const pi = S.wiz.step >= f.steps.length ? pages.length : wizPageIdx(pages, S.wiz.step); const ni = Math.max(0, Math.min(pages.length, pi + dir));
+  S.wiz.step = ni >= pages.length ? f.steps.length : pages[ni][0]; wizRefs(); window.scrollTo(0, 0); }
 function openWizard(rec, step = 0, edit = false) { S.wiz = { rec, step, saved: false, edit }; go('wiz'); }
 /* İleri EKO 1.5 kayıtlarında TA ve nabız ietas/ietad/ienabiz anahtarlarıyla tutuluyordu; ortak anahtarlara taşınır */
 async function migrateIE() { const MAP = { ietas: 'ta_s', ietad: 'ta_d', ienabiz: 'nabiz' };
@@ -3082,13 +3138,13 @@ document.addEventListener('click', async (e) => {
     case 'scn': { const s = SC[k]; D.sc[k] = clamp((D.sc[k] ?? s.start) + (+v), s.min, s.max); render(); break; }
     case 'item9': D.scx = D.scx || {}; D.scx.PHQ9 = { item9: v === '1' }; render(); break;
     case 'segskip': case 'segundo': { D.skip = D.skip || {}; if (a === 'segskip') D.skip[v] = true; else delete D.skip[v];
-      if (a === 'segskip') { const f = formOf(S.clinic, S.wiz.rec.f); const ctx = ctxOf(S.pts.get(S.cur), S.clinic, S.wiz.rec); S.wiz.step++; while (S.wiz.step < f.steps.length && f.steps[S.wiz.step].when && !f.steps[S.wiz.step].when(D, ctx)) S.wiz.step++; window.scrollTo(0, 0); }
-      render(); break; }
-    case 'wizback': if (S.wiz.step > 0) { const f = formOf(S.clinic, S.wiz.rec.f); const ctx = ctxOf(S.pts.get(S.cur), S.clinic, S.wiz.rec); S.wiz.step--; while (S.wiz.step > 0 && f.steps[S.wiz.step].when && !f.steps[S.wiz.step].when(D, ctx)) S.wiz.step--; window.scrollTo(0, 0); render(); } break;
-    case 'wiznext': {
-      const f = formOf(S.clinic, S.wiz.rec.f); { const st0 = f.steps[S.wiz.step]; const g = st0 && st0.gate ? st0.gate(D, ctxOf(S.pts.get(S.cur), S.clinic, S.wiz.rec)) : null; if (g) { toast(g.t); return; } } S.wiz.step++; { const ctx = ctxOf(S.pts.get(S.cur), S.clinic, S.wiz.rec); while (S.wiz.step < f.steps.length && f.steps[S.wiz.step].when && !f.steps[S.wiz.step].when(D, ctx)) S.wiz.step++; }
-      const st = f.steps[S.wiz.step]; if (st && st.f.some((x) => x.autoRefs)) { const ctx = ctxOf(S.pts.get(S.cur), S.clinic, S.wiz.rec); D.refs = [...new Set([...(D.refs || []), ...autoRefs(ctx)])]; }
-      window.scrollTo(0, 0); render(); break; }
+      if (a === 'segskip') wizMove(1); render(); break; }
+    case 'wizback': wizMove(-1); render(); break;
+    case 'wiznext': { const f = formOf(S.clinic, S.wiz.rec.f); const ctx = ctxOf(S.pts.get(S.cur), S.clinic, S.wiz.rec); const pages = wizPages(f, D, ctx); const pg = pages[wizPageIdx(pages, S.wiz.step)] || [];
+      const g = pg.map((j) => f.steps[j].gate ? f.steps[j].gate(D, ctx) : null).find(Boolean); if (g) { toast(g.t); return; } wizMove(1); render(); break; }
+    case 'wizgo': { const f = formOf(S.clinic, S.wiz.rec.f); const ctx = ctxOf(S.pts.get(S.cur), S.clinic, S.wiz.rec); const t = +v;
+      const blk = f.steps.some((st, j) => j < t && (!st.when || st.when(D, ctx)) && st.gate && st.gate(D, ctx)); if (blk) { toast('Önce güvenlik adımlarını tamamlayın.'); return; }
+      S.wiz.step = t; wizRefs(); window.scrollTo(0, 0); render(); break; }
     case 'wizcancel': confirmBox('Kaydedilmemiş bilgiler silinecek. Çıkılsın mı?', 'Çık', async () => { S.wiz = null; go('patient'); }); break;
     case 'wizsave': await wizSave(); break;
     case 'obopen': S.obx = null; obBox(obPickHTML()); break;

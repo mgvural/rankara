@@ -79,3 +79,13 @@
 
 ## 2.9
 - Mac'te (ve klavyeli tablette) PIN klavyeden girilebilir: rakam tuşları, Sil (⌫) ve Enter.
+
+## 3.0
+- **Ekranda daha çok bölüm:** form bölümleri artık tek tek sayfa sayfa gelmiyor. Birbirine yakın bölümler aynı ekranda; geniş ekranda (Mac, yatay iPad) alanlar iki sütuna diziliyor.
+- **Bölüm çubuğu:** formun üstünde bütün bölümlerin adı var; istenen bölüme doğrudan dokunarak geçilir. Güvenlik adımı onaylanmamış işlemlerde (TEE) sonraki bölümlere geçilmez.
+- **Spor kardiyolojisi, SPORIUM formuyla eşitlendi:**
+  - Anamnez başa alındı: başvuru nedeni ve yakınmalar (EK-1, yakınma açıklaması), özgeçmiş ve aile öyküsü, spor öyküsü, antrenman yükü, iyilik hali, kafein, takviye ve madde kullanımı.
+  - Lisans: "Lisansı var" ve federasyon adı; yönetmelikteki risk grubu ayrı.
+  - EK-2 muayene bulgusu muayenede, EK-2 EKG bulgusu sporcu EKG'sinde.
+  - Sol kol diyastolik kan basıncı.
+  - **Treadmill efor testi (± stres EKO):** Modifiye Bruce, dinlenme ve tepe diyastolik TA, ulaşılan evre, çift çarpım, 3. dakika sistolik TA, ST değişikliğinin tipi ve derivasyonlar, diğer yakınma, efor testi sonucu; stres EKO bölümleri yalnız "Yapıldı" seçilirse gelir. Duke skoru ST değişikliği "Yok" ise 0 mm ile hesaplanır.
