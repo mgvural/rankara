@@ -2152,7 +2152,7 @@ function secureExit(force) {
   lock('Güvenli çıkış yapıldı. Hasta verileri ekrandan ve bellekten silindi.');
 }
 /* Güncelle: sunucudaki sürümü denetler; yeni sürüm varsa eski önbelleği silip yeni sürümle yeniden açar (kayıtlar etkilenmez) */
-const APP_VER = '2.8';
+const APP_VER = '2.9';
 async function appUpdate() {
   if (S.wiz && !S.wiz.saved) { toast('Önce açık formu kaydedin ya da vazgeçin'); return; }
   if (!navigator.onLine) { toast('Güncelleme için internet bağlantısı gerekir'); return; }
@@ -2972,6 +2972,15 @@ async function wizSave() {
   if (rec.oa && copy.ob && !copy.ob.used) copy.ob = { ...copy.ob, used: rec.id };
   try { await saveP(copy); S.wiz.saved = true; toast('Kayıt şifrelenerek kaydedildi'); render(); checkMilestones(); return true; } catch (e) { toast('Kaydedilemedi, bağlantıyı kontrol edin'); return false; }
 }
+// Mac / klavye: PIN ekranında rakam tuşları, Sil ve Enter
+document.addEventListener('keydown', (e) => {
+  if (!document.querySelector('[data-a="pinok"]')) return;
+  const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (/^[0-9]$/.test(e.key)) { e.preventDefault(); if (S.busy) return; if (S.pin.length < 12) S.pin += e.key; S.err = ''; render(); }
+  else if (e.key === 'Backspace' || e.key === 'Delete') { e.preventDefault(); S.pin = S.pin.slice(0, -1); render(); }
+  else if (e.key === 'Enter') { e.preventDefault(); if (S.pin.length >= 6 && !S.busy) pinOk(); }
+});
 document.addEventListener('click', async (e) => {
   const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
   const a = b.dataset.a, v = b.dataset.v, k = b.dataset.k; const D = S.wiz && S.wiz.rec.d;

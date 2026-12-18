@@ -76,3 +76,6 @@
 ## 2.8
 - **Güvenli çıkış** ("Kilitle"nin yerine): şifresi çözülmüş hasta verileri ekrandan ve bellekten silinir, anahtar unutulur; yeniden girişte PIN gerekir. Kaydedilmemiş form varsa önce sorar.
 - **Güncelle** (ana ekranda ve kilit ekranında): sunucudaki sürümü denetler; yeni sürüm varsa eski önbelleği silip uygulamayı yeni sürümle yeniden açar. Kayıtlar etkilenmez; internet gerekir.
+
+## 2.9
+- Mac'te (ve klavyeli tablette) PIN klavyeden girilebilir: rakam tuşları, Sil (⌫) ve Enter.
