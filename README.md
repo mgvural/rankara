@@ -89,3 +89,15 @@
   - EK-2 muayene bulgusu muayenede, EK-2 EKG bulgusu sporcu EKG'sinde.
   - Sol kol diyastolik kan basıncı.
   - **Treadmill efor testi (± stres EKO):** Modifiye Bruce, dinlenme ve tepe diyastolik TA, ulaşılan evre, çift çarpım, 3. dakika sistolik TA, ST değişikliğinin tipi ve derivasyonlar, diğer yakınma, efor testi sonucu; stres EKO bölümleri yalnız "Yapıldı" seçilirse gelir. Duke skoru ST değişikliği "Yok" ise 0 mm ile hesaplanır.
+
+## Sürüm 3.1 (18.12.2026)
+
+- Spor kardiyolojisi: **Giyilebilir cihaz verileri** bölümü (ilk değerlendirme ve izlem): cihaz ve model, nabız kaynağı, dinlenme nabzı, gece HRV ve HRV durumu, cihazın VO₂maks tahmini, nabız bölgelerine dağılım, akut/kronik yük oranı, uyku süresi; cihazda kaydedilmiş çarpıntı atağı (tarih, tepe nabız ve yaşa göre beklenen maksimal nabız, başlangıç, sonlanma, eşlik eden belirti, tekrarlama, kayıt kaynağı, saatin EKG sonucu). Özete hekim diliyle girer.
+- Kullandığı ilaçlar özgeçmiş bölümüne alındı (laboratuvar bölümünden çıkarıldı); izlemde "Kullandıkları" bölümünde.
+- Spor kardiyolojisi raporlarına kapak: poliklinik başlığı, sporcu fotoğrafı (açık rıza varsa), rapor adı, kimlik bilgileri, spora katılım kararı. Word'de ve PDF'te aynı.
+- PDF artık uygulamanın içinde oluşturulur (çevrimdışı da çalışır); sayfalar tablo satırlarından bölünür. **Özet (PDF)** eklendi.
+- Fotoğraf: açık rıza "Alındı" ise hasta kaydedilince kamera ekranı açılır (iPad'de arka kamera, Mac'te yerleşik kamera; "Kamerayı çevir", "Dosyadan seç").
+- **Hasta listesi**: tüm poliklinikler; son kayıt, karar, sonraki kontrol tarihi (geçen kırmızı, 30 gün içindeki sarı), bekleyen tetkik; süzgeçler ve Word olarak kaydetme.
+- Dosya numarası tekliği: yeni numara verilirken kullanılmış numaralar atlanır; aynı numara iki kayıtta görülürse ana ekranda ve listede uyarı çıkar.
+- Raporun kimlik tablosundan telefon ve adres çıkarıldı.
+- Çevrimdışı önbellek (sw.js) yeniden kuruldu.
