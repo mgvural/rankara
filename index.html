@@ -2013,7 +2013,7 @@ function wordToRec(tx, cb) {
   return { no: v('DOSYANO').toUpperCase(), ad: v('AD'), meslek: v('MESLEK'), by: parseInt(v('DOGUMYILI'), 10) || null, sex: cins === 'Kadın' ? 'K' : cins === 'Erkek' ? 'E' : null, rankara: rk === 'Dahil' ? 'Evet' : rk === 'Dahil değil' ? 'Hayır' : null, d };
 }
 async function wordPick(files) {
-  const out = []; for (const f of files) { try { const { tx, cb } = await readWordForm(f); const r = wordToRec(tx, cb); if (!/^SK-\d{4}$/.test(r.no)) { out.push({ file: f.name, err: 'Dosya numarası yok ya da SK-0000 biçiminde değil' }); continue; } r.file = f.name; if (!r.ad) { const m = f.name.normalize('NFC').match(/^SK-\d{4}_(.+?)_\d{4}-\d{2}-\d{2}\.docx$/i); if (m) r.ad = m[1].replace(/_/g, ' '); } r.n = Object.keys(r.d).length; out.push(r); } catch (e) { out.push({ file: f.name, err: 'Okunamadı (' + (e.message || e) + ')' }); } }
+  const out = []; for (const f of files) { try { const { tx, cb } = await readWordForm(f); const r = wordToRec(tx, cb); if (!/^SK-\d{4}$/.test(r.no)) { out.push({ file: f.name, err: 'Dosya numarası yok ya da SK-0000 biçiminde değil' }); continue; } r.file = f.name; if (!r.ad) { const m = f.name.normalize('NFC').match(/SK-\d{4}_(.+?)_\d{4}-\d{2}-\d{2}\.docx$/i); if (m) r.ad = m[1].replace(/_/g, ' '); } r.n = Object.keys(r.d).length; out.push(r); } catch (e) { out.push({ file: f.name, err: 'Okunamadı (' + (e.message || e) + ')' }); } }
   S.wimp = out; render();
 }
 async function wordImport() {
