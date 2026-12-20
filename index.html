@@ -2399,7 +2399,7 @@ function secureExit(force) {
   lock('Güvenli çıkış yapıldı. Hasta verileri ekrandan ve bellekten silindi.');
 }
 /* Güncelle: sunucudaki sürümü denetler; yeni sürüm varsa eski önbelleği silip yeni sürümle yeniden açar (kayıtlar etkilenmez) */
-const APP_VER = '4.2';
+const APP_VER = '4.3';
 async function appUpdate() {
   if (S.wiz && !S.wiz.saved) { toast('Önce açık formu kaydedin ya da vazgeçin'); return; }
   if (!navigator.onLine) { toast('Güncelleme için internet bağlantısı gerekir'); return; }
@@ -2409,6 +2409,7 @@ async function appUpdate() {
   toast('Yeni sürüm yükleniyor' + (nv ? ' (v' + nv + ')' : '') + '…');
   try { if ('serviceWorker' in navigator) { const reg = await navigator.serviceWorker.getRegistration(); if (reg) { const ch = new Promise((res) => { navigator.serviceWorker.addEventListener('controllerchange', res, { once: true }); setTimeout(res, 6000); }); await reg.update(); await ch; } } } catch (e) { }
   try { const ks = await caches.keys(); await Promise.all(ks.filter((k) => !nv || k !== 'rankara-' + nv).map((k) => caches.delete(k))); } catch (e) { }
+  try { if (nv) { const c = await caches.open('rankara-' + nv); for (const u of ['./', './index.html', './sw.js', './manifest.webmanifest']) { const r = await fetch(u + '?v=' + Date.now(), { cache: 'no-store' }); if (r.ok) await c.put(u, r.clone()); } } } catch (e) { }
   S.key = null; S.pts = new Map(); S.photos = new Map(); location.reload();
 }
 function vLock() { return `${topbar('<button class="btn" data-a="appupd">Güncelle</button>')}${pinPad('Sporium kilitli', 'Kayıtları görmek için PIN\'inizi girin.')}`; }

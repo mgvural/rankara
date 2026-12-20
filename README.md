@@ -120,3 +120,7 @@
 
 - Word aktarması formdaki bütün kimlik ve iletişim bilgilerini (ad soyad, T.C. kimlik no, telefon, meslek, adres) şifreli olarak hasta kartına alır. Hasta kartına T.C. kimlik no alanı eklendi. Raporda yalnız ad soyad ve meslek görünür; T.C. kimlik no, telefon ve adres hiçbir rapora, listeye ya da dışa aktarılan dosyaya yazılmaz.
 - Mac'te (ve diğer bilgisayarlarda) yedek, rapor ve listeler paylaş menüsü açılmadan doğrudan İndirilenler klasörüne iner. Paylaş menüsü yalnız iPad ve iPhone'da açılır.
+
+## Sürüm 4.3 (20.12.2026)
+
+- Güncelleme düzeltmesi: yeni sürüm kurulurken tarayıcının önbelleğindeki eski sayfa alınabiliyordu; artık dosyalar doğrudan sunucudan alınıyor ve "Güncelle" sayfanın en yeni hâlini önbelleğe yazıyor.
