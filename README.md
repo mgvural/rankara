@@ -124,3 +124,7 @@
 ## Sürüm 4.3 (20.12.2026)
 
 - Güncelleme düzeltmesi: yeni sürüm kurulurken tarayıcının önbelleğindeki eski sayfa alınabiliyordu; artık dosyalar doğrudan sunucudan alınıyor ve "Güncelle" sayfanın en yeni hâlini önbelleğe yazıyor.
+
+## Sürüm 4.4 (20.12.2026)
+
+- Sporcu ekranında, açık rızası kayıtlı sporcuda ad soyad, dosya numarası, cinsiyet, yaş ve doğum yılı, T.C. kimlik no, telefon, meslek ve adres görünür. Bu bilgiler yalnız hekim ekranındadır; raporda yalnız ad soyad ve meslek yer alır.
