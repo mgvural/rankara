@@ -128,3 +128,7 @@
 ## Sürüm 4.4 (20.12.2026)
 
 - Sporcu ekranında, açık rızası kayıtlı sporcuda ad soyad, dosya numarası, cinsiyet, yaş ve doğum yılı, T.C. kimlik no, telefon, meslek ve adres görünür. Bu bilgiler yalnız hekim ekranındadır; raporda yalnız ad soyad ve meslek yer alır.
+
+## Sürüm 4.5 (20.12.2026)
+
+- "Fotoğraf ekle" her sporcuda etkin. Fotoğraf rızası kayıtlı değilse önce ıslak imzalı rızanın alındığı onaylatılır, rıza bugünün tarihiyle kaydedilir ve kamera ekranı açılır; orada "Fotoğraf çek" ya da "Dosyadan seç" kullanılabilir.

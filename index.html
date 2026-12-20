@@ -2400,7 +2400,7 @@ function secureExit(force) {
   lock('Güvenli çıkış yapıldı. Hasta verileri ekrandan ve bellekten silindi.');
 }
 /* Güncelle: sunucudaki sürümü denetler; yeni sürüm varsa eski önbelleği silip yeni sürümle yeniden açar (kayıtlar etkilenmez) */
-const APP_VER = '4.4';
+const APP_VER = '4.5';
 async function appUpdate() {
   if (S.wiz && !S.wiz.saved) { toast('Önce açık formu kaydedin ya da vazgeçin'); return; }
   if (!navigator.onLine) { toast('Güncelleme için internet bağlantısı gerekir'); return; }
@@ -2544,8 +2544,8 @@ function vPatient() {
   return `${topbar(`<button class="btn" data-a="exit">Güvenli çıkış</button>`, c.ad)}
   <div class="stack">
     <div class="card"><div class="cam">${avatar(p.id, true)}<div class="stack" style="gap:8px"><div class="row between"><div>${kimOk && k.ad ? `<h2>${esc(k.ad)}</h2><div class="muted" style="font-weight:700">${esc(fileNo(p, c.k))}${p.rankara === 'Evet' ? ' <span class="pill rkp">RANKARA çalışması</span>' : ''}</div>` : `<h2>${esc(fileNo(p, c.k))}${p.rankara === 'Evet' ? ' <span class="pill rkp">RANKARA çalışması</span>' : ''}</h2>`}<div class="muted">${p.sex === 'K' ? 'Kadın' : 'Erkek'}, ${ageOf(p)} yaş${p.by ? ' (doğum yılı ' + p.by + ')' : ''}${ilk && ilk.d.spor ? ' · ' + esc(sportsOf(ilk.d).join(', ')) : ''}</div></div>
-      <div class="row"><button class="btn sm" data-a="photo" ${p.riza === 'Alındı' ? '' : 'disabled'}>${S.photos.get(p.id) ? 'Fotoğrafı yenile' : 'Fotoğraf çek'}</button><button class="btn sm" data-a="editp">Düzenle</button></div></div>
-      ${p.riza !== 'Alındı' ? '<div class="small muted">Fotoğraf için açık rıza kayıtlı değil.</div>' : !S.photos.get(p.id) ? '<div class="small"><span class="pill warn">Fotoğraf çekilmedi</span></div>' : ''}
+      <div class="row"><button class="btn sm" data-a="photo">${S.photos.get(p.id) ? 'Fotoğrafı yenile' : 'Fotoğraf ekle'}</button><button class="btn sm" data-a="editp">Düzenle</button></div></div>
+      ${p.riza !== 'Alındı' ? '<div class="small muted">Fotoğraf için açık rıza kayıtlı değil; “Fotoğraf ekle”ye basınca rıza onayı istenir.</div>' : !S.photos.get(p.id) ? '<div class="small"><span class="pill warn">Fotoğraf çekilmedi</span></div>' : ''}
       ${kimOk ? `<div class="kimgrid">${[['T.C. kimlik no', k.tc], ['Telefon', k.tel], ['Meslek', k.meslek], ['Adres', k.adres]].map(([l, x]) => `<div><span>${l}</span><b>${x ? esc(x) : '—'}</b></div>`).join('')}</div><div class="small muted">Kimlik ve iletişim bilgileri yalnız bu ekranda görünür; raporda yalnız ad soyad ve meslek yer alır.</div>` : '<div class="small muted">Kimlik bilgileri için açık rıza kayıtlı değil; “Düzenle”den eklenebilir.</div>'}
       ${others.length ? `<div class="row small">Diğer poliklinikler: ${others.map((x) => `<button class="pill neu" data-a="openp" data-v="${p.id}" data-c="${x.k}" style="border:0">${x.ad} · ${esc(fileNo(p, x.k))}</button>`).join(' ')}</div>` : ''}</div></div></div>
     <div class="card stack"><h3>Yeni kayıt</h3><div class="formbtns">${c.forms.map((f) => { const done = f.once && recs.some((r) => r.f === f.k);
@@ -3508,7 +3508,7 @@ document.addEventListener('click', async (e) => {
       try { b.disabled = true; await assignNos(p); await saveP(p); S.cur = p.id; toast(`Hasta kaydedildi · ${fileNo(p, S.clinic)}`); go(p.riza === 'Alındı' && !S.photos.get(p.id) ? 'cam' : 'patient'); } catch (err) { toast('Kaydedilemedi, bağlantıyı kontrol edin'); b.disabled = false; }
       break; }
     case 'openp': S.cur = v; if (b.dataset.c) S.clinic = b.dataset.c; else { const p = S.pts.get(v); S.clinic = (p.clinics || [])[0]; } go('patient'); break;
-    case 'photo': { const p = S.pts.get(S.cur); if (p.riza !== 'Alındı') { toast('Önce açık rızayı kaydedin'); return; } go('cam'); break; }
+    case 'photo': { const p = S.pts.get(S.cur); if (p.riza !== 'Alındı') { confirmBox('Bu sporcudan fotoğraf için ıslak imzalı açık rıza alındı mı? Onaylarsanız rıza bugünün tarihiyle kaydedilir ve fotoğraf ekranı açılır.', 'Rıza alındı, devam et', async () => { const c = JSON.parse(JSON.stringify(p)); c.riza = 'Alındı'; c.rizaTarih = todayISO(); await saveP(c); go('cam'); }); return; } go('cam'); break; }
     case 'camshot': await camShot(); break;
     case 'camflip': S.camFace = (S.camFace || 'environment') === 'environment' ? 'user' : 'environment'; startCam(); break;
     case 'camfile': $('#camInput').value = ''; $('#camInput').click(); break;
