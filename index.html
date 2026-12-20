@@ -2399,7 +2399,7 @@ function secureExit(force) {
   lock('Güvenli çıkış yapıldı. Hasta verileri ekrandan ve bellekten silindi.');
 }
 /* Güncelle: sunucudaki sürümü denetler; yeni sürüm varsa eski önbelleği silip yeni sürümle yeniden açar (kayıtlar etkilenmez) */
-const APP_VER = '4.6';
+const APP_VER = '4.7';
 async function appUpdate() {
   if (S.wiz && !S.wiz.saved) { toast('Önce açık formu kaydedin ya da vazgeçin'); return; }
   if (!navigator.onLine) { toast('Güncelleme için internet bağlantısı gerekir'); return; }
@@ -2461,7 +2461,7 @@ function vPList() {
   const pl = S.pl || (S.pl = { ck: 'all', f: 'all', names: false }); const all = pRows(); const cks = [...new Set(all.map((r) => r.ck))];
   let rows = all.filter((r) => pl.ck === 'all' || r.ck === pl.ck);
   rows = rows.filter((r) => pl.f === 'all' || (pl.f === 'gec' && r.st === 'bad') || (pl.f === 'yak' && r.st === 'warn') || (pl.f === 'bek' && r.bek.length) || (pl.f === 'rk' && r.p.rankara === 'Evet'));
-  rows.sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999') || ((b.lr || { d: {} }).d.tarih || '').localeCompare((a.lr || { d: {} }).d.tarih || ''));
+  rows.sort((a, b) => a.no.localeCompare(b.no, 'tr', { numeric: true }));
   const dups = [...dupNos()]; const nm = (p) => (pl.names && p.kimRiza === 'Alındı' && p.kim && p.kim.ad ? p.kim.ad : '');
   const cnt = (f) => all.filter((r) => (pl.ck === 'all' || r.ck === pl.ck) && (f === 'gec' ? r.st === 'bad' : f === 'yak' ? r.st === 'warn' : f === 'bek' ? r.bek.length : r.p.rankara === 'Evet')).length;
   return `${topbar(`<button class="btn" data-a="plword" ${S.dl ? '' : 'hidden'}>Word olarak kaydet</button>`, 'Hasta listesi')}<div class="stack">
@@ -2482,7 +2482,7 @@ async function savePListDOCX() {
 }
 function vClinic() {
   const c = CL[S.clinic]; const pts = [...S.pts.values()].filter((p) => (p.clinics || []).includes(c.k))
-    .sort((a, b) => ((lastRec(b, c.k) || { d: {} }).d.tarih || '').localeCompare((lastRec(a, c.k) || { d: {} }).d.tarih || ''));
+    .sort((a, b) => fileNo(a, c.k).localeCompare(fileNo(b, c.k), 'tr', { numeric: true }));
   return `${topbar(`<button class="btn" data-a="exit">Güvenli çıkış</button>`, c.ad)}
   <div class="stack"><div class="row between"><h2>${c.ad}</h2><div class="row"><button class="btn" data-a="plist" data-v="${c.k}">Hasta listesi</button><button class="btn" data-a="data" data-v="${c.k}">Veri ve istatistik</button><button class="btn pri big" data-a="newp">+ Yeni hasta</button></div></div>
     <div class="list">${pts.length ? pts.map((p) => patItem(p, c.k)).join('') : '<div class="card center muted">Bu poliklinikte henüz hasta yok. “Yeni hasta” ile ekleyin; başka poliklinikte kayıtlı bir hastayı dosya numarasıyla eklerseniz kartı ortak kullanılır.</div>'}</div></div>`;

@@ -137,3 +137,7 @@
 
 - Sporcu listelerinde, kimlik rızası kayıtlı sporcuda ad soyad dosya numarasının önünde yazar.
 - RANKARA çalışmasındaki sporcular turuncu bant ve etiketle değil, turuncu yazılan adla (ad yoksa dosya numarasıyla) gösterilir; sporcu ekranında da zemin turuncuya dönmez.
+
+## Sürüm 4.7 (20.12.2026)
+
+- Spor kardiyolojisi listesi ve hasta listesi dosya numarasına göre (SK-0003, SK-0007, …) küçükten büyüğe sıralanır.
