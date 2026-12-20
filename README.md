@@ -147,3 +147,9 @@
 - Spor kardiyolojisi listesinde her satır dosya numarasıyla başlar, ardından ad soyad gelir; solda sporcunun fotoğrafı, fotoğraf yoksa nötr bir simge görünür.
 - Listenin başında ad soyad ya da dosya numarasıyla arama kutusu var; büyük harf, küçük harf ve Türkçe karakter farkı gözetmez. Liste en çok 100 satır gösterir, gerisi için aramayı daraltmak gerekir.
 - Uygulamanın dilinde "hasta" yerine "sporcu" kullanılır (Sporcu listesi, Yeni sporcu, Sporcu bilgilerini düzenle, Sporcu ön anketi…).
+
+## 4.9
+- Laboratuvar bölümü Sanatoryum EAH biyokimya çıktısındaki sırayla üç sayfa oldu: Biyokimya; Hormon, kardiyak belirteç, koagülasyon ve HbA1c; Hemogram.
+- Birimler ve normal sınırlar laboratuvarın 18.12.2026 tarihli erkek ve kadın çıktılarından alındı (LAB_SETS). Yeni laboratuvar seti başlangıç tarihiyle eklenir; her sonuç kendi tarihindeki setle değerlendirilir.
+- Normal dışı değer ekranda ve raporda kırmızı, yanında ↑ ya da ↓. HDL ve LDL işaretlenmez.
+- Word aktarmasında GLU, CA, DEMIR, CRP, INSULIN, EGFR, FOLAT, TROP, CK, URE, URIK, AST, LDH kendi alanlarına gider.
