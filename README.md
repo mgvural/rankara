@@ -141,3 +141,9 @@
 ## Sürüm 4.7 (20.12.2026)
 
 - Spor kardiyolojisi listesi ve hasta listesi dosya numarasına göre (SK-0003, SK-0007, …) küçükten büyüğe sıralanır.
+
+## Sürüm 4.8 (20.12.2026)
+
+- Spor kardiyolojisi listesinde her satır dosya numarasıyla başlar, ardından ad soyad gelir; solda sporcunun fotoğrafı, fotoğraf yoksa nötr bir simge görünür.
+- Listenin başında ad soyad ya da dosya numarasıyla arama kutusu var; büyük harf, küçük harf ve Türkçe karakter farkı gözetmez. Liste en çok 100 satır gösterir, gerisi için aramayı daraltmak gerekir.
+- Uygulamanın dilinde "hasta" yerine "sporcu" kullanılır (Sporcu listesi, Yeni sporcu, Sporcu bilgilerini düzenle, Sporcu ön anketi…).

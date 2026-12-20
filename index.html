@@ -231,7 +231,7 @@ textarea { min-height: 100px; resize: vertical; }
 .camwrap { position: relative; width: min(480px, 90vw); aspect-ratio: 1; margin: 0 auto; border-radius: 50%; overflow: hidden; background: #0B1622; border: 6px solid #B23A1A; }
 .camwrap video { width: 100%; height: 100%; object-fit: cover; display: block; }
 .camwrap video.mir { transform: scaleX(-1); }
-/* Hasta listesi */
+/* Sporcu listesi */
 .ptab { width: 100%; border-collapse: collapse; font-size: 15px; }
 .ptab th, .ptab td { padding: 9px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
 .ptab th { font-size: 13px; color: var(--muted); font-weight: 700; position: sticky; top: 0; background: var(--surface); }
@@ -937,7 +937,7 @@ const ekOzetHTML = (p, ck, rec) => { const ctx = ctxOf(p, ck, rec); const o = ek
   const hd = `<p><b>Endikasyon:</b> ${esc([...(d.ekend || []).filter((x) => x !== 'Diğer'), d.ekenddig].filter(Boolean).join(', ') || 'belirtilmedi')} · <b>Ritim:</b> ${esc(d.ekritim || '—')}${isNum(d.nabiz) ? ', ' + d.nabiz + '/dk' : ''} · <b>TA:</b> ${isNum(d.ta_s) && isNum(d.ta_d) ? d.ta_s + '/' + d.ta_d + ' mmHg' : '—'} · <b>VYA:</b> ${ekBsa(d) ? trn(ekBsa(d)) + ' m²' : '—'} · <b>Görüntü kalitesi:</b> ${esc(ekLow(d.ekkal || '—'))}</p>`;
   return `<h4>Özet</h4>${hd}${o.lines.map((x) => `<p${/^Kritik|^Acil/.test(x) ? ' class="flag" style="color:#B42318;font-weight:700"' : ''}>• ${esc(x)}.</p>`).join('')}${o.rec.length ? `<p><b>Öneriler:</b></p>${o.rec.map((x) => `<p>• ${esc(x.replace(/\.$/, ''))}.</p>`).join('')}` : ''}`; };
 const ekOzetText = (p, ck, rec) => { const ctx = ctxOf(p, ck, rec); const o = ekOzet(rec.d, ctx); const age = p.by && rec.d.tarih ? +String(rec.d.tarih).slice(0, 4) - p.by : ageOf(p);
-  return `${fileNo(p, ck)} dosya numaralı ${age != null ? age + ' yaşındaki ' : ''}${p.sex === 'K' ? 'kadın' : 'erkek'} hastaya ${fmtDate(rec.d.tarih) || fmtDate(todayISO())} tarihinde ${rec.d.ekileri === 'Evet' && (rec.d.ekmod || []).length ? 'temel ve ileri ekokardiyografi (' + rec.d.ekmod.join(', ') + ')' : 'temel ekokardiyografi'} yapıldı. ${o.lines.map((x) => x.replace(/\.$/, '')).join('. ')}.`; };
+  return `${fileNo(p, ck)} dosya numaralı ${age != null ? age + ' yaşındaki ' : ''}${p.sex === 'K' ? 'kadın' : 'erkek'} sporcuya ${fmtDate(rec.d.tarih) || fmtDate(todayISO())} tarihinde ${rec.d.ekileri === 'Evet' && (rec.d.ekmod || []).length ? 'temel ve ileri ekokardiyografi (' + rec.d.ekmod.join(', ') + ')' : 'temel ekokardiyografi'} yapıldı. ${o.lines.map((x) => x.replace(/\.$/, '')).join('. ')}.`; };
 /* --- valf alanları --- */
 const ekValf = (v, ad, yapi, q) => [{ t: 'head', label: ad }, single('ekyp' + v, ad + ': yapı', yapi), single('ekd' + v, ad + ': darlık', ekDarlik), single('eky' + v, ad + ': yetersizlik', ekYet), ...q];
 const EKO_FORM = { k: 'eko', ad: 'Ekokardiyografi', tur: 'Tetkik raporu', ozet: ekOzetText, top: ekOzetHTML, oner: (p, ck, rec) => ekOzet(rec.d, ctxOf(p, ck, rec)).rec.map((x) => ozUp(x.replace(/\.$/, ''))), steps: [
@@ -1056,7 +1056,7 @@ const EKO_FORM = { k: 'eko', ad: 'Ekokardiyografi', tur: 'Tetkik raporu', ozet: 
 
 /* ---------- PULREHABKONS: pulmoner rehabilitasyon öncesi kardiyoloji konsültasyonu ----------
    Göğüs hastalıkları hekimi eko ve kardiyak uygunluk sorar; form karar ve konsültasyon yanıtını kılavuz ölçütlerine göre kendiliğinden oluşturur.
-   Karar motoru, 1000 sanal hasta, 100 elle hazırlanmış vaka ve 28 bozuk kopya testiyle doğrulanan örnek sayfadan birebir aktarıldı (29.11.2026).
+   Karar motoru, 1000 sanal sporcu, 100 elle hazırlanmış vaka ve 28 bozuk kopya testiyle doğrulanan örnek sayfadan birebir aktarıldı (29.11.2026).
    Kaynaklar: ESC 2026 kardiyak rehabilitasyon (Tablo 4 ve 8, Bölüm 4.4, Öneri Tablosu 3), AHA 2013 egzersiz standartları, AHA 2026,
    ESC/EACTS 2025 kapak, EACVI/ASE 2017, ESC/ERS 2022 PH, ASE 2025 sağ kalp, ASE/EACVI 2015, ATS 2023, BTS 2023 ve 2026 kalite standardı,
    ESC 2024 AF ve hipertansiyon, ESC 2026 KY, ESC 2023 kardiyomiyopati, GOLD 2027. */
@@ -1299,7 +1299,7 @@ const PRK = (function () {
     const ph = r.ph; const semp = (d.semp || []).map(low); const kv = (d.kvh || []);
     const ef = v(d, 'lvef'), s = spap(d);
     const sent = [];
-    sent.push(`${d.tani ? TANIL(d.tani) + (v(d, 'yas') || d.cins ? ', ' : ' ') : ''}${[v(d, 'yas') ? v(d, 'yas') + ' yaşında' : '', d.cins ? low(d.cins) : '', 'hastanın'].filter(Boolean).join(' ')} ${kv.length ? joinTr(kv.map((x) => KVD[x] || low(x))) + ' öyküsü var' : 'bilinen kalp hastalığı yok'}.`.replace(/^./, (c) => c.toLocaleUpperCase('tr')));
+    sent.push(`${d.tani ? TANIL(d.tani) + (v(d, 'yas') || d.cins ? ', ' : ' ') : ''}${[v(d, 'yas') ? v(d, 'yas') + ' yaşında' : '', d.cins ? low(d.cins) : '', 'sporcunun'].filter(Boolean).join(' ')} ${kv.length ? joinTr(kv.map((x) => KVD[x] || low(x))) + ' öyküsü var' : 'bilinen kalp hastalığı yok'}.`.replace(/^./, (c) => c.toLocaleUpperCase('tr')));
     sent.push(semp.length ? `Kardiyak açıdan ${joinTr(semp)} tarifliyor.` : 'Efor anjinası, senkop ya da çarpıntı tariflemiyor.');
     if (d.nyha) sent.push(`Fonksiyonel sınıf ${d.nyha}.`);
     const vit = [v(d, 'tas') != null && v(d, 'tad') != null ? `TA ${fmt(v(d, 'tas'))}/${fmt(v(d, 'tad'))} mmHg` : '', v(d, 'hr') != null ? `nabız ${fmt(v(d, 'hr'))}/dk${d.ritim ? ' (' + (d.ritim === 'AF / flutter' ? 'AF/flutter' : low(d.ritim)) + ')' : ''}` : '', v(d, 'spo2') != null ? `SpO₂ %${fmt(v(d, 'spo2'))}` : ''].filter(Boolean).join(', ').replace(/^./, (c) => c.toLocaleUpperCase('tr')) + '.';
@@ -1338,7 +1338,7 @@ const PRK = (function () {
   }
   return { SECTIONS, visD, decide, autoFlags, phProb, asGrade, spap, rap, tsr, fmt, LV, ANS, TANIN, letterHTML };
 })();
-/* uygulama kaydı (prk_ önekli alanlar) → karar motorunun beklediği veri; cinsiyet ve yaş hasta kaydından gelir */
+/* uygulama kaydı (prk_ önekli alanlar) → karar motorunun beklediği veri; cinsiyet ve yaş sporcu kaydından gelir */
 const PRK_FIELDS = PRK.SECTIONS.flatMap((s) => s.f);
 function prkRaw(d, p) {
   const x = {}; for (const f of PRK_FIELDS) { const val = (d || {})['prk_' + f.k]; if (val == null || val === '') continue; x[f.k] = f.t === 'multi' ? (Array.isArray(val) ? val.filter((o) => f.opts.includes(o)) : []) : val; }
@@ -1383,7 +1383,7 @@ const prkMeta = (rec) => ({ hek: rec.d.prk_ist_hek, ist: rec.d.prk_ist_tar ? fmt
 const PRK_FORM = { k: 'prk', ad: 'Pulmoner rehabilitasyon öncesi kardiyoloji konsültasyonu', tur: 'Konsültasyon',
   top: (p, ck, rec) => { const d = prkD(rec.d, p); return PRK.letterHTML(d, PRK.decide(d), prkMeta(rec)); },
   ozet: (p, ck, rec) => { const d = prkD(rec.d, p); const r = PRK.decide(d); const age = p.by && rec.d.tarih ? +String(rec.d.tarih).slice(0, 4) - p.by : ageOf(p);
-    return `${fileNo(p, ck)} dosya numaralı ${age != null ? age + ' yaşındaki ' : ''}${p.sex === 'K' ? 'kadın' : 'erkek'} hasta, ${((t) => (/^.[A-ZÇĞİÖŞÜ0-9₁]/.test(t) ? t : t.charAt(0).toLocaleLowerCase('tr-TR') + t.slice(1)))(PRK.TANIN(d.tani))} planlanan pulmoner rehabilitasyon öncesinde ${fmtDate(rec.d.tarih) || fmtDate(todayISO())} tarihinde kardiyoloji konsültasyonuyla değerlendirildi. ${r.eksik.length ? 'Değerlendirme tamamlanmadığı için kesin yanıt verilemedi; eksik ya da doğrulanması gereken veri: ' + r.eksik.join(', ') + '.' : PRK.ANS[r.L]} Gerekçe: ${r.why.map((x) => x[0]).join('; ')}.`; },
+    return `${fileNo(p, ck)} dosya numaralı ${age != null ? age + ' yaşındaki ' : ''}${p.sex === 'K' ? 'kadın' : 'erkek'} sporcu, ${((t) => (/^.[A-ZÇĞİÖŞÜ0-9₁]/.test(t) ? t : t.charAt(0).toLocaleLowerCase('tr-TR') + t.slice(1)))(PRK.TANIN(d.tani))} planlanan pulmoner rehabilitasyon öncesinde ${fmtDate(rec.d.tarih) || fmtDate(todayISO())} tarihinde kardiyoloji konsültasyonuyla değerlendirildi. ${r.eksik.length ? 'Değerlendirme tamamlanmadığı için kesin yanıt verilemedi; eksik ya da doğrulanması gereken veri: ' + r.eksik.join(', ') + '.' : PRK.ANS[r.L]} Gerekçe: ${r.why.map((x) => x[0]).join('; ')}.`; },
   oner: (p, ck, rec) => { const r = prkRes(rec, p); return [...r.mon, ...r.lim, ...r.rec].map((x) => x[0]); },
   sum: (d, ctx) => { const r = PRK.decide(prkD(d, ctx && ctx.p)); return r.eksik.length ? 'Geçici yanıt: eksik veri' : PRK.LV[r.L]; },
   steps: [
@@ -1782,7 +1782,7 @@ async function runLabOCR(file) {
   try {
     const img = await shrinkImage(file);
     const list = keys.map((k) => { const f = fieldByKey(k); return `- ${k}: ${f.label} (${f.unit || 'birimsiz'})`; }).join('\n');
-    const prompt = `Ekteki görüntü bir laboratuvar sonuç çıktısının fotoğrafıdır. Aşağıdaki listede yer alan testlerin sonuçlarını oku.\n\n${list}\n\nKurallar:\n- Yalnız görüntüde açıkça okunabilen değerleri ver; emin olmadığın ya da bulunmayan testi hiç yazma, tahmin etme.\n- Değeri listedeki birime çevir: kreatinin µmol/L ise 88,4'e böl; hemoglobin g/L ise 10'a böl; kolesterol, LDL, HDL mmol/L ise 38,67 ile çarp; trigliserid mmol/L ise 88,57 ile çarp; D vitamini nmol/L ise 2,496'ya böl; HbA1c mmol/mol ise (değer/10,929)+2,15 yap; magnezyum mmol/L ise 2,43 ile çarp. Referans aralığını da aynı birime çevir.\n- Referans aralığı çıktıda yoksa ref_alt ve ref_ust null olsun. Tek sınır varsa (ör. <200) diğeri null olsun.\n- tarih: numunenin alındığı ya da sonucun onaylandığı tarih, YYYY-AA-GG biçiminde; okunamıyorsa null.\n- Hasta adı, kimlik ya da kurum bilgisi yazma.\n\nYalnız şu JSON'u döndür: {"tarih": "YYYY-AA-GG" ya da null, "degerler": [{"k": "anahtar", "deger": sayı, "ref_alt": sayı ya da null, "ref_ust": sayı ya da null}]}`;
+    const prompt = `Ekteki görüntü bir laboratuvar sonuç çıktısının fotoğrafıdır. Aşağıdaki listede yer alan testlerin sonuçlarını oku.\n\n${list}\n\nKurallar:\n- Yalnız görüntüde açıkça okunabilen değerleri ver; emin olmadığın ya da bulunmayan testi hiç yazma, tahmin etme.\n- Değeri listedeki birime çevir: kreatinin µmol/L ise 88,4'e böl; hemoglobin g/L ise 10'a böl; kolesterol, LDL, HDL mmol/L ise 38,67 ile çarp; trigliserid mmol/L ise 88,57 ile çarp; D vitamini nmol/L ise 2,496'ya böl; HbA1c mmol/mol ise (değer/10,929)+2,15 yap; magnezyum mmol/L ise 2,43 ile çarp. Referans aralığını da aynı birime çevir.\n- Referans aralığı çıktıda yoksa ref_alt ve ref_ust null olsun. Tek sınır varsa (ör. <200) diğeri null olsun.\n- tarih: numunenin alındığı ya da sonucun onaylandığı tarih, YYYY-AA-GG biçiminde; okunamıyorsa null.\n- Sporcu adı, kimlik ya da kurum bilgisi yazma.\n\nYalnız şu JSON'u döndür: {"tarih": "YYYY-AA-GG" ya da null, "degerler": [{"k": "anahtar", "deger": sayı, "ref_alt": sayı ya da null, "ref_ust": sayı ya da null}]}`;
     const out = await S.sample.json(prompt, { images: [img], modelTier: 'default', cache: false });
     const rows = (out && Array.isArray(out.degerler) ? out.degerler : []).filter((x) => keys.includes(x.k) && isNum(+x.deger)).map((x) => ({ k: x.k, v: +x.deger, lo: isNum(+x.ref_alt) && x.ref_alt !== null ? +x.ref_alt : null, hi: isNum(+x.ref_ust) && x.ref_ust !== null ? +x.ref_ust : null }));
     const tarih = out && /^\d{4}-\d{2}-\d{2}$/.test(out.tarih || '') ? out.tarih : null;
@@ -1932,13 +1932,13 @@ function statsHTML(st) {
   const d = st.desc.map((x) => x.kat ? `<tr><td>${esc(x.ad)}</td><td>${x.n}</td><td colspan="3">${x.kat.filter((k) => k.n).map((k) => `${esc(k.ad)} (${k.kod}): ${k.n} (%${Math.round(k.yuzde)})`).join(' · ') || '—'}</td></tr>`
     : `<tr><td>${esc(x.ad)}${x.birim ? ' <span class="muted">' + esc(x.birim) + '</span>' : ''}</td><td>${x.n}</td><td>${x.n ? f1(x.ort) + ' ± ' + f1(x.ss) : '—'}</td><td>${x.n ? f1(x.med) + ' (' + f1(x.q1) + '–' + f1(x.q3) + ')' : '—'}</td><td>${x.n ? f1(x.min) + '–' + f1(x.max) : '—'}</td></tr>`).join('');
   const s = st.sex.map((x) => `<tr><td>${esc(x.ad)}</td><td>${esc(x.kad)}</td><td>${esc(x.erk)}</td><td class="${x.p != null && x.p < 0.05 ? 'sig' : ''}">${fp(x.p)}</td><td>${esc(x.test)}</td></tr>`).join('');
-  return `<p class="small muted" style="margin:0">n = ${st.n} hasta (kadın ${st.kadin}, erkek ${st.erkek}). Sürekli değişkenler ortalama ± SS ve ortanca (çeyrekler arası aralık); kategorik değişkenler sayı (%). Karşılaştırmada sürekli değişkenler için Welch t testi, iki kategorili değişkenler için Fisher kesin testi, daha çok kategorili değişkenler için ki-kare testi kullanıldı.</p>
+  return `<p class="small muted" style="margin:0">n = ${st.n} sporcu (kadın ${st.kadin}, erkek ${st.erkek}). Sürekli değişkenler ortalama ± SS ve ortanca (çeyrekler arası aralık); kategorik değişkenler sayı (%). Karşılaştırmada sürekli değişkenler için Welch t testi, iki kategorili değişkenler için Fisher kesin testi, daha çok kategorili değişkenler için ki-kare testi kullanıldı.</p>
     <h4>Tanımlayıcı istatistik</h4><div class="dwrap"><table class="dt"><tr><th>Değişken</th><th>n</th><th>Ortalama ± SS</th><th>Ortanca (ÇAA)</th><th>Min–maks</th></tr>${d}</table></div>
     <h4>Cinsiyete göre</h4><div class="dwrap"><table class="dt"><tr><th>Değişken</th><th>Kadın</th><th>Erkek</th><th>p</th><th>Test</th></tr>${s}</table></div>`; }
-/* --- her 10 hastada ara analiz --- */
+/* --- her 10 sporcuda ara analiz --- */
 async function saveStats() { const box = await seal(S.key, S.stats || {}); await S.db.doc(P_('stats')).set({ ...box, u: Date.now() }); }
 async function checkMilestones() { S.stats = S.stats || {}; const made = [];
-  for (const scope of ACTIVE) { const n = patientsOf(scope).length; for (let m = 10; m <= n; m += 10) { S.stats[scope] = S.stats[scope] || {}; if (S.stats[scope][m]) continue; const t = tableOf(scope, m); S.stats[scope][m] = { tarih: todayISO(), st: statsOf(t.cols, t.rows) }; made.push(`${scope === 'all' ? 'Tüm hastalar' : CL[scope].ad}: ${m} hasta`); } }
+  for (const scope of ACTIVE) { const n = patientsOf(scope).length; for (let m = 10; m <= n; m += 10) { S.stats[scope] = S.stats[scope] || {}; if (S.stats[scope][m]) continue; const t = tableOf(scope, m); S.stats[scope][m] = { tarih: todayISO(), st: statsOf(t.cols, t.rows) }; made.push(`${scope === 'all' ? 'Tüm sporcular' : CL[scope].ad}: ${m} sporcu`); } }
   if (made.length) { try { await saveStats(); toast('Ara analiz hazır · ' + made.join(', ')); } catch (e) { } } }
 
 /* ---------- WORD FORMUNDAN İÇE AKTARMA (SPORIUM.dotm) ----------
@@ -2035,7 +2035,7 @@ async function wordImport() {
 }
 function wordCard() {
   const w = S.wimp;
-  return `<div class="card stack"><h3>Word formlarından içe aktar</h3><p class="muted small" style="margin:0">SPORIUM Word formlarını (.docx) seçin; birden çok dosya seçilebilir. Dosyalar bu iPad’de okunur. Dosya numarası formdaki numaradır; aynı numarada sporcu varsa ilk değerlendirme kaydı güncellenir. Formdaki kimlik ve iletişim bilgileri (ad soyad, T.C. kimlik no, telefon, meslek, adres) şifreli olarak hasta kartına aktarılır; raporda yalnız ad soyad ve meslek görünür.</p>
+  return `<div class="card stack"><h3>Word formlarından içe aktar</h3><p class="muted small" style="margin:0">SPORIUM Word formlarını (.docx) seçin; birden çok dosya seçilebilir. Dosyalar bu iPad’de okunur. Dosya numarası formdaki numaradır; aynı numarada sporcu varsa ilk değerlendirme kaydı güncellenir. Formdaki kimlik ve iletişim bilgileri (ad soyad, T.C. kimlik no, telefon, meslek, adres) şifreli olarak sporcu kartına aktarılır; raporda yalnız ad soyad ve meslek görünür.</p>
     <div class="row"><button class="btn pri" data-a="wpick">Word dosyalarını seç</button>${w ? '<button class="btn" data-a="wclear">Vazgeç</button>' : ''}</div>
     ${w ? `<div class="dwrap"><table class="dt"><tr><th>Dosya no</th><th>Ad soyad</th><th>Tarih</th><th>Durum</th></tr>${w.map((r) => r.err ? `<tr><td colspan="3">${esc(r.file)}</td><td>${esc(r.err)}</td></tr>` : `<tr><td><b>${esc(r.no)}</b></td><td>${esc(r.ad || '—')}</td><td>${fmtDate(r.d.tarih)}</td><td>${[...S.pts.values()].some((x) => (x.fno || {}).spor === r.no) ? 'Var; kaydı güncellenir' : 'Yeni sporcu'} · ${r.n} alan</td></tr>`).join('')}</table></div>
     ${w.some((r) => !r.err) ? `<div class="row"><button class="btn pri" data-a="wimport">${w.filter((r) => !r.err).length} formu içe aktar</button></div>` : ''}` : ''}</div>`;
@@ -2090,11 +2090,11 @@ function vData() { const sc = isAct(S.dk) ? S.dk : ACTIVE[0]; const t = tableOf(
   return `${topbar(`<button class="btn" data-a="exit">Güvenli çıkış</button>`, 'Veri ve istatistik')}<div class="stack">
     ${monthlyCard()}
     <div class="card stack"><div class="chips">${scopes.map(([k, a]) => `<button class="chip" data-a="dk" data-v="${k}" aria-pressed="${sc === k}">${a}</button>`).join('')}</div>
-      <div class="row between"><div class="small muted">${t.rows.length} hasta · ${t.cols.length} parametre · her satır bir hasta. Değerler ilk kayıttan alınır; “son” yazan sütunlar son kayıttan.</div><div class="row"><button class="btn" data-a="xlsx" data-v="${sc}">Excel indir (kurum içi)</button><button class="btn pri" data-a="xlsxanon" data-v="${sc}">Kimliksiz araştırma verisi</button></div></div></div>
-    <div class="card stack"><h3>Veri tablosu</h3>${t.rows.length ? `<div class="dwrap" style="max-height:60vh"><table class="dt"><tr>${head.map((c) => `<th title="${esc(c.ad)}">${esc(c.k)}</th>`).join('')}</tr>${t.rows.map((r) => `<tr>${head.map((c) => `<td>${r[c.k] == null ? '' : esc(typeof r[c.k] === 'number' ? trn(r[c.k]) : c.k.endsWith('tarih') ? fmtDate(r[c.k]) : r[c.k])}</td>`).join('')}</tr>`).join('')}</table></div>` : '<p class="muted">Bu modülde kayıtlı hasta yok.</p>'}</div>
+      <div class="row between"><div class="small muted">${t.rows.length} sporcu · ${t.cols.length} parametre · her satır bir sporcu. Değerler ilk kayıttan alınır; “son” yazan sütunlar son kayıttan.</div><div class="row"><button class="btn" data-a="xlsx" data-v="${sc}">Excel indir (kurum içi)</button><button class="btn pri" data-a="xlsxanon" data-v="${sc}">Kimliksiz araştırma verisi</button></div></div></div>
+    <div class="card stack"><h3>Veri tablosu</h3>${t.rows.length ? `<div class="dwrap" style="max-height:60vh"><table class="dt"><tr>${head.map((c) => `<th title="${esc(c.ad)}">${esc(c.k)}</th>`).join('')}</tr>${t.rows.map((r) => `<tr>${head.map((c) => `<td>${r[c.k] == null ? '' : esc(typeof r[c.k] === 'number' ? trn(r[c.k]) : c.k.endsWith('tarih') ? fmtDate(r[c.k]) : r[c.k])}</td>`).join('')}</tr>`).join('')}</table></div>` : '<p class="muted">Bu modülde kayıtlı sporcu yok.</p>'}</div>
     <details class="card"><summary><b>Kod kitabı</b> <span class="muted small">(sütun adları, birimler ve sayısal kodlar)</span></summary><div class="dwrap"><table class="dt"><tr><th>Sütun</th><th>Açıklama</th><th>Birim / kodlar</th></tr>${head.map((c) => `<tr><td>${esc(c.k)}</td><td>${esc(c.ad)}</td><td>${c.kod ? Object.entries(c.kod).map(([k, v]) => `${k} = ${esc(v)}`).join(' · ') : esc(c.birim || '')}</td></tr>`).join('')}</table></div></details>
-    <div class="card stack"><h3>Güncel analiz</h3>${t.rows.length >= 2 ? statsHTML(st) : '<p class="muted">Analiz için en az iki hasta gerekir.</p>'}</div>
-    <div class="card stack"><h3>Ara analizler (her 10 hastada)</h3>${snaps.length ? snaps.map(([m, s]) => `<details><summary><b>${m} hasta</b> <span class="muted small">${fmtDate(s.tarih)} tarihindeki verilerle</span></summary>${statsHTML(s.st)}</details>`).join('') : `<p class="muted" style="margin:0">Her 10 hastada bir (10, 20, 30…) ara analiz kendiliğinden alınır ve burada saklanır. Şu an ${t.rows.length} hasta var.</p>`}</div>
+    <div class="card stack"><h3>Güncel analiz</h3>${t.rows.length >= 2 ? statsHTML(st) : '<p class="muted">Analiz için en az iki sporcu gerekir.</p>'}</div>
+    <div class="card stack"><h3>Ara analizler (her 10 sporcuda)</h3>${snaps.length ? snaps.map(([m, s]) => `<details><summary><b>${m} sporcu</b> <span class="muted small">${fmtDate(s.tarih)} tarihindeki verilerle</span></summary>${statsHTML(s.st)}</details>`).join('') : `<p class="muted" style="margin:0">Her 10 sporcuda bir (10, 20, 30…) ara analiz kendiliğinden alınır ve burada saklanır. Şu an ${t.rows.length} sporcu var.</p>`}</div>
   </div>`; }
 /* Dış kütüphane gerektirmeyen küçük XLSX yazıcı (sıkıştırmasız ZIP + OOXML) */
 const CRCT = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
@@ -2128,7 +2128,7 @@ async function doXLSX(which, anon) { const scopes = which === '__all' || which =
       add(([head.map((c) => c.k), ...t.rows.map((r) => head.map((c) => r[c.k] ?? ''))]), `${nm}_veri`);
       add(([['Sütun', 'Açıklama', 'Birim', 'Kodlar'], ...head.map((c) => [c.k, c.ad, c.birim || '', c.kod ? Object.entries(c.kod).map(([k, v]) => `${k}=${v}`).join('; ') : ''])]), `${nm}_kod`);
       if (t.rows.length >= 2) add((statsAOA(statsOf(t.cols, t.rows))), `${nm}_istatistik`);
-      for (const [m, s] of Object.entries((S.stats || {})[sc] || {})) add(([[`Ara analiz: ${m} hasta, ${s.tarih}`], ...statsAOA(s.st)]), `${nm}_ara_${m}`); }
+      for (const [m, s] of Object.entries((S.stats || {})[sc] || {})) add(([[`Ara analiz: ${m} sporcu, ${s.tarih}`], ...statsAOA(s.st)]), `${nm}_ara_${m}`); }
     const buf = makeXLSX(wb);
     await S.dl.save({ filename: `SPORIUM-${anon ? 'kimliksiz-arastirma' : 'veri'}-${todayISO()}.xlsx`, data: new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }) }); toast('Excel kaydedildi');
   } catch (e) { const t = anon ? anonTable(tableOf(scopes[0])) : tableOf(scopes[0]); const head = [...(anon ? COLS_ANON : COLS_ID), ...t.cols]; const q = (x) => { const s = x == null ? '' : String(x); return /[",;\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
@@ -2194,7 +2194,7 @@ async function saveP(p) { p.updated = Date.now(); const box = await seal(S.key, 
 async function savePhoto(pid, img) { const box = await seal(S.key, { img }); await S.db.doc(P_('f_' + pid)).set({ ...box, u: Date.now() }); S.photos.set(pid, img); }
 
 /* ---------- HASTA ÖN ANKETİ (içe aktarma) ----------
-   Hasta, kendi telefonunda onanket.html'i doldurur; cevaplar iPad'in GENEL anahtarıyla şifrelenmiş bir dosya olur.
+   Sporcu, kendi telefonunda onanket.html'i doldurur; cevaplar iPad'in GENEL anahtarıyla şifrelenmiş bir dosya olur.
    ÖZEL anahtar yalnızca bu iPad'de, PIN anahtarıyla şifreli durur. Genel anahtar herkesçe bilinebildiği için dosyanın
    kimden geldiği kanıtlanmaz: bu yüzden dosya numarası, doğum yılı ve cinsiyet eşleştirilir, hekim önizleyip onaylar. */
 const b64u = (buf) => b64(buf).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -2256,11 +2256,11 @@ function obPrefill(p, fk, rec) {
 }
 function obBox(html) { let h = $('#obBox'); if (!html) { if (h) h.remove(); return; } if (!h) { h = document.createElement('div'); h.id = 'obBox'; h.className = 'confirm'; document.body.appendChild(h); } h.innerHTML = `<div class="card stack" role="dialog" aria-modal="true" style="max-width:640px;max-height:88vh;overflow:auto">${html}</div>`; }
 function obPickHTML(err) {
-  return `<h3>Hasta ön anketini al</h3><p class="muted small" style="margin:0">Hastanın gönderdiği şifreli dosyayı seçin ya da kodu yapıştırın. Dosya yalnızca bu iPad’in anahtarıyla açılır.</p>${err ? `<div class="alert bad">${esc(err)}</div>` : ''}
+  return `<h3>Sporcu ön anketini al</h3><p class="muted small" style="margin:0">Sporcunun gönderdiği şifreli dosyayı seçin ya da kodu yapıştırın. Dosya yalnızca bu iPad’in anahtarıyla açılır.</p>${err ? `<div class="alert bad">${esc(err)}</div>` : ''}
     <div class="row"><button class="btn pri" data-a="obfile">Dosya seç</button></div><div class="small muted">ya da şifreli kodu yapıştırın</div><textarea id="obTxt" placeholder="Şifreli kod" style="min-height:90px"></textarea>
     <div class="row end"><button class="btn" data-a="obclose">Vazgeç</button><button class="btn" data-a="obpaste">Kodu aç</button></div>`;
 }
-const OB_ERR = { fmt: 'Bu bir RANKARA ön anket dosyası değil ya da bozuk.', kid: 'Bu dosya bu iPad’in anahtarıyla şifrelenmemiş. Hasta eski ya da başka bir bağlantıyı kullanmış olabilir.', nokey: 'Bu iPad’de ön anket anahtarı yok. Ayarlar’dan kontrol edin.' };
+const OB_ERR = { fmt: 'Bu bir RANKARA ön anket dosyası değil ya da bozuk.', kid: 'Bu dosya bu iPad’in anahtarıyla şifrelenmemiş. Sporcu eski ya da başka bir bağlantıyı kullanmış olabilir.', nokey: 'Bu iPad’de ön anket anahtarı yok. Ayarlar’dan kontrol edin.' };
 async function obProcess(text) {
   const p = S.pts.get(S.cur); let P;
   try { P = obClean(await obDecrypt(obParse(text))); } catch (e) { obBox(obPickHTML(OB_ERR[e && e.message] || 'Dosya açılamadı. Bozulmuş ya da değiştirilmiş olabilir.')); return; }
@@ -2271,18 +2271,18 @@ function obPreviewHTML() {
   const { P, noOk, byOk, sexOk, other } = S.obx; const p = S.pts.get(S.cur); const c = CL[S.clinic]; const g = {}; P.lines.forEach((x) => (g[x.s] = g[x.s] || []).push(x));
   const sym = P.a.ek1 && ['s5', 's6', 's7', 's10'].some((k) => P.a.ek1[k] === true); const old = Date.now() - P.ts > 60 * 86400000; const need = noOk && (!byOk || !sexOk);
   return `<h3>Ön anket önizleme</h3>
-    <div class="row between"><div><div class="small muted">Ankette yazılan</div><b>${esc(P.kim.dosya)} · ${P.kim.by} · ${P.kim.sex === 'K' ? 'Kadın' : 'Erkek'}</b></div><div><div class="small muted">Bu hasta</div><b>${esc(fileNo(p, c.k))} · ${p.by} · ${p.sex === 'K' ? 'Kadın' : 'Erkek'}</b></div></div>
+    <div class="row between"><div><div class="small muted">Ankette yazılan</div><b>${esc(P.kim.dosya)} · ${P.kim.by} · ${P.kim.sex === 'K' ? 'Kadın' : 'Erkek'}</b></div><div><div class="small muted">Bu sporcu</div><b>${esc(fileNo(p, c.k))} · ${p.by} · ${p.sex === 'K' ? 'Kadın' : 'Erkek'}</b></div></div>
     <div class="small muted">Dolduruldu: ${fmtDate(isoOf(P.ts))}</div>
-    ${!noOk ? `<div class="alert bad">Dosya numarası bu hastayla eşleşmiyor (${esc(P.kim.dosya)}). Yanlış hastaya kayıt eklememek için içe aktarılamaz.</div>${other ? `<div class="row"><button class="btn pri" data-a="obgo" data-v="${other.id}">${esc(P.kim.dosya)} numaralı hastayı aç</button></div>` : ''}` : ''}
-    ${noOk && need ? `<div class="alert warn">${!byOk ? 'Doğum yılı' : ''}${!byOk && !sexOk ? ' ve ' : ''}${!sexOk ? 'cinsiyet' : ''} kayıtla uyuşmuyor. Hastaya yazım hatası olup olmadığını sorun.</div>` : ''}
+    ${!noOk ? `<div class="alert bad">Dosya numarası bu sporcuyla eşleşmiyor (${esc(P.kim.dosya)}). Yanlış sporcuya kayıt eklememek için içe aktarılamaz.</div>${other ? `<div class="row"><button class="btn pri" data-a="obgo" data-v="${other.id}">${esc(P.kim.dosya)} numaralı sporcuyu aç</button></div>` : ''}` : ''}
+    ${noOk && need ? `<div class="alert warn">${!byOk ? 'Doğum yılı' : ''}${!byOk && !sexOk ? ' ve ' : ''}${!sexOk ? 'cinsiyet' : ''} kayıtla uyuşmuyor. Sporcuya yazım hatası olup olmadığını sorun.</div>` : ''}
     ${old ? '<div class="alert warn">Bu anket 60 günden eski; kayda ön doldurmada kullanılmaz, yalnızca görüntülenir.</div>' : ''}
     ${p.ob ? '<div class="small muted">Bu hastada daha önce alınmış bir ön anket var; yenisi onun yerine geçer.</div>' : ''}
     ${sym ? '<div class="alert bad">Eforla ilişkili kalp yakınması bildirilmiş.</div>' : ''}
-    <div class="small muted">Bu cevaplar hastanın kendi beyanıdır. Dosyayı herkes üretebileceği için, hastayla birlikte doğrulayın.</div>
+    <div class="small muted">Bu cevaplar sporcunun kendi beyanıdır. Dosyayı herkes üretebileceği için, sporcuyla birlikte doğrulayın.</div>
     <details><summary><b>Cevapları göster (${P.lines.length})</b></summary>${Object.entries(g).map(([sec, ls]) => `<h4 style="margin:12px 0 4px">${esc(sec)}</h4>${ls.map((x) => `<div class="small"><span class="muted">${esc(x.l)}:</span> ${esc(x.v)}</div>`).join('')}`).join('') || '<p class="muted small">Hiçbir bölüm doldurulmamış.</p>'}</details>
     ${P.skippedSections.length ? `<div class="small"><b>Vizitte konuşulacak bölümler:</b> ${P.skippedSections.map(esc).join(', ')}</div>` : ''}
-    ${noOk && need ? '<label class="row small" style="align-items:center;gap:10px"><input type="checkbox" id="obOk" style="width:26px;height:26px"> Hastayla yüz yüze doğruladım, bu doğru hasta.</label>' : ''}
-    <div class="row end"><button class="btn" data-a="obclose">Vazgeç</button><button class="btn pri" id="obSaveBtn" data-a="obsave" ${noOk && !need ? '' : 'disabled'}>Hastaya ekle</button></div>`;
+    ${noOk && need ? '<label class="row small" style="align-items:center;gap:10px"><input type="checkbox" id="obOk" style="width:26px;height:26px"> Sporcuyla yüz yüze doğruladım, bu doğru sporcu.</label>' : ''}
+    <div class="row end"><button class="btn" data-a="obclose">Vazgeç</button><button class="btn pri" id="obSaveBtn" data-a="obsave" ${noOk && !need ? '' : 'disabled'}>Sporcuya ekle</button></div>`;
 }
 async function obSave() {
   const { P } = S.obx; const p = S.pts.get(S.cur); const copy = JSON.parse(JSON.stringify(p));
@@ -2292,13 +2292,13 @@ async function obSave() {
 function obCard(p, c) {
   if (c.k !== 'spor') return '';
   const ob = p.ob;
-  if (!ob) return `<div class="card stack"><h3>Hasta ön anketi</h3><p class="muted small" style="margin:0">Hastanın telefonda doldurup gönderdiği şifreli anket dosyasını buradan alın.</p><div class="row"><button class="btn" data-a="obopen">Ön anketi al</button></div></div>`;
+  if (!ob) return `<div class="card stack"><h3>Sporcu ön anketi</h3><p class="muted small" style="margin:0">Sporcunun telefonda doldurup gönderdiği şifreli anket dosyasını buradan alın.</p><div class="row"><button class="btn" data-a="obopen">Ön anketi al</button></div></div>`;
   const sym = ob.a && ob.a.ek1 && ['s5', 's6', 's7', 's10'].some((k) => ob.a.ek1[k] === true); const g = {}; ob.lines.forEach((x) => (g[x.s] = g[x.s] || []).push(x));
-  return `<div class="card stack"><div class="row between"><h3 style="margin:0">Hasta ön anketi · ${fmtDate(isoOf(ob.ts))}</h3><span class="pill ${ob.used ? 'ok' : 'neu'}">${ob.used ? 'Kayda aktarıldı' : 'Kayda aktarılmadı'}</span></div>
+  return `<div class="card stack"><div class="row between"><h3 style="margin:0">Sporcu ön anketi · ${fmtDate(isoOf(ob.ts))}</h3><span class="pill ${ob.used ? 'ok' : 'neu'}">${ob.used ? 'Kayda aktarıldı' : 'Kayda aktarılmadı'}</span></div>
     ${sym ? '<div class="alert bad">Eforla ilişkili kalp yakınması bildirilmiş.</div>' : ''}
     <details><summary><b>Cevapları göster (${ob.lines.length})</b></summary>${Object.entries(g).map(([sec, ls]) => `<h4 style="margin:12px 0 4px">${esc(sec)}</h4>${ls.map((x) => `<div class="small"><span class="muted">${esc(x.l)}:</span> ${esc(x.v)}</div>`).join('')}`).join('') || '<p class="muted small">Hiçbir bölüm doldurulmamış.</p>'}</details>
     ${ob.skippedSections && ob.skippedSections.length ? `<div class="small"><b>Vizitte konuşulacak bölümler:</b> ${ob.skippedSections.map(esc).join(', ')}</div>` : ''}
-    <div class="small muted">Yeni kayıt açtığınızda bu cevaplar formlara ön doldurulur; hastayla birlikte gözden geçirin.</div>
+    <div class="small muted">Yeni kayıt açtığınızda bu cevaplar formlara ön doldurulur; sporcuyla birlikte gözden geçirin.</div>
     <div class="row"><button class="btn sm" data-a="obopen">Yeni anket al</button><button class="btn sm danger" data-a="obdel">Ön anketi sil</button></div></div>`;
 }
 
@@ -2382,7 +2382,7 @@ function topbar(right = '', sub = 'SPORIUM EKOSİSTEMİ · Spor kardiyolojisi ka
 }
 const LOGO = `<svg viewBox="0 0 120 120"><rect width="120" height="120" rx="28" fill="#0F2A3A"/><polyline points="16,66 40,66 51,42 63,90 75,28 86,66 104,66" fill="none" stroke="#F4A27F" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const ICONSVG = (c) => `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${c.icon}</svg>`;
-function avatar(pid, lg) { const img = S.photos.get(pid); const p = S.pts.get(pid); return `<div class="avatar ${lg ? 'lg' : ''}">${img ? `<img src="${img}" alt="">` : (p && p.sex === 'K' ? 'K' : 'E')}</div>`; }
+function avatar(pid, lg) { const img = S.photos.get(pid); return `<div class="avatar ${lg ? 'lg' : ''}">${img ? `<img src="${img}" alt="">` : '<svg viewBox="0 0 24 24" width="58%" height="58%" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4"/></svg>'}</div>`; }
 
 function vLoading() { return `${topbar()}<div class="card center"><p class="muted">Yükleniyor…</p></div>`; }
 function vNoDb() { return `${topbar()}<div class="card stack"><h2>Kayıt deposuna ulaşılamadı</h2><p>Sporium, verileri şifreli saklamak için cihaz depolamasına ihtiyaç duyar. Wi-Fi ya da telefonunuzun kişisel erişim noktasına bağlanıp yeniden deneyin.</p><div><button class="btn pri" data-a="retry">Yeniden dene</button></div></div>`; }
@@ -2392,14 +2392,14 @@ function pinPad(title, sub) {
     <div class="keypad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button class="key" data-a="pin" data-v="${n}">${n}</button>`).join('')}<button class="key fn" data-a="pindel">Sil</button><button class="key" data-a="pin" data-v="0">0</button><button class="key fn" data-a="pinok" ${S.pin.length < 6 || S.busy ? 'disabled' : ''}>${S.busy ? '…' : 'Tamam'}</button></div></div>`;
 }
 function vSetup() { return `${topbar()}${pinPad(S.pin1 == null ? 'PIN belirleyin' : 'PIN\'i tekrar girin', S.pin1 == null ? 'En az 6, tercihen 8 haneli. Tüm kayıtlar bu PIN ile şifrelenir. <b>PIN unutulursa kayıtlar açılamaz.</b>' : 'Doğrulamak için aynı PIN\'i girin.')}<div class="center" style="margin-top:16px"><button class="btn ghost" data-a="restoreSetup">Yedekten geri yükle</button></div>`; }
-/* Güvenli çıkış: şifresi çözülmüş tüm hasta verileri ekrandan ve bellekten silinir, anahtar unutulur; yeniden girişte PIN gerekir */
+/* Güvenli çıkış: şifresi çözülmüş tüm sporcu verileri ekrandan ve bellekten silinir, anahtar unutulur; yeniden girişte PIN gerekir */
 function secureExit(force) {
   if (!force && S.wiz && !S.wiz.saved) { confirmBox('Kaydedilmemiş form bilgileri silinecek. Güvenli çıkış yapılsın mı?', 'Çıkış yap', async () => secureExit(true)); return; }
   clearTimeout(lockT); document.querySelectorAll('.confirm, .toast').forEach((x) => x.remove()); S.rv = null; S.np = null; S.q = ''; S.qp = ''; const a = $('#app'); if (a) a.innerHTML = ''; window.scrollTo(0, 0);
-  lock('Güvenli çıkış yapıldı. Hasta verileri ekrandan ve bellekten silindi.');
+  lock('Güvenli çıkış yapıldı. Sporcu verileri ekrandan ve bellekten silindi.');
 }
 /* Güncelle: sunucudaki sürümü denetler; yeni sürüm varsa eski önbelleği silip yeni sürümle yeniden açar (kayıtlar etkilenmez) */
-const APP_VER = '4.7';
+const APP_VER = '4.8';
 async function appUpdate() {
   if (S.wiz && !S.wiz.saved) { toast('Önce açık formu kaydedin ya da vazgeçin'); return; }
   if (!navigator.onLine) { toast('Güncelleme için internet bağlantısı gerekir'); return; }
@@ -2417,13 +2417,13 @@ function vLock() { return `${topbar('<button class="btn" data-a="appupd">Güncel
 function vHome() {
   const all = [...S.pts.values()];
   const q = S.q, qp = S.qp || ''; const on = q || qp; const hits = on ? all.filter((p) => (p.clinics || []).some(isAct)).filter((p) => allNos(p).some((no) => (!qp || no.startsWith(qp + '-')) && (!q || no.split('-')[1].includes(q))) || (!qp && q && String(p.no || '').includes(q))) : [];
-  return `${topbar(`<button class="btn pri" data-a="plist">Hasta listesi</button><button class="btn" data-a="data">Veri ve istatistik</button><button class="btn" data-a="forms">Formlar</button><button class="btn" data-a="settings">Yedek, güvenlik ve aktarma</button><button class="btn" data-a="appupd">Güncelle</button><button class="btn" data-a="exit">Güvenli çıkış</button>`)}
+  return `${topbar(`<button class="btn pri" data-a="plist">Sporcu listesi</button><button class="btn" data-a="data">Veri ve istatistik</button><button class="btn" data-a="forms">Formlar</button><button class="btn" data-a="settings">Yedek, güvenlik ve aktarma</button><button class="btn" data-a="appupd">Güncelle</button><button class="btn" data-a="exit">Güvenli çıkış</button>`)}
   <div class="stack">
     <div class="tiles">${[...CLINICS.filter((c) => !c.grp && isAct(c.k))].map((c) => { if (c.isGrp) { const mods = CLINICS.filter((x) => x.grp === c.k); const n = all.filter((p) => mods.some((m) => (p.clinics || []).includes(m.k))).length;
-      return `<button class="tile" style="--cc:var(${c.cv})" data-a="grp" data-v="${c.k}"><div class="ic">${ICONSVG(c)}</div><h2>${c.ad}</h2><div class="s">${c.s}</div><div class="row between"><span class="pill neu">${n} hasta</span><span class="small muted">${mods.length} modül</span></div></button>`; } const n = all.filter((p) => (p.clinics || []).includes(c.k)).length; return `<button class="tile" style="--cc:var(${c.cv})" data-a="clinic" data-v="${c.k}"><div class="ic">${ICONSVG(c)}</div><h2>${c.ad}</h2><div class="s">${c.s}</div><div class="row between"><span class="pill neu">${n} hasta</span><span class="small muted">${c.forms.length} form</span></div></button>`; }).join('')}</div>
-    ${(() => { const dn = [...dupNos()]; return dn.length ? `<div class="alert bad">Kritik: aynı dosya numarası birden fazla kayıtta: <b>${esc(dn.join(', '))}</b>. Hasta listesinden kontrol edin.</div>` : ''; })()}
+      return `<button class="tile" style="--cc:var(${c.cv})" data-a="grp" data-v="${c.k}"><div class="ic">${ICONSVG(c)}</div><h2>${c.ad}</h2><div class="s">${c.s}</div><div class="row between"><span class="pill neu">${n} sporcu</span><span class="small muted">${mods.length} modül</span></div></button>`; } const n = all.filter((p) => (p.clinics || []).includes(c.k)).length; return `<button class="tile" style="--cc:var(${c.cv})" data-a="clinic" data-v="${c.k}"><div class="ic">${ICONSVG(c)}</div><h2>${c.ad}</h2><div class="s">${c.s}</div><div class="row between"><span class="pill neu">${n} sporcu</span><span class="small muted">${c.forms.length} form</span></div></button>`; }).join('')}</div>
+    ${(() => { const dn = [...dupNos()]; return dn.length ? `<div class="alert bad">Kritik: aynı dosya numarası birden fazla kayıtta: <b>${esc(dn.join(', '))}</b>. Sporcu listesinden kontrol edin.</div>` : ''; })()}
     ${(() => { const rs = resNos(); const cl = [...S.pts.values()].filter((p) => !p.word).flatMap((p) => allNos(p)).filter((no) => rs.has(no)); return cl.length ? `<div class="alert warn">Dikkat: <b>${esc([...new Set(cl)].join(', '))}</b> numarası Word formunda da verilmiş. Aynı sporcu değilse Word dosyasının numarasını düzeltin.</div>` : ''; })()}
-    ${bkDue() ? `<div class="alert warn row between" style="align-items:center"><span>Dikkat: ${bkLast() ? 'son yedek ' + fmtDate(bkLast()) + ' tarihinde alındı' : 'bu iPad’de henüz yedek alınmadı'}. Gün sonunda şifreli yedeği hastane paylaşım klasörüne ya da USB belleğe kaydedin.</span><button class="btn pri" data-a="backup" ${S.dl ? '' : 'disabled'}>Şimdi yedek al</button></div>` : ''}
+    ${bkDue() ? `<div class="alert warn row between" style="align-items:center"><span>Dikkat: ${bkLast() ? 'son yedek ' + fmtDate(bkLast()) + ' tarihinde alındı' : 'bu cihazda henüz yedek alınmadı'}. Gün sonunda şifreli yedeği hastane paylaşım klasörüne ya da USB belleğe kaydedin.</span><button class="btn pri" data-a="backup" ${S.dl ? '' : 'disabled'}>Şimdi yedek al</button></div>` : ''}
     <div class="card stack"><div class="row between"><h3>Dosya numarasıyla ara</h3><span class="display" style="font-size:26px">${on ? esc((qp || '••') + '-' + (q || '')) : '—'}</span></div>
       <div class="chips">${Object.entries(PFX).filter(([k]) => isAct(k)).map(([k, x]) => `<button class="chip sm" data-a="qp" data-v="${x}" aria-pressed="${qp === x}">${x}</button>`).join('')}</div>
       <div class="chips">${'1234567890'.split('').map((d) => `<button class="chip sm" data-a="q" data-v="${d}">${d}</button>`).join('')}<button class="chip sm" data-a="qdel">Sil</button><button class="chip sm" data-a="qclr">Temizle</button></div>
@@ -2434,12 +2434,12 @@ const kimAd = (p) => (p.kimRiza === 'Alındı' && p.kim && p.kim.ad ? p.kim.ad :
 function patItem(p, ck) {
   const lr = ck ? lastRec(p, ck) : null; const fl = ck ? flagsOf(p, ck, lr) : [];
   const rk = p.rankara === 'Evet' ? ' rkname' : ''; const ad = kimAd(p); const no = esc(ck ? fileNo(p, ck) : allNos(p).join(' · ') || fileNo(p));
-  return `<button class="item" data-a="openp" data-v="${p.id}" ${ck ? `data-c="${ck}"` : ''} ${p.rankara === 'Evet' ? 'title="RANKARA çalışmasında"' : ''}>${avatar(p.id)}<div><div class="t">${ad ? `<span class="${rk}">${esc(ad)}</span> · ${no}` : `<span class="${rk}">${no}</span>`} · ${p.sex === 'K' ? 'Kadın' : 'Erkek'}, ${ageOf(p) ?? '?'} yaş</div>
+  return `<button class="item" data-a="openp" data-v="${p.id}" ${ck ? `data-c="${ck}"` : ''} ${p.rankara === 'Evet' ? 'title="RANKARA çalışmasında"' : ''}>${avatar(p.id)}<div><div class="t">${no}${ad ? ` · <span class="${rk}">${esc(ad)}</span>` : rk ? ' · <span class="rkname">RANKARA</span>' : ''} · ${p.sex === 'K' ? 'Kadın' : 'Erkek'}, ${ageOf(p) ?? '?'} yaş</div>
     <div class="s">${ck ? (lr ? `${formOf(ck, lr.f).ad} · ${fmtDate(lr.d.tarih)}` : 'Kayıt yok') : (p.clinics || []).map((k) => CL[k].ad).join(', ')}</div></div><div class="tags">${fl.slice(0, 3).map(([l, t]) => `<span class="pill ${l}">${esc(t)}</span>`).join('')}</div></button>`;
 }
 function vGroup() { const g = GR[S.grp]; const all = [...S.pts.values()]; const mods = CLINICS.filter((x) => x.grp === g.k);
   return `${topbar(`<button class="btn" data-a="exit">Güvenli çıkış</button>`, g.ad)}<div class="stack"><h1>${g.ad}</h1><p class="muted" style="margin:0">Modül seçin.</p>
-    <div class="tiles">${mods.map((c) => { const n = all.filter((p) => (p.clinics || []).includes(c.k)).length; return `<button class="tile" style="--cc:var(${c.cv})" data-a="clinic" data-v="${c.k}"><div class="ic">${ICONSVG(c)}</div><h2>${c.ad}</h2><div class="s">${c.s}</div><div class="row between"><span class="pill neu">${n} hasta</span><span class="small muted">${c.forms.length} form</span></div></button>`; }).join('')}
+    <div class="tiles">${mods.map((c) => { const n = all.filter((p) => (p.clinics || []).includes(c.k)).length; return `<button class="tile" style="--cc:var(${c.cv})" data-a="clinic" data-v="${c.k}"><div class="ic">${ICONSVG(c)}</div><h2>${c.ad}</h2><div class="s">${c.s}</div><div class="row between"><span class="pill neu">${n} sporcu</span><span class="small muted">${c.forms.length} form</span></div></button>`; }).join('')}
     ${g.soon.map(([a, b]) => `<div class="tile soon" aria-disabled="true"><div class="ic"></div><h2>${a}</h2><div class="s">${b}</div><div class="row"><span class="pill neu">Yakında</span></div></div>`).join('')}</div></div>`; }
 /* ---------- HASTA LİSTESİ ve dosya numarası tekliği ---------- */
 const addMonths = (iso, n) => { const [y, m, d] = iso.split('-').map(Number); const t = new Date(Date.UTC(y, m - 1 + n, Math.min(d, 28))); return t.toISOString().slice(0, 10); };
@@ -2464,60 +2464,67 @@ function vPList() {
   rows.sort((a, b) => a.no.localeCompare(b.no, 'tr', { numeric: true }));
   const dups = [...dupNos()]; const nm = (p) => (pl.names && p.kimRiza === 'Alındı' && p.kim && p.kim.ad ? p.kim.ad : '');
   const cnt = (f) => all.filter((r) => (pl.ck === 'all' || r.ck === pl.ck) && (f === 'gec' ? r.st === 'bad' : f === 'yak' ? r.st === 'warn' : f === 'bek' ? r.bek.length : r.p.rankara === 'Evet')).length;
-  return `${topbar(`<button class="btn" data-a="plword" ${S.dl ? '' : 'hidden'}>Word olarak kaydet</button>`, 'Hasta listesi')}<div class="stack">
+  return `${topbar(`<button class="btn" data-a="plword" ${S.dl ? '' : 'hidden'}>Word olarak kaydet</button>`, 'Sporcu listesi')}<div class="stack">
     ${dups.length ? `<div class="alert bad"><b>Aynı dosya numarası birden fazla kayıtta:</b> ${esc(dups.join(', '))}. Bu kayıtlar listede kırmızı zeminle gösterilir.</div>` : ''}
     <div class="card stack"><div class="chips"><button class="chip sm" data-a="plck" data-v="all" aria-pressed="${pl.ck === 'all'}">Tüm poliklinikler</button>${cks.map((k) => `<button class="chip sm" data-a="plck" data-v="${k}" aria-pressed="${pl.ck === k}">${esc(CL[k].ad)}</button>`).join('')}</div>
       <div class="chips"><button class="chip sm" data-a="plf" data-v="all" aria-pressed="${pl.f === 'all'}">Tümü</button><button class="chip sm" data-a="plf" data-v="gec" aria-pressed="${pl.f === 'gec'}">Kontrolü geçenler (${cnt('gec')})</button><button class="chip sm" data-a="plf" data-v="yak" aria-pressed="${pl.f === 'yak'}">30 gün içinde kontrol (${cnt('yak')})</button><button class="chip sm" data-a="plf" data-v="bek" aria-pressed="${pl.f === 'bek'}">Bekleyen tetkik (${cnt('bek')})</button><button class="chip sm" data-a="plf" data-v="rk" aria-pressed="${pl.f === 'rk'}">RANKARA çalışması (${cnt('rk')})</button><button class="chip sm" data-a="plnames" aria-pressed="${pl.names}">Adları göster</button></div></div>
-    <div class="card" style="overflow-x:auto;padding:0"><table class="ptab"><thead><tr><th>Dosya no</th><th>Poliklinik</th><th>Hasta</th><th>Son kayıt</th><th>Karar</th><th>Sonraki kontrol</th><th>Bekleyen tetkik</th></tr></thead><tbody>
+    <div class="card" style="overflow-x:auto;padding:0"><table class="ptab"><thead><tr><th>Dosya no</th><th>Poliklinik</th><th>Sporcu</th><th>Son kayıt</th><th>Karar</th><th>Sonraki kontrol</th><th>Bekleyen tetkik</th></tr></thead><tbody>
     ${rows.length ? rows.map((r) => `<tr class="prow ${r.p.rankara === 'Evet' ? 'rk' : ''} ${r.dup ? 'dup' : ''}" data-a="openp" data-v="${r.p.id}" data-c="${r.ck}"><td><b>${esc(r.no)}</b></td><td>${esc(CL[r.ck].ad)}</td><td>${nm(r.p) ? '<b>' + esc(nm(r.p)) + '</b><br>' : ''}${r.p.sex === 'K' ? 'Kadın' : 'Erkek'}, ${ageOf(r.p) ?? '?'} yaş${r.spor ? '<br><span class="small muted">' + esc(r.spor) + '</span>' : ''}</td>
-      <td>${r.lr ? esc(formOf(r.ck, r.lr.f).ad) + '<br><span class="small muted">' + fmtDate(r.lr.d.tarih) + '</span>' : '<span class="muted">Kayıt yok</span>'}</td><td>${esc(r.karar)}</td><td>${r.due ? `<span class="pill ${r.st}">${fmtDate(r.due)}</span>` : '<span class="muted">—</span>'}</td><td>${esc(r.bek.join(', '))}</td></tr>`).join('') : '<tr><td colspan="7" class="muted">Bu seçimde hasta yok.</td></tr>'}</tbody></table></div></div>`;
+      <td>${r.lr ? esc(formOf(r.ck, r.lr.f).ad) + '<br><span class="small muted">' + fmtDate(r.lr.d.tarih) + '</span>' : '<span class="muted">Kayıt yok</span>'}</td><td>${esc(r.karar)}</td><td>${r.due ? `<span class="pill ${r.st}">${fmtDate(r.due)}</span>` : '<span class="muted">—</span>'}</td><td>${esc(r.bek.join(', '))}</td></tr>`).join('') : '<tr><td colspan="7" class="muted">Bu seçimde sporcu yok.</td></tr>'}</tbody></table></div></div>`;
 }
 async function savePListDOCX() {
   if (!S.dl) { toast('Bu görünümde dosya kaydı kullanılamıyor'); return; } const pl = S.pl || {};
   const rows = pRows().filter((r) => pl.ck === 'all' || !pl.ck || r.ck === pl.ck).sort((a, b) => a.no.localeCompare(b.no, 'tr'));
   const host = document.createElement('div'); host.style.cssText = 'position:absolute;left:-9999px;top:0;width:794px';
-  host.innerHTML = `<div data-sz="26" data-b="1" data-col="0F2A3A" data-ppr="line">Hasta listesi · ${fmtDate(todayISO())}</div><table><tr><th>Dosya no</th><th>Hasta</th><th>Son kayıt</th><th>Karar</th><th>Sonraki kontrol</th><th>Bekleyen tetkik</th></tr>${rows.map((r) => `<tr><td>${esc(r.no)}</td><td>${pl.names && r.p.kimRiza === 'Alındı' && r.p.kim && r.p.kim.ad ? esc(r.p.kim.ad) + ', ' : ''}${r.p.sex === 'K' ? 'K' : 'E'}, ${ageOf(r.p) ?? '?'} yaş</td><td>${r.lr ? esc(formOf(r.ck, r.lr.f).ad) + ' ' + fmtDate(r.lr.d.tarih) : ''}</td><td>${esc(r.karar)}</td><td>${r.due ? fmtDate(r.due) : ''}</td><td>${esc(r.bek.join(', '))}</td></tr>`).join('')}</table>`;
+  host.innerHTML = `<div data-sz="26" data-b="1" data-col="0F2A3A" data-ppr="line">Sporcu listesi · ${fmtDate(todayISO())}</div><table><tr><th>Dosya no</th><th>Sporcu</th><th>Son kayıt</th><th>Karar</th><th>Sonraki kontrol</th><th>Bekleyen tetkik</th></tr>${rows.map((r) => `<tr><td>${esc(r.no)}</td><td>${pl.names && r.p.kimRiza === 'Alındı' && r.p.kim && r.p.kim.ad ? esc(r.p.kim.ad) + ', ' : ''}${r.p.sex === 'K' ? 'K' : 'E'}, ${ageOf(r.p) ?? '?'} yaş</td><td>${r.lr ? esc(formOf(r.ck, r.lr.f).ad) + ' ' + fmtDate(r.lr.d.tarih) : ''}</td><td>${esc(r.karar)}</td><td>${r.due ? fmtDate(r.due) : ''}</td><td>${esc(r.bek.join(', '))}</td></tr>`).join('')}</table>`;
   document.body.appendChild(host);
   try { await S.dl.save({ filename: `SPORIUM_sporcu_listesi_${todayISO()}.docx`, data: await docxBlob(host, { narrow: true }) }); toast('Liste kaydedildi'); } catch (e) { toast(e && (e.code === 'declined' || e.code === 'cancelled') ? 'Kaydetme iptal edildi' : 'Liste oluşturulamadı' + errTxt(e)); } finally { host.remove(); }
 }
+const trLow = (x) => String(x || '').toLocaleLowerCase('tr').normalize('NFC');
+const CL_MAX = 100;
+function clinicRows(c) { const q = trLow(S.cq || '').trim(); const all = [...S.pts.values()].filter((p) => (p.clinics || []).includes(c.k)).sort((a, b) => fileNo(a, c.k).localeCompare(fileNo(b, c.k), 'tr', { numeric: true }));
+  const hit = !q ? all : all.filter((p) => { const no = trLow(fileNo(p, c.k)); const ad = trLow(kimAd(p)); const qd = q.replace(/\D/g, ''); return ad.includes(q) || no.includes(q) || (qd && qd.length === q.replace(/\s/g, '').length && no.replace(/\D/g, '').replace(/^0+/, '').includes(qd.replace(/^0+/, ''))); });
+  const shown = hit.slice(0, CL_MAX);
+  return `${shown.length ? shown.map((p) => patItem(p, c.k)).join('') : `<div class="card center muted">${q ? 'Bu aramayla eşleşen sporcu yok.' : 'Bu poliklinikte henüz sporcu yok. “Yeni sporcu” ile ekleyin.'}</div>`}${hit.length > CL_MAX ? `<p class="small muted center">${hit.length} sporcudan ilk ${CL_MAX} tanesi gösteriliyor; aramayı daraltın.</p>` : ''}`; }
 function vClinic() {
   const c = CL[S.clinic]; const pts = [...S.pts.values()].filter((p) => (p.clinics || []).includes(c.k))
     .sort((a, b) => fileNo(a, c.k).localeCompare(fileNo(b, c.k), 'tr', { numeric: true }));
   return `${topbar(`<button class="btn" data-a="exit">Güvenli çıkış</button>`, c.ad)}
-  <div class="stack"><div class="row between"><h2>${c.ad}</h2><div class="row"><button class="btn" data-a="plist" data-v="${c.k}">Hasta listesi</button><button class="btn" data-a="data" data-v="${c.k}">Veri ve istatistik</button><button class="btn pri big" data-a="newp">+ Yeni hasta</button></div></div>
-    <div class="list">${pts.length ? pts.map((p) => patItem(p, c.k)).join('') : '<div class="card center muted">Bu poliklinikte henüz hasta yok. “Yeni hasta” ile ekleyin; başka poliklinikte kayıtlı bir hastayı dosya numarasıyla eklerseniz kartı ortak kullanılır.</div>'}</div></div>`;
+  <div class="stack"><div class="row between"><h2>${c.ad}</h2><div class="row"><button class="btn" data-a="plist" data-v="${c.k}">Sporcu listesi</button><button class="btn" data-a="data" data-v="${c.k}">Veri ve istatistik</button><button class="btn pri big" data-a="newp">+ Yeni sporcu</button></div></div>
+    <div class="card" style="padding:12px 16px"><input id="cq" type="search" placeholder="Ad soyad ya da dosya numarasıyla ara" value="${esc(S.cq || '')}" autocomplete="off" style="width:100%;font:inherit;font-size:18px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)"><div class="small muted" style="margin-top:6px">${pts.length} sporcu</div></div>
+    <div class="list" id="clist">${clinicRows(c)}</div></div>`;
 }
 const KIM_F = [['ad', 'Ad soyad', 'text'], ['tc', 'T.C. kimlik no', 'tc'], ['tel', 'Telefon', 'tel'], ['meslek', 'Meslek', 'text'], ['adres', 'Adres', 'area']];
 function kimHTML(n) { const k = n.kim || {};
   return `<div class="card stack"><div class="steplabel">Raporda kimlik bilgileri için açık rıza</div><div class="chips">${['Alındı', 'Alınmadı'].map((v) => `<button class="chip" data-a="npkr" data-v="${v}" aria-pressed="${n.kimRiza === v}">${v}</button>`).join('')}</div>
     <p class="muted small" style="margin:0">Bu bilgiler ekranlarda ve listelerde gösterilmez, CSV'ye yazılmaz; yalnız raporun başında yer alır ve şifrelenerek saklanır. Rıza ıslak imzalı formla alınır.</p>
-    ${n.kimRiza === 'Alındı' ? `<div class="alert warn" style="margin:0">Kimlik bilgileri yalnızca ıslak imzalı açık rızası bulunan hastada girilir ve yalnızca raporda yer alır.</div>
+    ${n.kimRiza === 'Alındı' ? `<div class="alert warn" style="margin:0">Kimlik bilgileri yalnızca ıslak imzalı açık rızası bulunan sporcuda girilir ve yalnızca raporda yer alır.</div>
       ${KIM_F.map(([key, l, t]) => `<label class="stack" style="gap:6px"><span class="lb">${l}</span>${t === 'area' ? `<textarea data-npk="${key}" rows="2" autocomplete="off">${esc(k[key] || '')}</textarea>` : `<input type="${t === 'tc' ? 'text' : t}" ${t === 'tc' ? 'inputmode="numeric" maxlength="11"' : ''} data-npk="${key}" value="${esc(k[key] || '')}" autocomplete="off" ${t === 'tel' ? 'inputmode="tel"' : 'autocapitalize="words"'}>`}</label>`).join('')}` : ''}</div>`; }
 function vNewP() {
   const n = S.np; const decades = [1930, 1940, 1950, 1960, 1970, 1980, 1990, 2000, 2010]; const y = new Date().getFullYear(); const ck = S.clinic;
   const needRk = ck === 'spor' || (n.clinics || []).includes('spor');
-  const rk = needRk ? `<div class="card stack rkq"><div class="steplabel">RANKARA Çalışması</div><h2 style="margin:0">RANKARA Çalışmasına dahil mi?</h2><div class="chips">${['Evet', 'Hayır'].map((v) => `<button class="chip" data-a="nprk" data-v="${v}" aria-pressed="${n.rankara === v}">${v}</button>`).join('')}</div>${n.rankara === 'Evet' ? '<p class="small muted" style="margin:0">Çalışmaya dahil hastalar listelerde ve hasta ekranında açık turuncu zeminle gösterilir.</p>' : ''}</div>` : '';
+  const rk = needRk ? `<div class="card stack rkq"><div class="steplabel">RANKARA Çalışması</div><h2 style="margin:0">RANKARA Çalışmasına dahil mi?</h2><div class="chips">${['Evet', 'Hayır'].map((v) => `<button class="chip" data-a="nprk" data-v="${v}" aria-pressed="${n.rankara === v}">${v}</button>`).join('')}</div>${n.rankara === 'Evet' ? '<p class="small muted" style="margin:0">Çalışmaya dahil sporcular listelerde ve sporcu ekranında açık turuncu zeminle gösterilir.</p>' : ''}</div>` : '';
   const rkOk = !needRk || !!n.rankara; let body = '', ok = false;
   if (n.id) {
     const p = S.pts.get(n.id);
-    body = `<div class="card stack"><h2>Hasta bilgilerini düzenle</h2><div class="steplabel">Dosya numaraları</div><div class="row" style="gap:12px">${(p.clinics || []).map((k) => `<span class="pill neu" style="font-size:16px">${CL[k].ad} · <b>${esc(fileNo(p, k))}</b></span>`).join('')}</div><p class="muted small" style="margin:0">Dosya numarası değiştirilemez.</p></div>`;
+    body = `<div class="card stack"><h2>Sporcu bilgilerini düzenle</h2><div class="steplabel">Dosya numaraları</div><div class="row" style="gap:12px">${(p.clinics || []).map((k) => `<span class="pill neu" style="font-size:16px">${CL[k].ad} · <b>${esc(fileNo(p, k))}</b></span>`).join('')}</div><p class="muted small" style="margin:0">Dosya numarası değiştirilemez.</p></div>`;
     ok = rkOk && n.by && n.sex && (n.clinics || []).length;
   } else if (n.mode === 'link') {
     const lp = n.lp || '', lq = n.lq || ''; const cands = (lp || lq) ? [...S.pts.values()].filter((p) => !(p.clinics || []).includes(ck) && allNos(p).some((no) => (!lp || no.startsWith(lp + '-')) && (!lq || no.split('-')[1].includes(lq)))) : [];
     const sel = n.link ? S.pts.get(n.link) : null;
-    body = `<div class="card stack"><div class="row between"><h2>Başka poliklinikte kayıtlı hasta</h2><button class="btn sm" data-a="npmode" data-v="new">Yeni hasta</button></div>
-      <p class="muted small" style="margin:0">Hastanın diğer polikliniklerdeki dosya numarasını seçin. Hasta bu polikliniğe eklenir ve ${CL[ck].ad} için yeni numara (${esc(peekNo(ck))}) verilir.</p>
+    body = `<div class="card stack"><div class="row between"><h2>Başka poliklinikte kayıtlı sporcu</h2><button class="btn sm" data-a="npmode" data-v="new">Yeni sporcu</button></div>
+      <p class="muted small" style="margin:0">Sporcunun diğer polikliniklerdeki dosya numarasını seçin. Sporcu bu polikliniğe eklenir ve ${CL[ck].ad} için yeni numara (${esc(peekNo(ck))}) verilir.</p>
       <div class="chips">${Object.entries(PFX).filter(([k]) => k !== ck).map(([k, x]) => `<button class="chip" data-a="nplp" data-v="${x}" aria-pressed="${lp === x}">${x}</button>`).join('')}</div>
       <div class="nobig">${esc((lp || '••') + '-' + (lq || ''))}</div>
       <div class="keypad" style="max-width:420px">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => `<button class="key" data-a="nplq" data-v="${d}">${d}</button>`).join('')}<button class="key fn" data-a="nplqdel">Sil</button><button class="key" data-a="nplq" data-v="0">0</button><button class="key fn" data-a="nplqclr">Temizle</button></div>
-      ${(lp || lq) ? `<div class="list">${cands.length ? cands.slice(0, 8).map((p) => `<button class="item" data-a="nplink" data-v="${p.id}">${avatar(p.id)}<div><div class="t">${esc(allNos(p).join(' · '))}</div><div class="s">${p.sex === 'K' ? 'Kadın' : 'Erkek'}, ${ageOf(p) ?? '?'} yaş · ${(p.clinics || []).map((k) => CL[k].ad).join(', ')}</div></div><div class="tags">${n.link === p.id ? '<span class="pill ok">Seçildi</span>' : ''}</div></button>`).join('') : '<p class="muted">Bu numarayla, bu polikliniğe kayıtlı olmayan hasta yok.</p>'}</div>` : ''}
-      ${sel ? `<div class="alert ok">Seçilen hasta: ${esc(allNos(sel).join(' · '))}. Kaydedince ${esc(peekNo(ck))} numarası verilir.</div>` : ''}</div>`;
+      ${(lp || lq) ? `<div class="list">${cands.length ? cands.slice(0, 8).map((p) => `<button class="item" data-a="nplink" data-v="${p.id}">${avatar(p.id)}<div><div class="t">${esc(allNos(p).join(' · '))}</div><div class="s">${p.sex === 'K' ? 'Kadın' : 'Erkek'}, ${ageOf(p) ?? '?'} yaş · ${(p.clinics || []).map((k) => CL[k].ad).join(', ')}</div></div><div class="tags">${n.link === p.id ? '<span class="pill ok">Seçildi</span>' : ''}</div></button>`).join('') : '<p class="muted">Bu numarayla, bu polikliniğe kayıtlı olmayan sporcu yok.</p>'}</div>` : ''}
+      ${sel ? `<div class="alert ok">Seçilen sporcu: ${esc(allNos(sel).join(' · '))}. Kaydedince ${esc(peekNo(ck))} numarası verilir.</div>` : ''}</div>`;
     ok = rkOk && !!sel;
   } else {
     const nums = (n.clinics || []).filter((k) => PFX[k]);
-    body = `<div class="card stack"><div class="row between"><h2>Yeni hasta</h2><button class="btn sm" data-a="npmode" data-v="link">Başka poliklinikte kayıtlı</button></div>
+    body = `<div class="card stack"><div class="row between"><h2>Yeni sporcu</h2><button class="btn sm" data-a="npmode" data-v="link">Başka poliklinikte kayıtlı</button></div>
       <div class="steplabel">Dosya no</div><div class="row" style="gap:18px">${nums.map((k) => `<div><div class="nobig">${esc(peekNo(k))}</div><div class="small muted">${CL[k].ad}</div></div>`).join('')}</div>
-      <p class="muted small" style="margin:0">Numara kayıt anında sırayla verilir. Verilen bir numara, hasta silinse bile hiçbir zaman yeniden kullanılmaz. T.C. kimlik numarası girilmez.</p></div>`;
+      <p class="muted small" style="margin:0">Numara kayıt anında sırayla verilir. Verilen bir numara, sporcu silinse bile hiçbir zaman yeniden kullanılmaz. T.C. kimlik numarası girilmez.</p></div>`;
     ok = rkOk && n.by && n.sex && (n.clinics || []).length;
   }
   const demo = n.mode === 'link' ? '' : `<div class="card stack"><div class="steplabel">Doğum yılı ${n.by ? '· ' + n.by + ' (' + (y - n.by) + ' yaş)' : ''}</div>
@@ -2556,7 +2563,7 @@ function vPatient() {
     ${trendsHTML(p)}
     <div class="card"><div class="row between" style="margin-bottom:10px"><h3 style="margin:0">Kayıtlar</h3>${recs.length ? '<button class="btn sm" data-a="kursozet">Tüm süreç özeti (Word)</button>' : ''}</div><div class="list">${recs.length ? recs.slice().reverse().map((r) => { const f = formOf(c.k, r.f); const ctx = ctxOf(p, c.k, r); const fl = flagsOf(p, c.k, r);
       return `<button class="item" data-a="openrec" data-v="${r.id}"><div class="avatar" style="width:44px;height:44px;font-size:13px">${f.tur.slice(0, 2)}</div><div><div class="t">${fmtDate(r.d.tarih)} · ${f.ad}</div><div class="s">${esc(trn(f.sum ? f.sum(r.d, ctx) : ''))}</div></div><div class="tags">${fl.slice(0, 3).map(([l, t]) => `<span class="pill ${l}">${esc(t)}</span>`).join('')}</div></button>`; }).join('') : '<p class="muted">Henüz kayıt yok. İlk değerlendirmeyle başlayın.</p>'}</div></div>
-    <div class="row end"><button class="btn danger" data-a="delp">Hastayı bu poliklinikten çıkar</button></div>
+    <div class="row end"><button class="btn danger" data-a="delp">Sporcuyu bu poliklinikten çıkar</button></div>
   </div>`;
 }
 
@@ -2657,7 +2664,7 @@ function fieldHTML(f, ctx) {
     case 'calc': { const r = f.fn(ctx); if (!r) return `<div class="fld"><div class="calc"><span class="small muted">${esc(f.label)}</span><span class="muted small">Gerekli değerler girildiğinde hesaplanır.</span></div></div>`;
       return `<div class="fld"><div class="calc ${r.l}"><span class="small">${esc(f.label)}</span><b>${esc(trn(r.v))}</b><span class="small">${esc(trn(r.t || ''))}</span>${r.html || ''}</div></div>`; }
     case 'scales': return scalesHTML(ctx);
-    case 'labocr': return S.sampleImg ? `<div class="fld"><div class="ocrcard"><div><b>Laboratuvar çıktısını fotoğraftan oku</b><div class="small muted">Değerler ve sonuç tarihi okunur, kontrol ettikten sonra forma aktarılır. Fotoğraf okunmak için Claude’a gönderilir; tanıtım sürümünde hasta adını kapatın ya da kurgusal çıktı kullanın.</div></div><button class="btn pri" data-a="labocr">📷 Fotoğraf çek</button></div></div>` : '';
+    case 'labocr': return S.sampleImg ? `<div class="fld"><div class="ocrcard"><div><b>Laboratuvar çıktısını fotoğraftan oku</b><div class="small muted">Değerler ve sonuç tarihi okunur, kontrol ettikten sonra forma aktarılır. Fotoğraf okunmak için Claude’a gönderilir; tanıtım sürümünde sporcu adını kapatın ya da kurgusal çıktı kullanın.</div></div><button class="btn pri" data-a="labocr">📷 Fotoğraf çek</button></div></div>` : '';
     case 'check': { const o = d[f.k] || {}; const n = f.items.filter(([ik]) => o[ik] === true).length;
       return `<div class="fld"><div class="row between"><div class="lb">${esc(f.label)}</div><span class="pill ${n === f.items.length ? 'ok' : 'warn'}">${n} / ${f.items.length} tamam</span></div>${f.items.map(([ik, il]) => `<div class="yn"><span>${esc(il)}</span><button class="chip sm" data-a="fc" data-k="${f.k}" data-i="${ik}" aria-pressed="${o[ik] === true}">${o[ik] === true ? 'Tamam ✓' : 'Tamam'}</button></div>`).join('')}</div>`; }
     case 'view': { const done = viewDone(f, ctx);
@@ -2696,7 +2703,7 @@ function vWiz() {
   if (st0.segFirst && (D.skip || {})[st0.seg]) return hdr + `<div class="card stack"><h3>${esc(st0.segAd)} bölümü atlandı</h3><p class="muted" style="margin:0">Bu bölüm raporda yer almaz. Devam ederek sonraki bölüme geçebilirsiniz.</p><div class="row"><button class="btn" data-a="segundo" data-v="${st0.seg}">Bu bölümü doldur</button></div></div>`;
   const segbar = st0.segFirst ? `<div class="segbar"><div><div class="steplabel" style="margin:0">Bölüm</div><b style="font-size:20px">${esc(st0.segAd)}</b></div><button class="btn" data-a="segskip" data-v="${st0.seg}">Bu bölümü atla</button></div>` : '';
   const body = page.map((j) => { const st = f.steps[j]; const gate = st.gate ? st.gate(D, ctx) : null;
-    const oaN = W.rec.oa && st.f.flatMap((x) => (x.t === 'view' ? x.f : [x])).some((x) => W.rec.oa.keys.includes(x.k)) ? `<div class="alert warn" style="margin-bottom:12px">Bu bölümdeki bazı yanıtlar hastanın ön anketinden dolduruldu (${fmtDate(isoOf(W.rec.oa.ts))}). Hastayla birlikte gözden geçirin, gerekirse düzeltin.</div>` : '';
+    const oaN = W.rec.oa && st.f.flatMap((x) => (x.t === 'view' ? x.f : [x])).some((x) => W.rec.oa.keys.includes(x.k)) ? `<div class="alert warn" style="margin-bottom:12px">Bu bölümdeki bazı yanıtlar sporcunun ön anketinden dolduruldu (${fmtDate(isoOf(W.rec.oa.ts))}). Sporcuyla birlikte gözden geçirin, gerekirse düzeltin.</div>` : '';
     const sub = page.length > 1 ? `<h3 class="pgsub">${esc(st.seg ? st.ad.replace(st.segAd + ' · ', '') : st.ad)}</h3>` : '';
     return sub + oaN + viewSummary(st, ctx) + `<div class="card wizcols">${st.f.map((fl) => fieldHTML(fl, ctx)).join('')}</div>` + (gate ? `<div class="alert ${gate.l || 'warn'}" style="margin-top:12px">${esc(gate.t)}</div>` : ''); }).join('');
   return hdr + segbar + body;
@@ -2778,7 +2785,7 @@ function reportHTML(p, ck, rec) {
     ${kim ? `<table class="kim"><tr>${kim.ad ? `<th>Ad soyad</th><td><b>${esc(kim.ad)}</b></td>` : ''}${kim.meslek ? `<th>Meslek</th><td>${esc(kim.meslek)}</td>` : ''}</tr></table>` : ''}
     ${f.top ? f.top(p, ck, rec) + '<h4 style="margin-top:14px">Ayrıntılı bulgular</h4>' : ''}${secs || '<p>Bu kayıtta doldurulmuş alan yok.</p>'}${hist}
     <div class="sig"><div>Hekim adı soyadı, imza</div><div>Tarih: ${fmtDate(rec.d.tarih)}</div></div>
-    <div class="foot">SPORIUM EKOSİSTEMİ ile hazırlanmıştır. ${kim ? 'Kimlik ve iletişim bilgileri hastanın yazılı açık rızasıyla rapora eklenmiştir.' : 'Rapor ad ve kimlik numarası içermez; hasta dosya numarasıyla tanımlanır.'} Ölçekler Türkçe geçerli sürümleriyle uygulanmıştır.</div></div>`;
+    <div class="foot">SPORIUM EKOSİSTEMİ ile hazırlanmıştır. ${kim ? 'Kimlik ve iletişim bilgileri sporcunun yazılı açık rızasıyla rapora eklenmiştir.' : 'Rapor ad ve kimlik numarası içermez; sporcu dosya numarasıyla tanımlanır.'} Ölçekler Türkçe geçerli sürümleriyle uygulanmıştır.</div></div>`;
 }
 function vReport() {
   const p = S.pts.get(S.cur); const c = CL[S.clinic]; const rec = recsOf(p, c.k).find((r) => r.id === S.rv); if (!rec) return vPatient(); const f = formOf(c.k, rec.f);
@@ -2937,7 +2944,7 @@ function summaryText(p, ck, rec) {
   { const f0 = formOf(ck, rec.f); if (f0 && f0.ozet) return f0.ozet(p, ck, rec); }
   const c = CL[ck]; const f = formOf(ck, rec.f); const ctx = ctxOf(p, ck, rec); const d = rec.d;
   const age = p.by && d.tarih ? +String(d.tarih).slice(0, 4) - p.by : ageOf(p); const out = [];
-  out.push(`${fileNo(p, ck)} dosya numaralı ${age != null ? age + ' yaşındaki ' : ''}${p.sex === 'K' ? 'kadın' : 'erkek'} hasta, ${fmtDate(d.tarih) || fmtDate(todayISO())} tarihinde ${c.grp === 'lab' ? 'Görüntüleme Laboratuvarında' : c.ad + ' polikliniğinde'} ${ozLow(f.ad)} için görüldü${ck === 'spor' && p.rankara === 'Evet' ? ' ve RANKARA çalışmasına dahildir' : ''}.`);
+  out.push(`${fileNo(p, ck)} dosya numaralı ${age != null ? age + ' yaşındaki ' : ''}${p.sex === 'K' ? 'kadın' : 'erkek'} sporcu, ${fmtDate(d.tarih) || fmtDate(todayISO())} tarihinde ${c.grp === 'lab' ? 'Görüntüleme Laboratuvarında' : c.ad + ' polikliniğinde'} ${ozLow(f.ad)} için görüldü${ck === 'spor' && p.rankara === 'Evet' ? ' ve RANKARA çalışmasına dahildir' : ''}.`);
   for (const st of f.steps) {
     if (st.when && !st.when(d, ctx)) continue; if (st.seg && (d.skip || {})[st.seg]) continue;
     const fields = st.f.flatMap((x) => (x.t === 'view' ? (vis(x, ctx) ? x.f : []) : [x])).filter((x) => x.t !== 'head' && x.t !== 'date' && x.t !== 'labocr' && vis(x, ctx));
@@ -3132,7 +3139,7 @@ async function saveCourseDOCX() {
   const K = kursDashPNG(p, ck);
   if (K.pages.length) parts.push(`<h4 class="pb">Önemli parametrelerin zaman içindeki değişimi</h4>` + K.pages.map((png) => `<div class="dimg"><img src="${png}" alt=""></div>`).join(''));
   const pol = 'Sanatoryum ' + (c.grp === 'lab' ? c.ad : c.ad + ' Polikliniği'); const host = document.createElement('div'); host.style.cssText = 'position:absolute;left:-9999px;top:0;width:700px';
-  host.innerHTML = `<p data-sz="34" data-col="0F2A3A" data-b="1">${esc(pol)}</p><p data-sz="23" data-col="B23A1A" data-b="1">Prof. Dr. Mustafa Gökhan Vural</p><p data-sz="20" data-ppr="tab gap">Hasta adı: ________________________________________<span class="tab"></span>Dosya no: <b>${esc(fileNo(p, ck))}</b></p><p data-sz="18" data-col="5A6D80" data-ppr="line">${p.sex === 'K' ? 'Kadın' : 'Erkek'}, ${ageOf(p) ?? '?'} yaş · ${fmtDate(first.d.tarih)} – ${fmtDate(last.d.tarih)} · ${recs.length} kayıt · Tüm süreç özeti</p>${parts.join('')}<div class="sig"><div>Hekim adı soyadı, imza</div><div>Tarih: ${fmtDate(todayISO())}</div></div><div class="foot">RANKARA kayıtlarından oluşturulmuştur. Ad ve kimlik numarası içermez; hasta dosya numarasıyla tanımlanır.</div>`;
+  host.innerHTML = `<p data-sz="34" data-col="0F2A3A" data-b="1">${esc(pol)}</p><p data-sz="23" data-col="B23A1A" data-b="1">Prof. Dr. Mustafa Gökhan Vural</p><p data-sz="20" data-ppr="tab gap">Sporcu adı: ________________________________________<span class="tab"></span>Dosya no: <b>${esc(fileNo(p, ck))}</b></p><p data-sz="18" data-col="5A6D80" data-ppr="line">${p.sex === 'K' ? 'Kadın' : 'Erkek'}, ${ageOf(p) ?? '?'} yaş · ${fmtDate(first.d.tarih)} – ${fmtDate(last.d.tarih)} · ${recs.length} kayıt · Tüm süreç özeti</p>${parts.join('')}<div class="sig"><div>Hekim adı soyadı, imza</div><div>Tarih: ${fmtDate(todayISO())}</div></div><div class="foot">RANKARA kayıtlarından oluşturulmuştur. Ad ve kimlik numarası içermez; sporcu dosya numarasıyla tanımlanır.</div>`;
   document.body.appendChild(host);
   try { await S.dl.save({ filename: `SPORIUM_${fileNo(p, ck)}_tum_surec_ozeti_${todayISO()}.docx`, data: await docxBlob(host, { narrow: true, justify: true, imgW: 680, wm: kWatermark('SANATORYUM', (c.grp === 'lab' ? c.ad : c.ad).toLocaleUpperCase('tr-TR')) }) }); toast('Tüm süreç özeti kaydedildi'); } catch (e) { toast(e && (e.code === 'declined' || e.code === 'cancelled') ? 'Kaydetme iptal edildi' : 'Özet oluşturulamadı' + errTxt(e)); } finally { host.remove(); }
 }
@@ -3152,7 +3159,7 @@ async function saveSummaryDOCX() {
 function summaryHost() {
   const p = S.pts.get(S.cur); const ck = S.clinic; const rec = curRec(); if (!p || !rec) return null; const c = CL[ck];
   const host = document.createElement('div'); host.style.cssText = 'position:absolute;left:-9999px;top:0;width:794px';
-  host.innerHTML = `<div class="ph"><div><div><b>Atatürk Sanatoryum Eğitim ve Araştırma Hastanesi</b><br>${esc(c.grp === 'lab' ? GR[c.grp].ad + ' · ' + c.ad : c.ad + ' Polikliniği')} · Hekime özet<br>Dosya no: <b>${esc(fileNo(p, ck))}</b> · ${p.sex === 'K' ? 'Kadın' : 'Erkek'}, ${ageOf(p) ?? '?'} yaş · Tarih: ${fmtDate(rec.d.tarih)}</div></div></div><h4>Özet</h4><p>${esc(summaryText(p, ck, rec))}</p>${(() => { const o = ozOneriler(p, ck, rec); return o.length ? `<p><b>ÖNERİLER</b></p>${o.map((x, i) => `<p>${i + 1}- ${esc(x)}</p>`).join('')}` : ''; })()}<div class="sig"><div>Hekim adı soyadı, imza</div><div>Tarih: ${fmtDate(rec.d.tarih)}</div></div><div class="foot">RANKARA kayıtlarından oluşturulmuştur. Ad ve kimlik numarası içermez; hasta dosya numarasıyla tanımlanır.</div>`;
+  host.innerHTML = `<div class="ph"><div><div><b>Atatürk Sanatoryum Eğitim ve Araştırma Hastanesi</b><br>${esc(c.grp === 'lab' ? GR[c.grp].ad + ' · ' + c.ad : c.ad + ' Polikliniği')} · Hekime özet<br>Dosya no: <b>${esc(fileNo(p, ck))}</b> · ${p.sex === 'K' ? 'Kadın' : 'Erkek'}, ${ageOf(p) ?? '?'} yaş · Tarih: ${fmtDate(rec.d.tarih)}</div></div></div><h4>Özet</h4><p>${esc(summaryText(p, ck, rec))}</p>${(() => { const o = ozOneriler(p, ck, rec); return o.length ? `<p><b>ÖNERİLER</b></p>${o.map((x, i) => `<p>${i + 1}- ${esc(x)}</p>`).join('')}` : ''; })()}<div class="sig"><div>Hekim adı soyadı, imza</div><div>Tarih: ${fmtDate(rec.d.tarih)}</div></div><div class="foot">RANKARA kayıtlarından oluşturulmuştur. Ad ve kimlik numarası içermez; sporcu dosya numarasıyla tanımlanır.</div>`;
   document.body.appendChild(host); return host;
 }
 
@@ -3302,21 +3309,21 @@ async function saveHTMLReport() {
 
 /* ---------- FORMLAR (sınıflandırma) ---------- */
 function vForms() {
-  return `${topbar()}<div class="stack"><h2>Formların sınıflandırması</h2><p class="muted">Her poliklinik aynı dört form türünden oluşur. İlk değerlendirme hasta başına bir kez doldurulur; vizit, tetkik raporu ve öneri formları her gelişte yeniden açılır.</p>
+  return `${topbar()}<div class="stack"><h2>Formların sınıflandırması</h2><p class="muted">Her poliklinik aynı dört form türünden oluşur. İlk değerlendirme sporcu başına bir kez doldurulur; vizit, tetkik raporu ve öneri formları her gelişte yeniden açılır.</p>
     ${CLINICS.map((c) => `<div class="card stack" style="border-top:6px solid var(${c.cv})"><h3>${c.ad}</h3><div class="list">${c.forms.map((f) => `<div class="item" style="grid-template-columns:1fr auto"><div><div class="t">${f.ad}</div><div class="s">${f.steps.map((s) => s.ad).join(' · ')}</div></div><span class="pill neu">${f.tur}</span></div>`).join('')}</div></div>`).join('')}</div>`;
 }
 
 /* ---------- AYARLAR ---------- */
 function vSettings() {
   return `${topbar()}<div class="stack">
-    <div class="card stack"><div class="small muted">SPORIUM EKOSİSTEMİ sürüm ${APP_VER} · 20.12.2026</div><h2>Veri güvenliği</h2><p>Kayıtlar ve fotoğraflar bu iPad’de, PIN’inizden türetilen anahtarla <b>AES-256</b> ile şifrelenir (PBKDF2, ${ITER.toLocaleString('tr-TR')} tur). Kayıtlar yalnızca bu iPad’de saklanır; uygulama internete ya da başka bir sisteme veri göndermez. Dışarıdan alabildiği tek şey hastanın ön anket dosyasıdır; bu dosya yalnızca bu iPad’deki özel anahtarla açılır, hasta eşleştirmesi yapılır ve siz önizleyip onaylamadan kaydedilmez. Cihaz dışına çıkabilen tek dosya, sizin aldığınız şifreli yedektir.</p>
-      <p>Ad soyad, T.C. kimlik no, telefon ve adres yalnız kimlik bilgileri için açık rızası işaretlenmiş sporcuda tutulur ve şifreli saklanır. Raporda yalnız ad soyad ve meslek yer alır; T.C. kimlik no, telefon ve adres hiçbir rapora, listeye ya da dışa aktarılan dosyaya yazılmaz. Fotoğraf yalnızca açık rıza işaretlenmiş hastada çekilir. 5 dakika işlem yapılmazsa uygulama kilitlenir.</p><p class="muted small">PIN unutulursa kayıtlar açılamaz. Düzenli yedek alın.</p></div>
+    <div class="card stack"><div class="small muted">SPORIUM EKOSİSTEMİ sürüm ${APP_VER} · 20.12.2026</div><h2>Veri güvenliği</h2><p>Kayıtlar ve fotoğraflar bu iPad’de, PIN’inizden türetilen anahtarla <b>AES-256</b> ile şifrelenir (PBKDF2, ${ITER.toLocaleString('tr-TR')} tur). Kayıtlar yalnızca bu iPad’de saklanır; uygulama internete ya da başka bir sisteme veri göndermez. Dışarıdan alabildiği tek şey sporcunun ön anket dosyasıdır; bu dosya yalnızca bu iPad’deki özel anahtarla açılır, sporcu eşleştirmesi yapılır ve siz önizleyip onaylamadan kaydedilmez. Cihaz dışına çıkabilen tek dosya, sizin aldığınız şifreli yedektir.</p>
+      <p>Ad soyad, T.C. kimlik no, telefon ve adres yalnız kimlik bilgileri için açık rızası işaretlenmiş sporcuda tutulur ve şifreli saklanır. Raporda yalnız ad soyad ve meslek yer alır; T.C. kimlik no, telefon ve adres hiçbir rapora, listeye ya da dışa aktarılan dosyaya yazılmaz. Fotoğraf yalnızca açık rıza işaretlenmiş sporcuda çekilir. 5 dakika işlem yapılmazsa uygulama kilitlenir.</p><p class="muted small">PIN unutulursa kayıtlar açılamaz. Düzenli yedek alın.</p></div>
     ${wordCard()}
     <div class="card stack"><h3>Dosya numaraları</h3><p class="muted small" style="margin:0">Dosya numarasını yalnız bu uygulama verir; Word formu bu numarayı kullanır. Word formunda daha önce verilmiş numaralar ayrılmıştır ve yeniden verilmez: <b>${esc([...resNos()].sort().join(', '))}</b>. Sıradaki numara: <b>${esc(peekNo('spor'))}</b>.</p><div class="row"><input id="resin" placeholder="Ayrılacak numara, örn. SK-0021" autocomplete="off" autocapitalize="characters" style="flex:1;min-width:220px;font:inherit;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)"><button class="btn" data-a="resadd">Ayır</button></div></div>
-    ${hiddenCount() ? `<div class="card stack"><h3>Diğer poliklinik kayıtları</h3><p class="muted small" style="margin:0">Bu sürüm yalnız spor kardiyolojisi içindir. Daha önce diğer polikliniklerde açılmış <b>${hiddenCount()}</b> hasta kaydı ekranlarda gösterilmez; silinmedi, bu iPad’de ve şifreli yedeklerde duruyor.</p></div>` : ''}
-    <div class="card stack"><h3>Tüm kayıtları sil</h3><p class="muted small">Deneme kayıtlarını temizlemek için. Hasta kayıtları, formlar ve fotoğraflar silinir; PIN ve ön anket bağlantısı kalır.</p><div class="row"><button class="btn danger" data-a="wipe">Tüm kayıtları sil</button></div></div>
+    ${hiddenCount() ? `<div class="card stack"><h3>Diğer poliklinik kayıtları</h3><p class="muted small" style="margin:0">Bu sürüm yalnız spor kardiyolojisi içindir. Daha önce diğer polikliniklerde açılmış <b>${hiddenCount()}</b> sporcu kaydı ekranlarda gösterilmez; silinmedi, bu iPad’de ve şifreli yedeklerde duruyor.</p></div>` : ''}
+    <div class="card stack"><h3>Tüm kayıtları sil</h3><p class="muted small">Deneme kayıtlarını temizlemek için. Sporcu kayıtları, formlar ve fotoğraflar silinir; PIN ve ön anket bağlantısı kalır.</p><div class="row"><button class="btn danger" data-a="wipe">Tüm kayıtları sil</button></div></div>
     <div class="card stack"><h3>Şifreli yedek</h3><p class="muted small">Yedek dosyası da şifrelidir; yalnızca aynı PIN ile açılır. Mac’te yedek doğrudan İndirilenler klasörüne iner; oradan hastanenin paylaşım klasörüne ya da USB belleğe taşıyın. iPad’de paylaş menüsünde “Dosyalara Kaydet”i seçin. iCloud Drive kullanmayın. Kayıtlar yalnız bu bilgisayardaki bu tarayıcıda durur; tarayıcı verilerini temizlemek kayıtları siler. Son yedek: <b>${bkLast() ? fmtDate(bkLast()) : "alınmadı"}</b>. Yedek 7 günden eskiyse ana ekranda hatırlatılır.</p><div class="row"><button class="btn pri" data-a="backup" ${S.dl ? '' : 'disabled'}>Yedek al</button><button class="btn" data-a="restore">Yedekten geri yükle</button></div></div>
-    <div class="card stack"><h3>Hasta ön anketi bağlantısı</h3>${S.obk ? `<p class="muted small" style="margin:0">Spor kardiyolojisi hastalarına gönderin. Hasta anketi telefonda doldurur, cevaplar şifreli bir dosya olur ve siz hasta sayfasından “Ön anketi al” ile içe aktarırsınız. Cevaplar hiçbir sunucuya gitmez. Bağlantıdaki parça yalnızca şifreleme için genel anahtardır; kendi başına hiçbir şeyi açmaz.</p><div style="font-family:ui-monospace,Menlo,monospace;font-size:12px;word-break:break-all;background:var(--surface2,#eef2f6);border-radius:10px;padding:10px">${esc(obLink())}</div><div class="row"><button class="btn pri" data-a="oblink">Bağlantıyı kopyala</button><button class="btn" data-a="obshare">Paylaş</button></div><div class="small muted">Anahtar kimliği: ${esc(S.obk.kid)}. Bağlantıyı yalnızca randevu verdiğiniz hastalara iletin; dosya numarası hasta tarafından girilir.</div>` : '<p class="muted small" style="margin:0">Anahtar henüz oluşturulamadı. Kilitleyip yeniden açın.</p>'}</div></div>`;
+    <div class="card stack"><h3>Sporcu ön anketi bağlantısı</h3>${S.obk ? `<p class="muted small" style="margin:0">Spor kardiyolojisi sporcularına gönderin. Sporcu anketi telefonda doldurur, cevaplar şifreli bir dosya olur ve siz sporcu sayfasından “Ön anketi al” ile içe aktarırsınız. Cevaplar hiçbir sunucuya gitmez. Bağlantıdaki parça yalnızca şifreleme için genel anahtardır; kendi başına hiçbir şeyi açmaz.</p><div style="font-family:ui-monospace,Menlo,monospace;font-size:12px;word-break:break-all;background:var(--surface2,#eef2f6);border-radius:10px;padding:10px">${esc(obLink())}</div><div class="row"><button class="btn pri" data-a="oblink">Bağlantıyı kopyala</button><button class="btn" data-a="obshare">Paylaş</button></div><div class="small muted">Anahtar kimliği: ${esc(S.obk.kid)}. Bağlantıyı yalnızca randevu verdiğiniz sporculara iletin; dosya numarası sporcu tarafından girilir.</div>` : '<p class="muted small" style="margin:0">Anahtar henüz oluşturulamadı. Kilitleyip yeniden açın.</p>'}</div></div>`;
 }
 const BK_KEY = 'sporium-son-yedek'; const bkLast = () => { try { return localStorage.getItem(BK_KEY) || ''; } catch (e) { return ''; } };
 const bkDue = () => { const l = bkLast(); return !l || (Date.parse(todayISO()) - Date.parse(l)) / 864e5 >= 7; };
@@ -3343,7 +3350,7 @@ async function doCSV() {
 }
 
 /* ---------- FOTOĞRAF ---------- */
-/* Açık rıza "Alındı" ise hasta kaydedilir kaydedilmez kamera açılır; iPad'de arka, Mac'te yerleşik kamera kullanılır */
+/* Açık rıza "Alındı" ise sporcu kaydedilir kaydedilmez kamera açılır; iPad'de arka, Mac'te yerleşik kamera kullanılır */
 function stopCam() { if (S.camStream) { S.camStream.getTracks().forEach((t) => t.stop()); S.camStream = null; } }
 async function startCam() {
   stopCam(); const v = $('#camv'); const er = $('#camerr'); if (!v) return;
@@ -3380,7 +3387,7 @@ function renderNav() {
   const f = formOf(S.clinic, S.wiz.rec.f); const D = S.wiz.rec.d; const ctx = ctxOf(S.pts.get(S.cur), S.clinic, S.wiz.rec); const last = S.wiz.step >= f.steps.length; nav.hidden = false;
   const pages = wizPages(f, D, ctx); const pi = last ? pages.length : wizPageIdx(pages, S.wiz.step); const pg = last ? [] : (pages[pi] || []);
   const g = pg.map((j) => f.steps[j].gate ? f.steps[j].gate(D, ctx) : null).find(Boolean);
-  $('#navInner').innerHTML = `<button class="btn big" data-a="wizback" ${pi <= 0 ? 'disabled' : ''}>Geri</button>${last ? `<button class="btn big pri" data-a="wizdone">${S.wiz.saved ? 'Hastaya dön' : 'Kaydet ve bitir'}</button>` : `<button class="btn big pri" data-a="wiznext" ${g ? 'disabled' : ''}>${g ? 'Önce bu bölümü tamamlayın' : 'Devam'}</button>`}`;
+  $('#navInner').innerHTML = `<button class="btn big" data-a="wizback" ${pi <= 0 ? 'disabled' : ''}>Geri</button>${last ? `<button class="btn big pri" data-a="wizdone">${S.wiz.saved ? 'Sporcuya dön' : 'Kaydet ve bitir'}</button>` : `<button class="btn big pri" data-a="wiznext" ${g ? 'disabled' : ''}>${g ? 'Önce bu bölümü tamamlayın' : 'Devam'}</button>`}`;
 }
 
 /* =====================================================================
@@ -3461,7 +3468,7 @@ document.addEventListener('click', async (e) => {
     case 'ozetdocx': await saveSummaryDOCX(); break;
     case 'ozetpdf': await saveSummaryPDF(); break;
     case 'kursozet': await saveCourseDOCX(); break;
-    case 'wipe': confirmBox('Bu iPad’deki TÜM hasta kayıtları, formlar ve fotoğraflar kalıcı olarak silinsin mi? Dosya numaraları 0001’den yeniden başlar. PIN ve ön anket bağlantısı değişmez. Bu işlem geri alınamaz; saklamak istediğiniz kayıt varsa önce yedek alın.', 'Hepsini sil', async () => { try { const snap = await S.db.collection(`data/users/${S.uid}`).get(); for (const d of snap.docs) { if (d.id.startsWith('p_') || d.id.startsWith('f_') || d.id === 'seq' || d.id === 'stats') await S.db.doc(P_(d.id)).delete(); } await loadAll(); toast('Tüm kayıtlar silindi'); go('home'); } catch (e) { toast('Silme tamamlanamadı'); } }); break;
+    case 'wipe': confirmBox('Bu iPad’deki TÜM sporcu kayıtları, formlar ve fotoğraflar kalıcı olarak silinsin mi? Dosya numaraları 0001’den yeniden başlar. PIN ve ön anket bağlantısı değişmez. Bu işlem geri alınamaz; saklamak istediğiniz kayıt varsa önce yedek alın.', 'Hepsini sil', async () => { try { const snap = await S.db.collection(`data/users/${S.uid}`).get(); for (const d of snap.docs) { if (d.id.startsWith('p_') || d.id.startsWith('f_') || d.id === 'seq' || d.id === 'stats') await S.db.doc(P_(d.id)).delete(); } await loadAll(); toast('Tüm kayıtlar silindi'); go('home'); } catch (e) { toast('Silme tamamlanamadı'); } }); break;
     case 'csv': await doCSV(); break;
     case 'q': S.q = (S.q + v).slice(0, 4); render(); break;
     case 'qdel': S.q = S.q.slice(0, -1); render(); break;
@@ -3506,7 +3513,7 @@ document.addEventListener('click', async (e) => {
       if (n.rankara) { if (p.rankara !== n.rankara) p.rankaraTarih = todayISO(); p.rankara = n.rankara; }
       if (p.kimRiza !== 'Alındı') delete p.kim; else { p.kim = Object.fromEntries(Object.entries(p.kim || {}).map(([a, c]) => [a, String(c).trim()]).filter(([, c]) => c)); }
       if (!p.clinics.includes(S.clinic)) p.clinics.push(S.clinic);
-      try { b.disabled = true; await assignNos(p); await saveP(p); S.cur = p.id; toast(`Hasta kaydedildi · ${fileNo(p, S.clinic)}`); go(p.riza === 'Alındı' && !S.photos.get(p.id) ? 'cam' : 'patient'); } catch (err) { toast('Kaydedilemedi, bağlantıyı kontrol edin'); b.disabled = false; }
+      try { b.disabled = true; await assignNos(p); await saveP(p); S.cur = p.id; toast(`Sporcu kaydedildi · ${fileNo(p, S.clinic)}`); go(p.riza === 'Alındı' && !S.photos.get(p.id) ? 'cam' : 'patient'); } catch (err) { toast('Kaydedilemedi, bağlantıyı kontrol edin'); b.disabled = false; }
       break; }
     case 'openp': S.cur = v; if (b.dataset.c) S.clinic = b.dataset.c; else { const p = S.pts.get(v); S.clinic = (p.clinics || [])[0]; } go('patient'); break;
     case 'photo': { const p = S.pts.get(S.cur); if (p.riza !== 'Alındı') { confirmBox('Bu sporcudan fotoğraf için ıslak imzalı açık rıza alındı mı? Onaylarsanız rıza bugünün tarihiyle kaydedilir ve fotoğraf ekranı açılır.', 'Rıza alındı, devam et', async () => { const c = JSON.parse(JSON.stringify(p)); c.riza = 'Alındı'; c.rizaTarih = todayISO(); await saveP(c); go('cam'); }); return; } go('cam'); break; }
@@ -3519,10 +3526,10 @@ document.addEventListener('click', async (e) => {
     case 'plf': S.pl.f = v; render(); break;
     case 'plnames': S.pl.names = !S.pl.names; render(); break;
     case 'plword': await savePListDOCX(); break;
-    case 'delp': confirmBox('Hasta bu poliklinikten çıkarılsın mı? Bu polikliniğe ait kayıtları da silinir. Başka poliklinikte kaydı varsa orada kalır.', 'Çıkar', async () => {
+    case 'delp': confirmBox('Sporcu bu poliklinikten çıkarılsın mı? Bu polikliniğe ait kayıtları da silinir. Başka poliklinikte kaydı varsa orada kalır.', 'Çıkar', async () => {
       const p = JSON.parse(JSON.stringify(S.pts.get(S.cur))); p.clinics = (p.clinics || []).filter((x) => x !== S.clinic); if (p.mod) delete p.mod[S.clinic];
       if (!p.clinics.length) { await S.db.doc(P_(p.id)).delete(); await S.db.doc(P_('f_' + p.id)).delete(); S.pts.delete(p.id); S.photos.delete(p.id); } else await saveP(p);
-      toast('Hasta çıkarıldı'); go('clinic'); }); break;
+      toast('Sporcu çıkarıldı'); go('clinic'); }); break;
     case 'newrec': { const rec = { id: 'r_' + rnd(6), f: v, c: Date.now(), d: { tarih: todayISO() } }; const prev = allRecsOf(S.pts.get(S.cur)).filter((r) => r.d.kilac).slice(-1)[0]; if (prev && formOf(S.clinic, v).steps.some((st) => st.f.some((x) => x.k === 'kilac'))) rec.d.kilac = [...prev.d.kilac]; if (S.clinic === 'spor') obPrefill(S.pts.get(S.cur), v, rec); openWizard(rec); break; }
     case 'openrec': S.rv = v; go('report'); break;
     case 'trend': S.tk = v; go('trend'); break;
@@ -3565,14 +3572,14 @@ document.addEventListener('click', async (e) => {
     case 'obclose': S.obx = null; obBox(''); break;
     case 'obsave': await obSave(); break;
     case 'obgo': obBox(''); S.obx = null; S.cur = v; go('patient'); break;
-    case 'obdel': confirmBox('Hastanın ön anketi silinsin mi? Kayda aktarılmış yanıtlar etkilenmez.', 'Sil', async () => { const p = S.pts.get(S.cur); const copy = JSON.parse(JSON.stringify(p)); delete copy.ob; try { await saveP(copy); toast('Ön anket silindi'); render(); } catch (e) { toast('Silinemedi'); } }); break;
+    case 'obdel': confirmBox('Sporcunun ön anketi silinsin mi? Kayda aktarılmış yanıtlar etkilenmez.', 'Sil', async () => { const p = S.pts.get(S.cur); const copy = JSON.parse(JSON.stringify(p)); delete copy.ob; try { await saveP(copy); toast('Ön anket silindi'); render(); } catch (e) { toast('Silinemedi'); } }); break;
     case 'oblink': try { await navigator.clipboard.writeText(obLink()); toast('Bağlantı kopyalandı'); } catch (e) { toast('Kopyalanamadı; bağlantıyı ekrandan seçip kopyalayın'); } break;
     case 'obshare': try { await navigator.share({ url: obLink(), title: 'RANKARA ön anket' }); } catch (e) { if (!e || e.name !== 'AbortError') toast('Paylaşılamadı; “Bağlantıyı kopyala”yı kullanın'); } break;
     case 'wizdone': if (!S.wiz.saved) { const ok = await wizSave(); if (!ok) return; } S.wiz = null; go('patient'); break;
     case 'pdf': await makePDF(); break;
   }
 });
-document.addEventListener('input', (e) => { const k = e.target.dataset && e.target.dataset.tk; if (k && S.wiz) S.wiz.rec.d[k] = e.target.value; const nk = e.target.dataset && e.target.dataset.npk; if (nk && S.np) { S.np.kim = S.np.kim || {}; S.np.kim[nk] = e.target.value.slice(0, 300); } });
+document.addEventListener('input', (e) => { if (e.target.id === 'cq') { S.cq = e.target.value; const l = $('#clist'); if (l && CL[S.clinic]) l.innerHTML = clinicRows(CL[S.clinic]); return; } const k = e.target.dataset && e.target.dataset.tk; if (k && S.wiz) S.wiz.rec.d[k] = e.target.value; const nk = e.target.dataset && e.target.dataset.npk; if (nk && S.np) { S.np.kim = S.np.kim || {}; S.np.kim[nk] = e.target.value.slice(0, 300); } });
 document.addEventListener('change', async (e) => {
   const dk = e.target.dataset && e.target.dataset.dk; if (dk && S.wiz) { S.wiz.rec.d[dk] = e.target.value || null; render(); }
   if (e.target.id === 'camInput' && e.target.files[0]) await handlePhoto(e.target.files[0]);
