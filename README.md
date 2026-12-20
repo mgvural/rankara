@@ -115,3 +115,8 @@
 ## Sürüm 4.1 (20.12.2026)
 
 - **Word formlarından içe aktarma:** Yedek, güvenlik ve aktarma ekranında "Word dosyalarını seç". SPORIUM.dotm ile doldurulmuş .docx formları iPad'de okunur (sunucuya gitmez); dosya numarası formdaki numaradır, ilk değerlendirme kaydı uygulamanın alanlarına çevrilir. Aynı numara yeniden aktarılırsa kayıt yinelenmez, güncellenir. T.C. kimlik numarası, telefon ve adres aktarılmaz; formda ad yoksa ad dosya adından alınır. Uygulamada karşılığı olmayan değerler (glukoz, Ca, CRP, insülin, HOMA-IR, LVESD, LA çapı, LAVI, RA alanı, RVOT, STOP-Bang) ilgili notlara yazılır.
+
+## Sürüm 4.2 (20.12.2026)
+
+- Word aktarması formdaki bütün kimlik ve iletişim bilgilerini (ad soyad, T.C. kimlik no, telefon, meslek, adres) şifreli olarak hasta kartına alır. Hasta kartına T.C. kimlik no alanı eklendi. Raporda yalnız ad soyad ve meslek görünür; T.C. kimlik no, telefon ve adres hiçbir rapora, listeye ya da dışa aktarılan dosyaya yazılmaz.
+- Mac'te (ve diğer bilgisayarlarda) yedek, rapor ve listeler paylaş menüsü açılmadan doğrudan İndirilenler klasörüne iner. Paylaş menüsü yalnız iPad ve iPhone'da açılır.
