@@ -1,6 +1,6 @@
-/* RANKARA çevrimdışı önbellek */
-const C = 'rankara-3.1';
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './vendor/html2canvas.min.js', './vendor/jspdf.umd.min.js'];
+/* SPORIUM EKOSİSTEMİ çevrimdışı önbellek (önbellek adı eski sürümlerle uyum için rankara- ile başlar) */
+const C = 'rankara-4.0';
+const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './vendor/html2canvas.min.js', './vendor/jspdf.umd.min.js', './vendor/fonts/rubik-latin-wght-normal.woff2', './vendor/fonts/rubik-latin-ext-wght-normal.woff2', './vendor/fonts/inter-latin-wght-normal.woff2', './vendor/fonts/inter-latin-ext-wght-normal.woff2'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(C).then((c) => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== C).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {

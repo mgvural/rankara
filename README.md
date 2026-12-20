@@ -101,3 +101,13 @@
 - Dosya numarası tekliği: yeni numara verilirken kullanılmış numaralar atlanır; aynı numara iki kayıtta görülürse ana ekranda ve listede uyarı çıkar.
 - Raporun kimlik tablosundan telefon ve adres çıkarıldı.
 - Çevrimdışı önbellek (sw.js) yeniden kuruldu.
+
+## Sürüm 4.0: SPORIUM EKOSİSTEMİ (20.12.2026)
+
+- Uygulamanın adı **SPORIUM EKOSİSTEMİ**, logosu **Sporium** oldu. RANKARA bundan sonra yalnız bilimsel çalışmanın adıdır (RANKARA, RANKARA izlem…). Renkler ve yazı Sporium tasarım sisteminden gelir (lacivert #0F2A3A, kum #F6F4EF, nabız #B23A1A / #F4A27F, veri #1F7A7A; başlık Rubik, metin Inter). Yazı tipleri `vendor/fonts/` içinde, çevrimdışı çalışır; internetten yazı tipi istenmez.
+- Uygulama yalnız sporcular içindir. Diğer polikliniklerin kayıtları silinmedi; veritabanında ve yedeklerde durur, ekranlarda gösterilmez. Sayısı Yedek ve güvenlik ekranında yazar.
+- **Tek numara:** dosya numarasını yalnız uygulama verir. Word formunda daha önce verilmiş SK-0003, 0007, 0008 ve 0016–0020 ayrılmıştır; uygulama bunları ve en büyüğünden küçük numaraları vermez, sıradaki numara SK-0021'dir. Başka numara Yedek ve güvenlik ekranından ayrılabilir. Uygulamadaki bir numara Word'de de verilmişse ana ekranda hekime uyarı çıkar.
+- **Kimliksiz araştırma verisi:** Veri ve istatistik ekranında. Dosya numarası yerine her indirmede yeniden üretilen rastgele kod, tarihler yalnız yıl-ay, satır sırası karışık; kod ile dosya numarası arasında eşleme saklanmaz. Kurum içi Excel ayrı düğmede kalır.
+- **Aylık yönetim raporu:** Veri ve istatistik ekranında, Word ve PDF. Yalnız toplu sayılar: yeni sporcu, kayıt türleri, cinsiyet, yaş grubu, spor dalı, kararlar, RANKARA'ya alınanlar, geciken kontroller, bekleyen tetkikler, mükerrer numara, son yedek tarihi.
+- **Yedek:** dosya adı `SPORIUM-yedek-…json` (eski RANKARA yedekleri de geri yüklenir). Son yedek 7 günden eskiyse ana ekranda "Şimdi yedek al" hatırlatması çıkar; yedek, Dosyalar uygulamasında eklenen hastane paylaşım klasörüne ya da USB belleğe kaydedilir.
+- Uyarılar (mükerrer numara, Word ile çakışan numara, yedek hatırlatma) yalnız hekim ekranındadır; sporcuya giden raporlara girmez. Rapor ve listelerde telefon, adres ve T.C. kimlik numarası yer almaz.
