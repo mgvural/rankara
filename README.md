@@ -132,3 +132,8 @@
 ## Sürüm 4.5 (20.12.2026)
 
 - "Fotoğraf ekle" her sporcuda etkin. Fotoğraf rızası kayıtlı değilse önce ıslak imzalı rızanın alındığı onaylatılır, rıza bugünün tarihiyle kaydedilir ve kamera ekranı açılır; orada "Fotoğraf çek" ya da "Dosyadan seç" kullanılabilir.
+
+## Sürüm 4.6 (20.12.2026)
+
+- Sporcu listelerinde, kimlik rızası kayıtlı sporcuda ad soyad dosya numarasının önünde yazar.
+- RANKARA çalışmasındaki sporcular turuncu bant ve etiketle değil, turuncu yazılan adla (ad yoksa dosya numarasıyla) gösterilir; sporcu ekranında da zemin turuncuya dönmez.

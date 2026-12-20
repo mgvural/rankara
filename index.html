@@ -118,8 +118,7 @@ body.wizwide .wrap, body.wizwide .navbar .inner { max-width: 1320px; }
 .tile { text-align: left; border: 1px solid var(--line); background: var(--surface); border-radius: 18px; padding: 20px; display: grid; gap: 10px; min-height: 170px; box-shadow: var(--shadow); border-top: 6px solid var(--cc); }
 .tile .ic { width: 48px; height: 48px; border-radius: 14px; background: var(--cc); display: grid; place-items: center; }
 .tile .ic svg { stroke: #fff; }
-body.rkmode { --bg: var(--rk); }
-.item.rk { background: var(--rk); border-color: var(--rkline); }
+.rkname { color: var(--org); }
 .pill.rkp { background: var(--org); color: #fff; }
 .card.rkq { border: 2px solid var(--org); }
 .nobig { font-family: var(--f-head); font-size: 34px; font-weight: 800; letter-spacing: .04em; }
@@ -236,7 +235,7 @@ textarea { min-height: 100px; resize: vertical; }
 .ptab { width: 100%; border-collapse: collapse; font-size: 15px; }
 .ptab th, .ptab td { padding: 9px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
 .ptab th { font-size: 13px; color: var(--muted); font-weight: 700; position: sticky; top: 0; background: var(--surface); }
-.ptab tr.prow { cursor: pointer; } .ptab tr.prow:hover td { background: var(--surface2); } .ptab tr.rk td:first-child { box-shadow: inset 4px 0 0 #B23A1A; }
+.ptab tr.prow { cursor: pointer; } .ptab tr.prow:hover td { background: var(--surface2); } .ptab tr.rk td:first-child b { color: var(--org); }
 .ptab tr.dup td { background: #FDECEA; } .ptab td:first-child { white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 @media print { body { background: #fff !important; } body * { visibility: hidden !important; } #rpt, #rpt * { visibility: visible !important; } #rpt { position: absolute; left: 0; top: 0; width: 100%; border: 0; box-shadow: none; } #nav, .topbar { display: none !important; } }
@@ -2400,7 +2399,7 @@ function secureExit(force) {
   lock('Güvenli çıkış yapıldı. Hasta verileri ekrandan ve bellekten silindi.');
 }
 /* Güncelle: sunucudaki sürümü denetler; yeni sürüm varsa eski önbelleği silip yeni sürümle yeniden açar (kayıtlar etkilenmez) */
-const APP_VER = '4.5';
+const APP_VER = '4.6';
 async function appUpdate() {
   if (S.wiz && !S.wiz.saved) { toast('Önce açık formu kaydedin ya da vazgeçin'); return; }
   if (!navigator.onLine) { toast('Güncelleme için internet bağlantısı gerekir'); return; }
@@ -2431,9 +2430,11 @@ function vHome() {
       ${on ? `<div class="list">${hits.length ? hits.map((p) => patItem(p)).join('') : '<p class="muted">Bu numarayla kayıt yok.</p>'}</div>` : ''}</div>
   </div>`;
 }
+const kimAd = (p) => (p.kimRiza === 'Alındı' && p.kim && p.kim.ad ? p.kim.ad : '');
 function patItem(p, ck) {
   const lr = ck ? lastRec(p, ck) : null; const fl = ck ? flagsOf(p, ck, lr) : [];
-  return `<button class="item ${p.rankara === 'Evet' ? 'rk' : ''}" data-a="openp" data-v="${p.id}" ${ck ? `data-c="${ck}"` : ''}>${avatar(p.id)}<div><div class="t">${esc(ck ? fileNo(p, ck) : allNos(p).join(' · ') || fileNo(p))}${p.rankara === 'Evet' ? ' <span class="pill rkp">RANKARA</span>' : ''} · ${p.sex === 'K' ? 'Kadın' : 'Erkek'}, ${ageOf(p) ?? '?'} yaş</div>
+  const rk = p.rankara === 'Evet' ? ' rkname' : ''; const ad = kimAd(p); const no = esc(ck ? fileNo(p, ck) : allNos(p).join(' · ') || fileNo(p));
+  return `<button class="item" data-a="openp" data-v="${p.id}" ${ck ? `data-c="${ck}"` : ''} ${p.rankara === 'Evet' ? 'title="RANKARA çalışmasında"' : ''}>${avatar(p.id)}<div><div class="t">${ad ? `<span class="${rk}">${esc(ad)}</span> · ${no}` : `<span class="${rk}">${no}</span>`} · ${p.sex === 'K' ? 'Kadın' : 'Erkek'}, ${ageOf(p) ?? '?'} yaş</div>
     <div class="s">${ck ? (lr ? `${formOf(ck, lr.f).ad} · ${fmtDate(lr.d.tarih)}` : 'Kayıt yok') : (p.clinics || []).map((k) => CL[k].ad).join(', ')}</div></div><div class="tags">${fl.slice(0, 3).map(([l, t]) => `<span class="pill ${l}">${esc(t)}</span>`).join('')}</div></button>`;
 }
 function vGroup() { const g = GR[S.grp]; const all = [...S.pts.values()]; const mods = CLINICS.filter((x) => x.grp === g.k);
@@ -2543,7 +2544,7 @@ function vPatient() {
   const kimOk = p.kimRiza === 'Alındı' && p.kim && Object.keys(p.kim).length; const k = kimOk ? p.kim : {};
   return `${topbar(`<button class="btn" data-a="exit">Güvenli çıkış</button>`, c.ad)}
   <div class="stack">
-    <div class="card"><div class="cam">${avatar(p.id, true)}<div class="stack" style="gap:8px"><div class="row between"><div>${kimOk && k.ad ? `<h2>${esc(k.ad)}</h2><div class="muted" style="font-weight:700">${esc(fileNo(p, c.k))}${p.rankara === 'Evet' ? ' <span class="pill rkp">RANKARA çalışması</span>' : ''}</div>` : `<h2>${esc(fileNo(p, c.k))}${p.rankara === 'Evet' ? ' <span class="pill rkp">RANKARA çalışması</span>' : ''}</h2>`}<div class="muted">${p.sex === 'K' ? 'Kadın' : 'Erkek'}, ${ageOf(p)} yaş${p.by ? ' (doğum yılı ' + p.by + ')' : ''}${ilk && ilk.d.spor ? ' · ' + esc(sportsOf(ilk.d).join(', ')) : ''}</div></div>
+    <div class="card"><div class="cam">${avatar(p.id, true)}<div class="stack" style="gap:8px"><div class="row between"><div>${kimOk && k.ad ? `<h2 class="${p.rankara === 'Evet' ? 'rkname' : ''}">${esc(k.ad)}</h2><div class="muted" style="font-weight:700">${esc(fileNo(p, c.k))}${p.rankara === 'Evet' ? ' · RANKARA çalışmasında' : ''}</div>` : `<h2 class="${p.rankara === 'Evet' ? 'rkname' : ''}">${esc(fileNo(p, c.k))}</h2>${p.rankara === 'Evet' ? '<div class="muted" style="font-weight:700">RANKARA çalışmasında</div>' : ''}`}<div class="muted">${p.sex === 'K' ? 'Kadın' : 'Erkek'}, ${ageOf(p)} yaş${p.by ? ' (doğum yılı ' + p.by + ')' : ''}${ilk && ilk.d.spor ? ' · ' + esc(sportsOf(ilk.d).join(', ')) : ''}</div></div>
       <div class="row"><button class="btn sm" data-a="photo">${S.photos.get(p.id) ? 'Fotoğrafı yenile' : 'Fotoğraf ekle'}</button><button class="btn sm" data-a="editp">Düzenle</button></div></div>
       ${p.riza !== 'Alındı' ? '<div class="small muted">Fotoğraf için açık rıza kayıtlı değil; “Fotoğraf ekle”ye basınca rıza onayı istenir.</div>' : !S.photos.get(p.id) ? '<div class="small"><span class="pill warn">Fotoğraf çekilmedi</span></div>' : ''}
       ${kimOk ? `<div class="kimgrid">${[['T.C. kimlik no', k.tc], ['Telefon', k.tel], ['Meslek', k.meslek], ['Adres', k.adres]].map(([l, x]) => `<div><span>${l}</span><b>${x ? esc(x) : '—'}</b></div>`).join('')}</div><div class="small muted">Kimlik ve iletişim bilgileri yalnız bu ekranda görünür; raporda yalnız ad soyad ve meslek yer alır.</div>` : '<div class="small muted">Kimlik bilgileri için açık rıza kayıtlı değil; “Düzenle”den eklenebilir.</div>'}
