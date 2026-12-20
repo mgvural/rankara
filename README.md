@@ -111,3 +111,7 @@
 - **Aylık yönetim raporu:** Veri ve istatistik ekranında, Word ve PDF. Yalnız toplu sayılar: yeni sporcu, kayıt türleri, cinsiyet, yaş grubu, spor dalı, kararlar, RANKARA'ya alınanlar, geciken kontroller, bekleyen tetkikler, mükerrer numara, son yedek tarihi.
 - **Yedek:** dosya adı `SPORIUM-yedek-…json` (eski RANKARA yedekleri de geri yüklenir). Son yedek 7 günden eskiyse ana ekranda "Şimdi yedek al" hatırlatması çıkar; yedek, Dosyalar uygulamasında eklenen hastane paylaşım klasörüne ya da USB belleğe kaydedilir.
 - Uyarılar (mükerrer numara, Word ile çakışan numara, yedek hatırlatma) yalnız hekim ekranındadır; sporcuya giden raporlara girmez. Rapor ve listelerde telefon, adres ve T.C. kimlik numarası yer almaz.
+
+## Sürüm 4.1 (20.12.2026)
+
+- **Word formlarından içe aktarma:** Yedek, güvenlik ve aktarma ekranında "Word dosyalarını seç". SPORIUM.dotm ile doldurulmuş .docx formları iPad'de okunur (sunucuya gitmez); dosya numarası formdaki numaradır, ilk değerlendirme kaydı uygulamanın alanlarına çevrilir. Aynı numara yeniden aktarılırsa kayıt yinelenmez, güncellenir. T.C. kimlik numarası, telefon ve adres aktarılmaz; formda ad yoksa ad dosya adından alınır. Uygulamada karşılığı olmayan değerler (glukoz, Ca, CRP, insülin, HOMA-IR, LVESD, LA çapı, LAVI, RA alanı, RVOT, STOP-Bang) ilgili notlara yazılır.

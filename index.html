@@ -254,6 +254,7 @@ textarea { min-height: 100px; resize: vertical; }
 <input id="labCam" type="file" accept="image/*" capture="environment" hidden>
 <input id="restoreFile" type="file" accept=".json,application/json" hidden>
 <input id="obFile" type="file" accept=".json,application/json,.txt,text/plain" hidden>
+<input id="wordFile" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple hidden>
 
 <script>
 /* RANKARA çevrimdışı çalışma katmanı: kayıtlar yalnız bu cihazda (IndexedDB) tutulur, hiçbir sunucuya gönderilmez */
@@ -1938,6 +1939,105 @@ async function saveStats() { const box = await seal(S.key, S.stats || {}); await
 async function checkMilestones() { S.stats = S.stats || {}; const made = [];
   for (const scope of ACTIVE) { const n = patientsOf(scope).length; for (let m = 10; m <= n; m += 10) { S.stats[scope] = S.stats[scope] || {}; if (S.stats[scope][m]) continue; const t = tableOf(scope, m); S.stats[scope][m] = { tarih: todayISO(), st: statsOf(t.cols, t.rows) }; made.push(`${scope === 'all' ? 'Tüm hastalar' : CL[scope].ad}: ${m} hasta`); } }
   if (made.length) { try { await saveStats(); toast('Ara analiz hazır · ' + made.join(', ')); } catch (e) { } } }
+
+/* ---------- WORD FORMUNDAN İÇE AKTARMA (SPORIUM.dotm) ----------
+   .docx dosyası iPad'de açılır; hiçbir sunucuya gitmez. Formdaki içerik denetimleri (etiketli alanlar ve onay kutuları) okunur,
+   uygulamanın spor kardiyolojisi ilk değerlendirme alanlarına çevrilir. Dosya numarası Word formundaki numaradır.
+   T.C. kimlik numarası, telefon ve adres aktarılmaz. */
+async function docxXml(file) {
+  const buf = new Uint8Array(await file.arrayBuffer()); const dv = new DataView(buf.buffer);
+  let eocd = -1; for (let i = buf.length - 22; i >= Math.max(0, buf.length - 70000); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) throw new Error('docx değil');
+  const n = dv.getUint16(eocd + 10, true); let p = dv.getUint32(eocd + 16, true);
+  for (let k = 0; k < n; k++) {
+    const meth = dv.getUint16(p + 10, true), csz = dv.getUint32(p + 20, true), fl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
+    const name = new TextDecoder().decode(buf.subarray(p + 46, p + 46 + fl));
+    if (name === 'word/document.xml') {
+      const lfl = dv.getUint16(off + 26, true), lxl = dv.getUint16(off + 28, true); const data = buf.subarray(off + 30 + lfl + lxl, off + 30 + lfl + lxl + csz);
+      if (meth === 0) return new TextDecoder().decode(data);
+      return await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+    }
+    p += 46 + fl + xl + cl;
+  }
+  throw new Error('document.xml yok');
+}
+async function readWordForm(file) {
+  const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main', W14 = 'http://schemas.microsoft.com/office/word/2010/wordml';
+  const doc = new DOMParser().parseFromString(await docxXml(file), 'application/xml'); const tx = {}, cb = [];
+  for (const sdt of doc.getElementsByTagNameNS(W, 'sdt')) {
+    const pr = [...sdt.children].find((c) => c.localName === 'sdtPr'); if (!pr) continue;
+    const tg = [...pr.children].find((c) => c.localName === 'tag'); if (!tg) continue; const tag = tg.getAttributeNS(W, 'val');
+    const chk = [...pr.children].find((c) => c.localName === 'checkbox' && c.namespaceURI === W14);
+    if (chk) { const c = [...chk.children].find((x) => x.localName === 'checked'); if (c && ['1', 'true'].includes(c.getAttributeNS(W14, 'val'))) cb.push(tag); continue; }
+    const ph = [...pr.children].some((c) => c.localName === 'showingPlcHdr'); const ct = [...sdt.children].find((c) => c.localName === 'sdtContent');
+    tx[tag] = ph || !ct ? '' : [...ct.getElementsByTagNameNS(W, 't')].map((t) => t.textContent).join('').trim();
+  }
+  return { tx, cb };
+}
+function wordToRec(tx, cb) {
+  const v = (t) => (tx[t] || '').trim(); const num = (t) => { const x = v(t).replace(/\s/g, '').replace(',', '.'); if (!x || !/^-?\d*\.?\d+$/.test(x)) return null; return parseFloat(x); };
+  const iso = (t) => { const m = v(t).match(/^(\d{1,2})[./](\d{1,2})[./](\d{4})$/); return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : null; };
+  const grp = (g) => cb.filter((x) => x.split('|')[0] === g).map((x) => x.split('|').slice(1).join('|'));
+  const one = (g) => grp(g)[0] || null; const many = (g, drop = []) => grp(g).filter((x) => !drop.includes(x));
+  const d = {}; const set = (k, x) => { if (x != null && x !== '' && !(Array.isArray(x) && !x.length)) d[k] = x; };
+  set('tarih', iso('TARIH') || todayISO()); set('neden', many('SEVK'));
+  const EK1 = [['Eforla bayılma', 's5'], ['Eforla göğüs ağrısı', 's6'], ['Eforla çarpıntı', 's7'], ['Bilinen kalp sorunu', 's8'], ['Önceden kalp tetkiki', 's9'], ['Eforla aşırı nefes darlığı', 's10'], ['Ailede 35 yaş altında ani ölüm', 's12'], ['Ailede kalıtsal kalp hastalığı', 's13'], ['Ailede 35 yaş altında pil', 's14']];
+  const ek1 = {}; for (const x of grp('YK')) { const [lab, ans] = [x.slice(0, x.lastIndexOf('|')), x.slice(x.lastIndexOf('|') + 1)]; const m = EK1.find(([pre]) => lab.startsWith(pre)); if (m) ek1[m[1]] = ans === 'Evet'; }
+  if (Object.keys(ek1).length) d.ek1 = ek1;
+  set('yaknot', v('YAKINMANOT')); set('oz', many('OZG', ['Yok'])); set('ozdig', v('OZGDIGER')); set('kilac', many('ILAC', ['Hiçbiri'])); set('kilacdig', v('ILACDIGER')); set('aile', many('AILE', ['Yok']));
+  set('spor', one('SPOR1')); set('spordiger', many('SPOR2', ['Yok'])); set('duzey', one('DUZEY')); set('lisvar', one('LISANS')); set('federasyon', v('FEDERASYON')); set('tur', one('SPORTUR'));
+  set('yil', num('SPORYIL')); set('yaris', one('YARIS')); set('sonyaris', v('SONYARIS')); set('sonyariskm', v('YARISKM')); set('sonyarissure', v('YARISSURE'));
+  set('gun', one('GUN')); set('sure', one('SURE')); set('rpe', one('ZORLUK'));
+  [['KOSUKM', 'kosukm'], ['KOSUDK', 'kosudk'], ['BISIKM', 'bisikm'], ['BISIDK', 'bisidk'], ['YUZM', 'yuzm'], ['YUZDK', 'yuzdk'], ['DIRENCDK', 'direncdk'], ['SIGYIL', 'sigyil'], ['SIGPAKET', 'sigpak'], ['BIRAKMA', 'birakyil'],
+   ['SAGSBP', 'ta_s'], ['SAGDBP', 'ta_d'], ['SOLSBP', 'ta_sol'], ['SOLDBP', 'ta_sol_d'], ['NABIZ', 'nabiz'], ['BOY', 'boy'], ['KILO', 'kilo'], ['KREA', 'kreat'], ['K', 'k'], ['NA', 'na'], ['HB', 'hb'], ['FERRITIN', 'ferritin'], ['TSAT', 'tsat'],
+   ['TK', 'tk'], ['HDL', 'hdl'], ['LDL', 'ldl'], ['HBA1C', 'hba1c'], ['TSH', 'tsh'], ['ALT', 'alt'], ['HCT', 'hct'], ['B12', 'b12'], ['TG', 'tg'], ['MG', 'mg'], ['EKGKH', 'ekhr'], ['PR', 'pr'], ['QRS', 'qrs'], ['QTC', 'qtc'],
+   ['LVEDD', 'lvedd'], ['IVS', 'ivs'], ['PW', 'pw'], ['LVEF', 'lvef'], ['MITE', 'ee'], ['MITA', 'ea'], ['ESEP', 'esep'], ['ELAT', 'elat'], ['TAPSE', 'tapse'], ['RVFAC', 'rvfac'], ['AORTKOK', 'aort'], ['CIKANAORT', 'ascao']].forEach(([a, b]) => set(b, num(a)));
+  if (num('GLS') != null) d.gls = -Math.abs(num('GLS'));
+  set('direnc', one('DIRENC')); set('sezon', one('DONEM'));
+  const well = {}; ['uyku', 'yorg', 'stres', 'agri', 'ruh'].forEach((k, i) => { const x = parseInt(one('IH' + (i + 1)), 10); if (x >= 1 && x <= 7) well[k] = x; }); if (Object.keys(well).length) d.well = well;
+  const UY = { '6 saatten az': '<6 saat', '9 saatten fazla': '>9 saat' }; const uy = one('UYKU'); set('uykus', uy ? UY[uy] || uy : null);
+  set('caf', one('KAFEIN')); set('enerji', one('ENERJI')); set('takviye', many('TAKVIYE', ['Kullanmıyor', 'Diğer'])); set('alkol', one('ALKOL')); set('nikotin', one('SIGARA')); set('ped', one('PED'));
+  set('fm', many('FMB', ['Normal'])); set('ek2', many('EK2MUA', ['Yok'])); set('labtarih', iso('LABTARIH')); set('lzaman', one('ORNEK'));
+  set('aks', one('AKS')); set('ekgn', many('EKGN', ['Yok'])); set('ekgbl', many('EKGS', ['Yok'])); set('ekgab', many('EKGA', ['Yok'])); set('sekgnot', v('EKGYORUM')); set('ek2e', many('EK2EKG', ['Yok']));
+  set('ekocihaz', one('CIHAZ')); set('ekos', one('EKOSON')); set('seyap', one('SE_YAP')); set('cta', one('BT_ANJ'));
+  const eko = [v('EKOYORUM'), [['LVESD', 'LVESD', 'mm'], ['LAD', 'LA çapı', 'mm'], ['LAVI', 'LAVI', 'mL/m²'], ['RAALAN', 'RA alanı', 'cm²'], ['RVOT', 'RVOT', 'mm']].filter(([t]) => v(t)).map(([t, l, u]) => `${l} ${v(t)} ${u}`).join(', ')].filter(Boolean).join(' ');
+  set('ilekonot', eko);
+  set('tani', many('TANI')); set('karar', one('KARAR')); set('rapor', one('RAPORSURE')); set('kontrol', one('SONRAKI'));
+  const izin = {}; [['PAYKH', 'kulup'], ['PAYAK', 'antrenor'], ['PAYFED', 'fed']].forEach(([t, k]) => { const x = one(t); if (x) izin[k] = x === 'Evet'; }); if (Object.keys(izin).length) d.izin = izin;
+  const ek = []; if (one('SPOR1') === 'Diğer' && v('SPOR1DIGER')) ek.push('Birincil spor dalı: ' + v('SPOR1DIGER')); if (v('SPOR2DIGER')) ek.push('Diğer spor dalı: ' + v('SPOR2DIGER')); if (v('TAKVIYEDIGER')) ek.push('Takviye: ' + v('TAKVIYEDIGER'));
+  const lab = [['GLU', 'Glukoz', 'mg/dL'], ['CA', 'Ca', 'mg/dL'], ['DEMIR', 'Serum demiri', 'µg/dL'], ['CRP', 'CRP', 'mg/L'], ['INSULIN', 'İnsülin', 'µIU/mL'], ['HOMA', 'HOMA-IR', ''], ['NONHDL', 'Non-HDL kolesterol', 'mg/dL'], ['EGFR', 'eGFR (formdaki)', '']].filter(([t]) => v(t)).map(([t, l, u]) => `${l} ${v(t)}${u ? ' ' + u : ''}`);
+  if (lab.length) ek.push('Diğer laboratuvar: ' + lab.join(', '));
+  const sb = grp('OY_STOPBANG')[0]; if (v('OP_STOPBANG')) ek.push(`STOP-Bang ${v('OP_STOPBANG')}${sb ? ' (' + sb + ')' : ''}`);
+  set('not', ek.join('\n'));
+  const cins = one('CINS'); const rk = one('RANKARA');
+  return { no: v('DOSYANO').toUpperCase(), ad: v('AD'), meslek: v('MESLEK'), by: parseInt(v('DOGUMYILI'), 10) || null, sex: cins === 'Kadın' ? 'K' : cins === 'Erkek' ? 'E' : null, rankara: rk === 'Dahil' ? 'Evet' : rk === 'Dahil değil' ? 'Hayır' : null, d };
+}
+async function wordPick(files) {
+  const out = []; for (const f of files) { try { const { tx, cb } = await readWordForm(f); const r = wordToRec(tx, cb); if (!/^SK-\d{4}$/.test(r.no)) { out.push({ file: f.name, err: 'Dosya numarası yok ya da SK-0000 biçiminde değil' }); continue; } r.file = f.name; if (!r.ad) { const m = f.name.normalize('NFC').match(/^SK-\d{4}_(.+?)_\d{4}-\d{2}-\d{2}\.docx$/i); if (m) r.ad = m[1].replace(/_/g, ' '); } r.n = Object.keys(r.d).length; out.push(r); } catch (e) { out.push({ file: f.name, err: 'Okunamadı (' + (e.message || e) + ')' }); } }
+  S.wimp = out; render();
+}
+async function wordImport() {
+  const list = (S.wimp || []).filter((r) => !r.err); let yeni = 0, guncel = 0;
+  for (const r of list) {
+    let p = [...S.pts.values()].find((x) => (x.fno || {}).spor === r.no); const ex = !!p;
+    p = ex ? JSON.parse(JSON.stringify(p)) : { id: 'p_' + rnd(), created: Date.now(), clinics: ['spor'], mod: {}, fno: { spor: r.no }, word: true };
+    if (!p.clinics.includes('spor')) p.clinics.push('spor');
+    if (!p.by && r.by) p.by = r.by; if (!p.sex && r.sex) p.sex = r.sex; if (r.rankara && !p.rankara) { p.rankara = r.rankara; p.rankaraTarih = r.d.tarih; }
+    if (r.ad && !(p.kim && p.kim.ad)) { p.kimRiza = 'Alındı'; p.kimRizaTarih = r.d.tarih; p.kim = { ...(p.kim || {}), ad: r.ad, ...(r.meslek ? { meslek: r.meslek } : {}) }; p.kimKaynak = 'Word formu'; }
+    p.mod = p.mod || {}; p.mod.spor = p.mod.spor || { recs: [] }; const rid = 'r_w_' + r.no + '_' + r.d.tarih;
+    const old = p.mod.spor.recs.find((x) => x.id === rid);
+    p.mod.spor.recs = [...p.mod.spor.recs.filter((x) => x.id !== rid), { id: rid, f: 'ilk', c: old ? old.c : Date.now(), src: 'word', d: r.d }];
+    await saveP(p); ex ? guncel++ : yeni++;
+  }
+  S.seq = S.seq || {}; await saveSeq(); S.wimp = null; toast(`Word formlarından aktarıldı: ${yeni} yeni sporcu, ${guncel} güncellenen`); go('home');
+}
+function wordCard() {
+  const w = S.wimp;
+  return `<div class="card stack"><h3>Word formlarından içe aktar</h3><p class="muted small" style="margin:0">SPORIUM Word formlarını (.docx) seçin; birden çok dosya seçilebilir. Dosyalar bu iPad’de okunur. Dosya numarası formdaki numaradır; aynı numarada sporcu varsa ilk değerlendirme kaydı güncellenir. T.C. kimlik numarası, telefon ve adres aktarılmaz; ad soyad yalnız hasta kartında tutulur.</p>
+    <div class="row"><button class="btn pri" data-a="wpick">Word dosyalarını seç</button>${w ? '<button class="btn" data-a="wclear">Vazgeç</button>' : ''}</div>
+    ${w ? `<div class="dwrap"><table class="dt"><tr><th>Dosya no</th><th>Ad soyad</th><th>Tarih</th><th>Durum</th></tr>${w.map((r) => r.err ? `<tr><td colspan="3">${esc(r.file)}</td><td>${esc(r.err)}</td></tr>` : `<tr><td><b>${esc(r.no)}</b></td><td>${esc(r.ad || '—')}</td><td>${fmtDate(r.d.tarih)}</td><td>${[...S.pts.values()].some((x) => (x.fno || {}).spor === r.no) ? 'Var; kaydı güncellenir' : 'Yeni sporcu'} · ${r.n} alan</td></tr>`).join('')}</table></div>
+    ${w.some((r) => !r.err) ? `<div class="row"><button class="btn pri" data-a="wimport">${w.filter((r) => !r.err).length} formu içe aktar</button></div>` : ''}` : ''}</div>`;
+}
 /* --- aylık yönetim raporu: kimlik ve dosya numarası içermez --- */
 const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 const ayAd = (ym) => { const [y, m] = ym.split('-').map(Number); return AYLAR[m - 1] + ' ' + y; };
@@ -2297,7 +2397,7 @@ function secureExit(force) {
   lock('Güvenli çıkış yapıldı. Hasta verileri ekrandan ve bellekten silindi.');
 }
 /* Güncelle: sunucudaki sürümü denetler; yeni sürüm varsa eski önbelleği silip yeni sürümle yeniden açar (kayıtlar etkilenmez) */
-const APP_VER = '4.0';
+const APP_VER = '4.1';
 async function appUpdate() {
   if (S.wiz && !S.wiz.saved) { toast('Önce açık formu kaydedin ya da vazgeçin'); return; }
   if (!navigator.onLine) { toast('Güncelleme için internet bağlantısı gerekir'); return; }
@@ -2314,12 +2414,12 @@ function vLock() { return `${topbar('<button class="btn" data-a="appupd">Güncel
 function vHome() {
   const all = [...S.pts.values()];
   const q = S.q, qp = S.qp || ''; const on = q || qp; const hits = on ? all.filter((p) => (p.clinics || []).some(isAct)).filter((p) => allNos(p).some((no) => (!qp || no.startsWith(qp + '-')) && (!q || no.split('-')[1].includes(q))) || (!qp && q && String(p.no || '').includes(q))) : [];
-  return `${topbar(`<button class="btn pri" data-a="plist">Hasta listesi</button><button class="btn" data-a="data">Veri ve istatistik</button><button class="btn" data-a="forms">Formlar</button><button class="btn" data-a="settings">Yedek ve güvenlik</button><button class="btn" data-a="appupd">Güncelle</button><button class="btn" data-a="exit">Güvenli çıkış</button>`)}
+  return `${topbar(`<button class="btn pri" data-a="plist">Hasta listesi</button><button class="btn" data-a="data">Veri ve istatistik</button><button class="btn" data-a="forms">Formlar</button><button class="btn" data-a="settings">Yedek, güvenlik ve aktarma</button><button class="btn" data-a="appupd">Güncelle</button><button class="btn" data-a="exit">Güvenli çıkış</button>`)}
   <div class="stack">
     <div class="tiles">${[...CLINICS.filter((c) => !c.grp && isAct(c.k))].map((c) => { if (c.isGrp) { const mods = CLINICS.filter((x) => x.grp === c.k); const n = all.filter((p) => mods.some((m) => (p.clinics || []).includes(m.k))).length;
       return `<button class="tile" style="--cc:var(${c.cv})" data-a="grp" data-v="${c.k}"><div class="ic">${ICONSVG(c)}</div><h2>${c.ad}</h2><div class="s">${c.s}</div><div class="row between"><span class="pill neu">${n} hasta</span><span class="small muted">${mods.length} modül</span></div></button>`; } const n = all.filter((p) => (p.clinics || []).includes(c.k)).length; return `<button class="tile" style="--cc:var(${c.cv})" data-a="clinic" data-v="${c.k}"><div class="ic">${ICONSVG(c)}</div><h2>${c.ad}</h2><div class="s">${c.s}</div><div class="row between"><span class="pill neu">${n} hasta</span><span class="small muted">${c.forms.length} form</span></div></button>`; }).join('')}</div>
     ${(() => { const dn = [...dupNos()]; return dn.length ? `<div class="alert bad">Kritik: aynı dosya numarası birden fazla kayıtta: <b>${esc(dn.join(', '))}</b>. Hasta listesinden kontrol edin.</div>` : ''; })()}
-    ${(() => { const rs = resNos(); const cl = [...S.pts.values()].flatMap((p) => allNos(p)).filter((no) => rs.has(no)); return cl.length ? `<div class="alert warn">Dikkat: <b>${esc([...new Set(cl)].join(', '))}</b> numarası Word formunda da verilmiş. Aynı sporcu değilse Word dosyasının numarasını düzeltin.</div>` : ''; })()}
+    ${(() => { const rs = resNos(); const cl = [...S.pts.values()].filter((p) => !p.word).flatMap((p) => allNos(p)).filter((no) => rs.has(no)); return cl.length ? `<div class="alert warn">Dikkat: <b>${esc([...new Set(cl)].join(', '))}</b> numarası Word formunda da verilmiş. Aynı sporcu değilse Word dosyasının numarasını düzeltin.</div>` : ''; })()}
     ${bkDue() ? `<div class="alert warn row between" style="align-items:center"><span>Dikkat: ${bkLast() ? 'son yedek ' + fmtDate(bkLast()) + ' tarihinde alındı' : 'bu iPad’de henüz yedek alınmadı'}. Gün sonunda şifreli yedeği hastane paylaşım klasörüne ya da USB belleğe kaydedin.</span><button class="btn pri" data-a="backup" ${S.dl ? '' : 'disabled'}>Şimdi yedek al</button></div>` : ''}
     <div class="card stack"><div class="row between"><h3>Dosya numarasıyla ara</h3><span class="display" style="font-size:26px">${on ? esc((qp || '••') + '-' + (q || '')) : '—'}</span></div>
       <div class="chips">${Object.entries(PFX).filter(([k]) => isAct(k)).map(([k, x]) => `<button class="chip sm" data-a="qp" data-v="${x}" aria-pressed="${qp === x}">${x}</button>`).join('')}</div>
@@ -3205,6 +3305,7 @@ function vSettings() {
   return `${topbar()}<div class="stack">
     <div class="card stack"><div class="small muted">SPORIUM EKOSİSTEMİ sürüm ${APP_VER} · 20.12.2026</div><h2>Veri güvenliği</h2><p>Kayıtlar ve fotoğraflar bu iPad’de, PIN’inizden türetilen anahtarla <b>AES-256</b> ile şifrelenir (PBKDF2, ${ITER.toLocaleString('tr-TR')} tur). Kayıtlar yalnızca bu iPad’de saklanır; uygulama internete ya da başka bir sisteme veri göndermez. Dışarıdan alabildiği tek şey hastanın ön anket dosyasıdır; bu dosya yalnızca bu iPad’deki özel anahtarla açılır, hasta eşleştirmesi yapılır ve siz önizleyip onaylamadan kaydedilmez. Cihaz dışına çıkabilen tek dosya, sizin aldığınız şifreli yedektir.</p>
       <p>Ad soyad ve T.C. kimlik numarası tutulmaz. Fotoğraf yalnızca açık rıza işaretlenmiş hastada çekilir. 5 dakika işlem yapılmazsa uygulama kilitlenir.</p><p class="muted small">PIN unutulursa kayıtlar açılamaz. Düzenli yedek alın.</p></div>
+    ${wordCard()}
     <div class="card stack"><h3>Dosya numaraları</h3><p class="muted small" style="margin:0">Dosya numarasını yalnız bu uygulama verir; Word formu bu numarayı kullanır. Word formunda daha önce verilmiş numaralar ayrılmıştır ve yeniden verilmez: <b>${esc([...resNos()].sort().join(', '))}</b>. Sıradaki numara: <b>${esc(peekNo('spor'))}</b>.</p><div class="row"><input id="resin" placeholder="Ayrılacak numara, örn. SK-0021" autocomplete="off" autocapitalize="characters" style="flex:1;min-width:220px;font:inherit;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)"><button class="btn" data-a="resadd">Ayır</button></div></div>
     ${hiddenCount() ? `<div class="card stack"><h3>Diğer poliklinik kayıtları</h3><p class="muted small" style="margin:0">Bu sürüm yalnız spor kardiyolojisi içindir. Daha önce diğer polikliniklerde açılmış <b>${hiddenCount()}</b> hasta kaydı ekranlarda gösterilmez; silinmedi, bu iPad’de ve şifreli yedeklerde duruyor.</p></div>` : ''}
     <div class="card stack"><h3>Tüm kayıtları sil</h3><p class="muted small">Deneme kayıtlarını temizlemek için. Hasta kayıtları, formlar ve fotoğraflar silinir; PIN ve ön anket bağlantısı kalır.</p><div class="row"><button class="btn danger" data-a="wipe">Tüm kayıtları sil</button></div></div>
@@ -3346,6 +3447,9 @@ document.addEventListener('click', async (e) => {
     case 'forms': go('forms'); break;
     case 'settings': go('settings'); break;
     case 'restore': case 'restoreSetup': $('#restoreFile').click(); break;
+    case 'wpick': $('#wordFile').click(); break;
+    case 'wclear': S.wimp = null; render(); break;
+    case 'wimport': b.disabled = true; try { await wordImport(); } catch (err) { toast('Aktarma tamamlanamadı' + errTxt(err)); b.disabled = false; } break;
     case 'backup': await doBackup(); break;
     case 'docx': await saveDOCX(); break;
     case 'ozetdocx': await saveSummaryDOCX(); break;
@@ -3468,6 +3572,7 @@ document.addEventListener('change', async (e) => {
   if (e.target.id === 'camInput' && e.target.files[0]) await handlePhoto(e.target.files[0]);
   if (e.target.id === 'labCam' && e.target.files[0]) { const f = e.target.files[0]; e.target.value = ''; await runLabOCR(f); }
   if (e.target.id === 'restoreFile' && e.target.files[0]) await doRestore(e.target.files[0]);
+  if (e.target.id === 'wordFile' && e.target.files.length) { const fs = [...e.target.files]; e.target.value = ''; await wordPick(fs); }
   if (e.target.id === 'obFile' && e.target.files[0]) { const f = e.target.files[0]; e.target.value = ''; if (f.size > 600000) { obBox(obPickHTML('Dosya çok büyük; bir ön anket dosyası değil.')); } else await obProcess(await f.text()); }
   if (e.target.id === 'obOk') { const b = $('#obSaveBtn'); if (b) b.disabled = !e.target.checked; }
 });
