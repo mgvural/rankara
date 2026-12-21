@@ -167,3 +167,9 @@
 - Kalp görseli ders kitabı çizimi görünümüne çevrildi. Zemin beyaz; dış yüzey parlak kırmızı, kesit yüzeyi lifli açık pembe, boşlukların iç yüzeyi trabeküllü, sağ atriyum içi mora çalan renkte.
 - Mitral ve triküspit kapak yaprakları, kordalar ve papiller kaslar yeniden eklendi; kapaklar beyaz çizilir. Aorta kırmızı, üst ana toplardamar mavi; pulmoner venlerin sol atriyuma yakın kısmı görünür. Pulmoner arter aort kökü ve çıkan aorta ölçümlerini örteceği için eklenmedi.
 - Boşluk içleri görünür kalır: referans aralığındaki boşluğun yalnız sınırı renklenir, referans dışındaki boşluk hafifçe boyanır. Ölçüm girilmemiş boşluk boyanmaz.
+
+## Sürüm 5.2 (21.12.2026)
+
+- Kalp görselinde üç boyutlu model yerine seçilen kalp çizimi kullanılıyor. Çizimdeki İngilizce yazılar ve gösterge çizgileri çıkarıldı, çizimin kendisi değiştirilmedi.
+- Ölçümler girildiğinde çizim yerinde esnetilir: genişleyen boşluk büyür, kalınlaşan duvar kalınlaşır, genişleyen aort kökü ve çıkan aorta büyür. Ölçüm girilmezse çizim olduğu gibi görünür; çizim referans aralığının ortasını temsil eder.
+- Boşluk sınırları, referans üst sınırı çizgisi, duvar ve aort kaliperleri ve yetersizlik jetleri çizimin üzerine çizilir. Üç boyutlu model dosyaları kaldırıldı; çevrimdışı önbellek yaklaşık 0,9 MB'a indi.

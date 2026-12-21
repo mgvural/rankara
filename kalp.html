@@ -30,7 +30,7 @@ input,select{width:100%;min-height:44px;border-radius:6px;border:1px solid var(-
 .view h3{font-size:18px;margin-bottom:2px}
 .view>p{margin:0 0 8px;color:var(--soft);font-size:14px}
 .stage{position:relative;width:100%;margin:0 auto}
-#s5{width:100%;aspect-ratio:460/560}
+#s5{width:100%;aspect-ratio:950/1250}
 .model{display:grid;grid-template-columns:minmax(0,210px) minmax(0,1fr) minmax(0,210px);gap:16px;align-items:center}
 @container (max-width:820px){.model{grid-template-columns:repeat(2,minmax(0,1fr))}#s5{grid-column:1/-1;grid-row:1;max-width:520px;justify-self:center}}
 .yan{display:flex;flex-direction:column;gap:8px;align-self:center}
@@ -90,19 +90,17 @@ input,select{width:100%;min-height:44px;border-radius:6px;border:1px solid var(-
 <p class="note" id="kaynak"></p>
 </form>
 
-<section class="view" aria-label="Apikal beş boşluk kesiti">
-<h3>Apikal beş boşluk kesiti</h3><p>Solda sağ kalp ve aorta, sağda sol kalp ölçümleri; işlev ölçümleri kalbin altında.</p>
-<div class="model"><div class="yan" id="sagYan"></div><div class="stage" id="s5"><div class="wait">Kalp modeli yükleniyor…</div></div><div class="yan" id="solYan"></div></div>
+<section class="view" aria-label="Kalp kesiti">
+<h3>Kalp kesiti</h3><p>Solda sağ kalp ve aorta, sağda sol kalp ölçümleri; işlev ölçümleri kalbin altında.</p>
+<div class="model"><div class="yan" id="sagYan"></div><div class="stage" id="s5"><div class="wait">Kalp resmi yükleniyor…</div></div><div class="yan" id="solYan"></div></div>
 <div class="legend"><span><i style="background:var(--ok)"></i>Referans aralığında</span><span><i style="background:var(--out)"></i>Referans dışında</span><span><i style="background:var(--far)"></i>Belirgin dışında</span><span><i style="height:5px;background:repeating-linear-gradient(90deg,#FFFFFF 0 5px,#0F2A3A 5px 9px);box-shadow:0 0 0 1px #0F2A3A"></i>Referans üst sınırı</span></div>
-<p class="note" style="text-align:center;margin-top:8px">* Sol ventrikül arka duvarı apikal beş boşluk kesitinde görülmez; ölçümü kesitte sol ventrikül yan duvarı üzerinde gösterilmiştir.</p>
+<p class="note" style="text-align:center;margin-top:8px">* Sol ventrikül arka duvarı bu kesitte görülmez; ölçümü sol ventrikül yan duvarı üzerinde gösterilmiştir.</p>
 <div class="islev"><h3>İşlev</h3><div class="kartlar" id="islev"></div></div>
-<p class="note" style="text-align:center;margin-top:10px">Anatomik model: BodyParts3D, © The Database Center for Life Science, CC BY 4.0. Ölçümlere göre biçimlendirilerek kullanılmıştır.</p>
 </section>
 </main>
 
 <script type="module">
 import * as THREE from './vendor/kalp/three.module.min.js';
-import { RoomEnvironment } from './vendor/kalp/RoomEnvironment.js';
 {
 const $ = (i) => document.getElementById(i);
 const H = new URLSearchParams(location.hash.slice(1));
@@ -193,223 +191,130 @@ const fit = () => { try { const fe = window.frameElement; if (fe) fe.style.heigh
 new ResizeObserver(fit).observe(document.body);
 
 const OK = '#22B3AC', OUT = '#F39A3C', FAR = '#E03A2F', INK = '#0F2A3A', SOFT = '#4A5568', STC = { 0: [OK, 0], 1: [OUT, 0.16], 2: [FAR, 0.22], n: [SOFT, 0] }, TXT = { 0: '#17807B', 1: '#B5561A', 2: '#A01818', n: '#4A5568' };
-async function getJSON(url, label) {
-  const r = await fetch(url); if (!r.ok) throw new Error('dosya bulunamadı');
-  const reader = r.body.getReader(); const parts = []; let got = 0;
-  for (;;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); got += value.length; document.querySelectorAll('.wait').forEach((w) => { w.textContent = `${label} yükleniyor… ${(got / 1048576).toFixed(1)} MB`; }); }
-  const all = new Uint8Array(got); let o = 0; for (const p of parts) { all.set(p, o); o += p.length; }
-  return JSON.parse(new TextDecoder().decode(all));
-}
-const dec = (s, T) => new T(Uint8Array.from(atob(s), (c) => c.charCodeAt(0)).buffer);
-let D, V, TEX, TRAB, ready = false, timer = 0;
-function schedule() { clearTimeout(timer); timer = setTimeout(() => ready && draw(), 60); }
 
-// boşluk genişlemesi: boşluk büyür, duvar kalınlığı korunarak dışa taşınır
-function dilate(S) {
-  const CH = D.ch, ks = ['lv', 'la', 'rv', 'ra'];
-  return (x, y, z) => {
-    let dx = 0, dy = 0, dz = 0;
-    for (const k of ks) {
-      const s = S[k]; if (Math.abs(s - 1) < 1e-4) continue;
-      const c = CH[k].c, Rc = CH[k].r, ex = x - c[0], ey = y - c[1], ez = 0.78 * z, r = Math.sqrt(ex * ex + ey * ey + ez * ez) || 1e-6;
-      const band = Rc + 14, fall = 0.9 * Rc;
+/* Kalp resmi: SPORIUM'a verilen çizim (yazıları ve gösterge çizgileri çıkarıldı). Ölçüme göre resmin kendisi esnetilir.
+   G: resim koordinatlarında (piksel) boşluk sınırları, merkez ve yarıçaplar, duvar örnekleri, ölçüm çizgisi, aort ve jet yerleri. */
+const G = {"W":830,"H":1130,"mmode":{"y0":760,"rvw":[89.0,143.0],"ivs":[453.55999999999995,528.1276595744681],"pw":[722.8333333333334,805.0]},"walls":{"rvw":[[630,78.5,21.5],[645,86.6,24.6],[660,94.9,21.9],[675,98.2,21.2],[690,99.5,22.5],[705,101.6,24.6],[720,105.3,25.3],[735,108.6,26.6],[750,111.4,28.4],[765,116.1,29.1],[780,120.8,30.8],[795,126.8,31.8],[810,133.3,33.3],[825,140.8,34.8],[840,147.8,38.8],[855,158.6,40.6],[870,170.4,44.4],[885,183.9,47.9],[900,198.8,53.8]],"ivs":[[630,447.4,20.8],[645,450.9,21.3],[660,455.1,22.5],[675,460.4,24.8],[690,465.7,27.1],[705,471.0,29.4],[720,476.4,31.6],[735,481.8,33.7],[750,487.2,35.8],[765,492.7,38.0],[780,498.3,40.0],[795,504.0,42.0],[810,509.8,44.2],[825,515.7,46.3],[840,521.6,48.4],[855,527.6,50.4],[870,533.5,52.4],[885,539.4,54.4],[900,545.4,56.5]],"pw":[[630,747.5,39.5],[645,750.1,39.9],[660,753.8,41.2],[675,756.4,41.6],[690,758.5,41.5],[705,760.2,41.8],[720,762.5,42.5],[735,763.8,42.2],[750,765.5,42.5],[765,765.4,42.6],[780,765.8,43.2],[795,766.1,43.9],[810,766.0,44.0],[825,765.2,44.8],[840,763.5,44.5],[855,762.8,45.2],[870,760.5,45.5],[885,758.5,46.5],[900,756.0,47.0]]},"ch":{"ra":{"c":[165.9,461.4],"r":114.3,"poly":[[170.2,330.1],[141.6,336.7],[117.7,353.0],[98.5,377.1],[85.9,406.1],[80.0,440.4],[78.0,480.0],[80.0,519.5],[87.8,553.7],[101.4,582.8],[116.1,600.2],[148.6,586.3],[237.1,552.8],[244.2,538.6],[252.1,509.3],[256.0,469.9],[255.0,430.3],[250.1,390.9],[240.5,364.1],[222.6,345.3],[198.8,333.9]]},"la":{"c":[572.2,416.7],"r":95.8,"poly":[[485.4,352.6],[478.0,375.5],[480.0,409.3],[491.7,448.5],[508.2,482.4],[526.4,496.1],[560.0,498.0],[658.1,493.1],[670.7,478.8],[666.1,450.8],[644.3,371.6],[627.3,343.2],[599.2,332.0],[550.3,331.0],[506.5,338.8]]},"lv":{"c":[615.3,705.2],"r":156.9,"poly":[[464.4,601.0],[478.8,653.5],[549.5,793.1],[607.4,902.0],[624.0,927.3],[643.6,943.1],[669.2,945.9],[694.7,932.2],[704.1,904.0],[713.0,859.4],[718.0,809.8],[719.0,750.2],[713.0,690.5],[696.1,576.3],[671.6,530.1],[653.0,504.1],[561.2,509.9],[538.5,522.6],[528.6,561.7],[507.8,590.9],[505.0,592.0],[471.9,592.0]]},"rv":{"c":[321.0,749.8],"r":194.4,"poly":[[106.6,632.1],[118.7,648.6],[125.9,689.1],[135.8,723.9],[146.8,758.6],[159.6,788.3],[175.4,817.9],[197.0,847.4],[220.7,870.0],[244.3,890.7],[299.9,922.5],[386.7,966.4],[439.4,989.2],[465.0,997.1],[490.2,1002.0],[503.7,1000.5],[500.0,960.7],[450.1,762.9],[419.1,612.8],[414.0,580.2],[417.7,518.5],[369.6,512.0],[316.1,509.1],[295.1,522.7],[268.1,578.4],[231.2,588.8],[151.3,617.8]]}},"ao":{"root":{"c":[254,322],"r":55,"lo":[203,322],"hi":[305,322]},"asc":{"c":[265,225],"r":72,"lo":[199,232],"hi":[331,232]}},"jets":{"mr":[[605,503],[572.2,416.7]],"tr":[[198,583],[165.9,461.4]],"ar":[[482,566],[615.3,705.2]]}};
+const PAD = 60;
+let V, TEX, ready = false, timer = 0;
+function schedule() { clearTimeout(timer); timer = setTimeout(() => ready && draw(), 60); }
+// genişleme: merkezin çevresi ölçekle büyür, dışı düzgünce itilir
+function dilate(list) {
+  return (x, y) => {
+    let dx = 0, dy = 0;
+    for (const [c, Rc, s] of list) {
+      if (Math.abs(s - 1) < 1e-4) continue;
+      const ex = x - c[0], ey = y - c[1], r = Math.hypot(ex, ey) || 1e-6, band = Rc * 1.1, fall = 0.9 * Rc;
       let w = 1; if (r > band) { const t = (r - band) / fall; w = t >= 1 ? 0 : 0.5 * (1 + Math.cos(Math.PI * t)); }
       if (w <= 0) continue;
-      const mag = (s - 1) * Math.min(r, Rc) * w / r;
-      dx += mag * ex; dy += mag * ey; dz += mag * z * 0.7;
+      const mag = (s - 1) * Math.min(r, Rc) * w / r; dx += mag * ex; dy += mag * ey;
     }
-    return [x + dx, y + dy, z + dz];
+    return [x + dx, y + dy];
   };
 }
-// duvar kalınlığı: örnekler [y, orta x, yarı kalınlık]; kalınlık x yönündedir
-function thick(walls, ks, range) {
-  const list = Object.keys(ks).filter((k) => Math.abs(ks[k] - 1) > 1e-3);
-  return (x, y, z) => {
+// duvar kalınlığı: örnekler [y, orta x, yarı kalınlık]; kalınlık yatay yöndedir, ölçüm çizgisinin çevresinde etkili
+function thick(ks) {
+  const list = Object.keys(ks).filter((k) => Math.abs(ks[k] - 1) > 1e-3), lo = G.mmode.y0 - 110, hi = G.mmode.y0 + 110;
+  return (x, y) => {
     let shift = 0;
     for (const k of list) {
-      const W = walls[k]; if (y < W[0][0] - 8 || y > W[W.length - 1][0] + 8) continue;
-      let i = 0; while (i < W.length - 2 && W[i + 1][0] < y) i++;
-      const a = W[i], b = W[i + 1], t = Math.max(0, Math.min(1, (y - a[0]) / (b[0] - a[0])));
-      const mid = a[1] + (b[1] - a[1]) * t, h = a[2] + (b[2] - a[2]) * t, d = x - mid, ad = Math.abs(d);
-      if (ad > h + 7) continue;
-      const lo = range[0], hi = range[1]; let wa = 1;
-      if (y < lo) wa = Math.max(0, 1 - (lo - y) / 10); else if (y > hi) wa = Math.max(0, 1 - (y - hi) / 10);
-      const az = Math.abs(z), wz = az < 10 ? 1 : az > 26 ? 0 : 0.5 * (1 + Math.cos(Math.PI * (az - 10) / 16));
-      const w = wa * wz; if (w <= 0) continue;
-      const kk = 1 + (ks[k] - 1) * w;
-      shift += ad <= h ? d * (kk - 1) : Math.sign(d) * h * (kk - 1) * (1 - (ad - h) / 7);
+      const Wl = G.walls[k]; if (y < Wl[0][0] - 40 || y > Wl[Wl.length - 1][0] + 40) continue;
+      let i = 0; while (i < Wl.length - 2 && Wl[i + 1][0] < y) i++;
+      const a = Wl[i], b = Wl[i + 1], t = Math.max(0, Math.min(1, (y - a[0]) / (b[0] - a[0])));
+      const mid = a[1] + (b[1] - a[1]) * t, h = a[2] + (b[2] - a[2]) * t, d = x - mid, ad = Math.abs(d), m = 30;
+      if (ad > h + m) continue;
+      let wa = 1; if (y < lo) wa = Math.max(0, 1 - (lo - y) / 90); else if (y > hi) wa = Math.max(0, 1 - (y - hi) / 90);
+      if (wa <= 0) continue;
+      const kk = 1 + (ks[k] - 1) * wa;
+      shift += ad <= h ? d * (kk - 1) : Math.sign(d) * h * (kk - 1) * (1 - (ad - h) / m);
     }
-    return [x + shift, y, z];
+    return [x + shift, y];
   };
 }
 function makeView(stage) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); renderer.setClearColor(0xffffff, 0);
-  renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.0; renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.localClippingEnabled = true;
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); renderer.setClearColor(0xffffff, 0); renderer.outputColorSpace = THREE.SRGBColorSpace;
   stage.prepend(renderer.domElement);
-  const scene = new THREE.Scene(), pm = new THREE.PMREMGenerator(renderer);
-  scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.55;
-  const cam = new THREE.PerspectiveCamera(22, 1, 10, 3000);
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x8a5a55, 0.6));
-  const key = new THREE.DirectionalLight(0xffffff, 2.4); key.position.set(-140, 190, 240); key.castShadow = true;
-  key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -130, right: 130, top: 150, bottom: -130, near: 10, far: 800 }); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.5; scene.add(key);
-  const fill = new THREE.DirectionalLight(0xfff0ee, 0.7); fill.position.set(190, -40, 160); scene.add(fill);
-  const rim = new THREE.DirectionalLight(0xffffff, 0.9); rim.position.set(60, 160, -220); scene.add(rim);
-  const clip = new THREE.Plane(new THREE.Vector3(0, 0, -1), 0), ust = new THREE.Plane(new THREE.Vector3(0, 1, 0), -64), tepe = new THREE.Plane(new THREE.Vector3(0, -1, 0), 93);
-  const cn = D.aorta.cut.n, cp = D.aorta.cut.p, aoClip = new THREE.Plane(new THREE.Vector3(-cn[0], -cn[1], -cn[2]), cn[0] * cp[0] + cn[1] * cp[1] + cn[2] * cp[2]);
-  const phys = (o) => new THREE.MeshPhysicalMaterial(Object.assign({ roughness: 0.34, clearcoat: 0.75, clearcoatRoughness: 0.25 }, o));
-  const wallMat = phys({ color: 0xffffff, vertexColors: true, roughness: 0.38, sheen: 0.35, sheenColor: new THREE.Color(0xff8a7a), sheenRoughness: 0.5, normalMap: TRAB, normalScale: new THREE.Vector2(1.0, 1.0), side: THREE.DoubleSide, clippingPlanes: [clip] });
-  wallMat.onBeforeCompile = (sh) => {   // trabekül dokusu ve gölgesi yalnız boşlukların iç yüzeyinde
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float endo;\nvarying float vEndo;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvEndo = endo;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vEndo;')
-      .replace('#include <normal_fragment_maps>', THREE.ShaderChunk.normal_fragment_maps.replace('mapN.xy *= normalScale;', 'mapN.xy *= normalScale * vEndo;\n\tdiffuseColor.rgb *= mix(1.0, 0.5 + 0.5 * pow(clamp(mapN.z, 0.0, 1.0), 2.0), vEndo);'))
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n\troughnessFactor = mix(roughnessFactor, 0.62, vEndo);')
-      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n\tmaterial.clearcoat *= 1.0 - 0.8 * vEndo;');
-  };
-  const mats = { wall: wallMat,
-    coronary: phys({ color: 0xc22a20, clippingPlanes: [clip] }),
-    papillary: phys({ color: 0xb4302a, roughness: 0.4, clippingPlanes: [clip] }),
-    mitral: phys({ color: 0xf4efe9, roughness: 0.42, clearcoat: 0.5, sheen: 0.5, sheenColor: new THREE.Color(0xffffff), side: THREE.DoubleSide, clippingPlanes: [clip] }),
-    tricuspid: phys({ color: 0xf4efe9, roughness: 0.42, clearcoat: 0.5, sheen: 0.5, sheenColor: new THREE.Color(0xffffff), side: THREE.DoubleSide, clippingPlanes: [clip] }),
-    chordae: phys({ color: 0xf6f2ec, roughness: 0.4, clearcoat: 0.3, clippingPlanes: [clip] }),
-    svc: phys({ color: 0x2b47b4, side: THREE.DoubleSide, clippingPlanes: [ust, tepe] }),
-    pv: phys({ color: 0xbb231b, side: THREE.DoubleSide, clippingPlanes: [clip] }),
-    aorta: phys({ color: 0xc8261e, roughness: 0.3, clearcoat: 0.8, clippingPlanes: [aoClip] }),
-    intima: phys({ color: 0xc0372f, roughness: 0.32, side: THREE.BackSide, clippingPlanes: [aoClip] }),
-    cap: phys({ map: TEX, roughness: 0.55, clearcoat: 0.3, clearcoatRoughness: 0.45, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }) };
-  const M = {}, C = (h) => new THREE.Color(h), DIS = C('#B3231C'), ICL = [null, C('#8A1C19'), C('#8E1F1C'), C('#8A1C19'), C('#6E3B8C')];
-  for (const n of Object.keys(mats)) {
-    if (n === 'intima') continue;
-    const src = n === 'aorta' ? D.aorta : D.meshes[n]; if (!src) continue;
-    const v = dec(src.v, Float32Array), f = dec(src.f, src.f16 ? Uint16Array : Uint32Array), g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(v.slice(), 3)); g.setIndex(new THREE.BufferAttribute(f, 1)); g.userData.orig = v;
-    const nv = v.length / 3;
-    if (n === 'cap' || n === 'wall') {   // düzlemsel doku koordinatları
-      const uv = new Float32Array(nv * 2), U = n === 'cap' ? [-58, -64, 106, 148] : [0, 0, 55, 55];
-      for (let i = 0; i < nv; i++) { uv[2 * i] = (v[3 * i] - U[0]) / U[2]; uv[2 * i + 1] = (v[3 * i + 1] - U[1]) / U[3]; }
-      g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-    }
-    if (n === 'wall') {   // dış yüzey parlak kırmızı; boşluk içleri koyu, sağ atriyum mora çalan
-      const reg = dec(src.reg, Uint8Array), w = dec(src.w, Uint8Array), col = new Float32Array(nv * 3), endo = new Float32Array(nv), t = new THREE.Color();
-      for (let i = 0; i < nv; i++) { const a = w[i] / 255; t.copy(DIS); if (reg[i]) t.lerp(ICL[reg[i]], a); col[3 * i] = t.r; col[3 * i + 1] = t.g; col[3 * i + 2] = t.b; endo[i] = a; }
-      g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('endo', new THREE.BufferAttribute(endo, 1));
-    }
-    g.computeVertexNormals();
-    const mesh = new THREE.Mesh(g, mats[n]); mesh.castShadow = n !== 'cap'; mesh.receiveShadow = true; scene.add(mesh); M[n] = mesh;
-    if (n === 'aorta') { const inner = new THREE.Mesh(g, mats.intima); inner.receiveShadow = true; scene.add(inner); }
+  const scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(-PAD, G.W + PAD, PAD, -(G.H + PAD), -10, 10);
+  const NX = 110, NY = 150, N = (NX + 1) * (NY + 1), pos = new Float32Array(N * 3), uv = new Float32Array(N * 2), orig = new Float32Array(N * 2), idx = [];
+  for (let j = 0, n = 0; j <= NY; j++) for (let i = 0; i <= NX; i++, n++) {
+    orig[2 * n] = G.W * i / NX; orig[2 * n + 1] = G.H * j / NY; uv[2 * n] = i / NX; uv[2 * n + 1] = 1 - j / NY;
   }
+  for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { const a = j * (NX + 1) + i, b = a + 1, c = a + NX + 1, d = c + 1; idx.push(a, c, b, b, c, d); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(idx); g.userData.orig = orig;
+  const mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: TEX, side: THREE.DoubleSide })); mesh.frustumCulled = false; scene.add(mesh);
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('aria-hidden', 'true'); stage.appendChild(svg);
   stage.querySelector('.wait')?.remove();
-  return { renderer, scene, cam, M, svg, stage };
+  return { renderer, scene, cam, mesh, svg, stage };
 }
 const NS = 'http://www.w3.org/2000/svg';
 function el(t, a, p, text) { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (text != null) e.textContent = text; p.appendChild(e); return e; }
 const JET = 'M 0 -2 C 14 -6, 36 -24, 66 -27 C 90 -29, 104 -14, 102 2 C 100 18, 86 29, 62 26 C 36 23, 14 7, 0 2 Z';
 const DEFS = '<defs><radialGradient id="jg" cx="0.02" cy="0.5" r="1.05"><stop offset="0" stop-color="#FFF6C9"/><stop offset="0.18" stop-color="#FFD54F"/><stop offset="0.5" stop-color="#F08A2C" stop-opacity="0.92"/><stop offset="1" stop-color="#C93A22" stop-opacity="0.78"/></radialGradient><filter id="jf" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="3" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="4.5" xChannelSelector="R" yChannelSelector="G" result="d"/><feColorMatrix in="t" type="matrix" values="0 0 0 0 1  0 0 0 0 0.95  0 0 0 0 0.75  0 0 0 0.8 -0.42" result="sp"/><feComposite in="sp" in2="d" operator="in" result="spi"/><feMerge><feMergeNode in="d"/><feMergeNode in="spi"/></feMerge></filter></defs>';
 
+
 function draw() {
   const c = read();
   const laK = LAKEY[c.laTip], eeK = EEKEY[c.eeTip];
   const CHV = { lv: ['lvd', c.lvd], la: [laK, c.la], ra: ['ra', c.ra], rv: ['rv', c.rv] };
-  const S = { lv: olcek('lvd', c.lvd), la: olcek(laK, c.la), ra: olcek('ra', c.ra), rv: olcek('rv', c.rv) };
-  const mm0 = D.mmode, b0 = { rvw: mm0.rvw[1] - mm0.rvw[0], ivs: mm0.ivs[1] - mm0.ivs[0], pw: mm0.pw[1] - mm0.pw[0] };
-  const K = {}; for (const w of ['rvw', 'ivs', 'pw']) K[w] = c[w] == null ? 1 : Math.max(0.3, c[w] / b0[w]);
-  const dil = dilate(S), th = thick(D.walls, K, [-36, 14]);
-  const f = (x, y, z) => { const a = dil(x, y, z); return th(a[0], a[1], a[2]); };
-  const AO = D.aorta, AS = AO.sites, kRoot = c.aos == null ? 1 : c.aos / AS.root.d, kAsc = c.aoa == null ? 1 : c.aoa / AS.asc.d;
-  const ctr = AO._c || (AO._c = dec(AO.ctr, Float32Array)), rw = AO._r || (AO._r = dec(AO.rootw, Float32Array)), aw = AO._a || (AO._a = dec(AO.ascw, Float32Array));
-  for (const n in V.M) {
-    const g = V.M[n].geometry, o = g.userData.orig, p = g.attributes.position.array;
-    for (let i = 0, j = 0; i < o.length; i += 3, j++) {
-      let r;
-      if (n === 'aorta') { const kk = rw[j] * (kRoot - 1) + aw[j] * (kAsc - 1); r = [o[i] + (o[i] - ctr[i]) * kk, o[i + 1] + (o[i + 1] - ctr[i + 1]) * kk, o[i + 2] + (o[i + 2] - ctr[i + 2]) * kk]; }
-      else { r = f(o[i], o[i + 1], o[i + 2]); if (n === 'cap') r[2] = 0; }
-      p[i] = r[0]; p[i + 1] = r[1]; p[i + 2] = r[2];
-    }
-    g.attributes.position.needsUpdate = true; if (n !== 'cap') g.computeVertexNormals();
-  }
+  const NAT = 0.93, S = {}; for (const ch of ['lv', 'la', 'ra', 'rv']) S[ch] = olcek(CHV[ch][0], CHV[ch][1]) / NAT;   // resim referans aralığının ortasını gösterir
+  const ORTA = { ivs: X(8, 7.5), pw: X(8, 7.5), rvw: 3, aos: X(34, 30), aoa: X(30, 27) }, cl = (v, a, b) => Math.max(a, Math.min(b, v));
+  const K = {}; for (const w of ['rvw', 'ivs', 'pw']) K[w] = c[w] == null ? 1 : cl(c[w] / ORTA[w], 0.55, 1.9);
+  const kRoot = c.aos == null ? 1 : cl(c.aos / ORTA.aos, 0.7, 1.6), kAsc = c.aoa == null ? 1 : cl(c.aoa / ORTA.aoa, 0.7, 1.6);
+  const th = thick(K), warp = (SS) => { const dl = dilate([...['lv', 'la', 'ra', 'rv'].map((q) => [G.ch[q].c, G.ch[q].r, SS[q]]), [G.ao.root.c, G.ao.root.r, kRoot], [G.ao.asc.c, G.ao.asc.r, kAsc]]); return (x, y) => { const a = dl(x, y); return th(a[0], a[1]); }; };
+  const f = warp(S);
+  { const gm = V.mesh.geometry, o = gm.userData.orig, p = gm.attributes.position.array;
+    for (let n = 0; n < o.length / 2; n++) { const r = f(o[2 * n], o[2 * n + 1]); p[3 * n] = r[0]; p[3 * n + 1] = -r[1]; p[3 * n + 2] = 0; }
+    gm.attributes.position.needsUpdate = true; }
   const w = V.stage.clientWidth, h = V.stage.clientHeight; if (!w || !h) return;
-  V.renderer.setSize(w, h, false); V.cam.aspect = w / h;
-  { // hastanın sağından ve biraz aşağıdan bakılır; kesitin önündeki aorta sağ atriyumu örtmez
-    const yaw = -22 * Math.PI / 180, pit = -6 * Math.PI / 180, dist = 485, tx = -1, ty = 21;
-    V.cam.position.set(tx + dist * Math.sin(yaw) * Math.cos(pit), ty + dist * Math.sin(pit), dist * Math.cos(yaw) * Math.cos(pit)); V.cam.lookAt(tx, ty, 0);
-  }
-  V.cam.updateProjectionMatrix(); V.cam.updateMatrixWorld();
-  V.renderer.render(V.scene, V.cam);
-  const v3 = new THREE.Vector3(), px = (x, y, z = 0) => { v3.set(x, y, z).project(V.cam); return [(v3.x + 1) / 2 * w, (1 - v3.y) / 2 * h]; };
+  V.renderer.setSize(w, h, false); V.renderer.render(V.scene, V.cam);
+  const sx = w / (G.W + 2 * PAD), sy = h / (G.H + 2 * PAD), px = (x, y) => [(x + PAD) * sx, (y + PAD) * sy];
   const k = Math.min(1.1, w / 560), svg = V.svg; svg.setAttribute('viewBox', `0 0 ${w} ${h}`); svg.innerHTML = DEFS;
-  const path = (pts, ff, close = true) => pts.map((q, i) => { const r = ff ? ff(q[0], q[1], 0) : [q[0], q[1]]; const s2 = px(r[0], r[1]); return (i ? 'L' : 'M') + s2[0].toFixed(1) + ' ' + s2[1].toFixed(1); }).join(' ') + (close ? ' Z' : '');
-  let gm = svg, rimD = ''; { // aortanın açıldığı kenar ve kesit çizimlerini aortanın arkasında tutan maske
-    const g = V.M.aorta.geometry, P = g.attributes.position.array, F = g.index.array, cn = D.aorta.cut.n, cp = D.aorta.cut.p, cc = cn[0] * cp[0] + cn[1] * cp[1] + cn[2] * cp[2];
-    const sd = new Float32Array(P.length / 3); for (let i = 0; i < sd.length; i++) sd[i] = cn[0] * P[3 * i] + cn[1] * P[3 * i + 1] + cn[2] * P[3 * i + 2] - cc;
-    const cut = (a, b) => { const t = sd[a] / (sd[a] - sd[b]); return px(P[3 * a] + (P[3 * b] - P[3 * a]) * t, P[3 * a + 1] + (P[3 * b + 1] - P[3 * a + 1]) * t, P[3 * a + 2] + (P[3 * b + 2] - P[3 * a + 2]) * t); };
-    for (let i = 0; i < F.length; i += 3) {
-      const a = F[i], b = F[i + 1], e = F[i + 2], pts = [];
-      if ((sd[a] > 0) !== (sd[b] > 0)) pts.push(cut(a, b)); if ((sd[b] > 0) !== (sd[e] > 0)) pts.push(cut(b, e)); if ((sd[e] > 0) !== (sd[a] > 0)) pts.push(cut(e, a));
-      if (pts.length === 2) rimD += `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}L${pts[1][0].toFixed(1)} ${pts[1][1].toFixed(1)}`;
-    }
-    const mc = V.mc || (V.mc = document.createElement('canvas')); mc.width = w; mc.height = h;
-    const cx = mc.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h); cx.fillStyle = cx.strokeStyle = '#000'; cx.lineWidth = 1.2; cx.beginPath();
-    for (let i = 0; i < F.length; i += 3) {
-      const a = F[i], b = F[i + 1], e = F[i + 2];
-      if (Math.max(P[3 * a + 2], P[3 * b + 2], P[3 * e + 2]) <= 0 || (sd[a] > 0 && sd[b] > 0 && sd[e] > 0)) continue;
-      const q1 = px(P[3 * a], P[3 * a + 1], P[3 * a + 2]), q2 = px(P[3 * b], P[3 * b + 1], P[3 * b + 2]), q3 = px(P[3 * e], P[3 * e + 1], P[3 * e + 2]);
-      cx.moveTo(q1[0], q1[1]); cx.lineTo(q2[0], q2[1]); cx.lineTo(q3[0], q3[1]); cx.closePath();
-    }
-    cx.fill(); cx.stroke();
-    const mk = el('mask', { id: 'aom', maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: w, height: h }, svg.querySelector('defs'));
-    el('image', { href: mc.toDataURL(), x: 0, y: 0, width: w, height: h }, mk);
-    gm = el('g', { mask: 'url(#aom)' }, svg);
-  }
-  for (const ring of D.rings) el('path', { d: path(ring, f), fill: 'none', stroke: '#FFE6DE', 'stroke-opacity': 0.45, 'stroke-width': 1.1 }, gm);
-  const P2 = (x, y) => { const r3 = f(x, y, 0); return px(r3[0], r3[1]); };
   const pt = (q) => q[0].toFixed(1) + ' ' + q[1].toFixed(1);
-  // boşluklar: iç yüzey görünür kalır; ölçüm girilmişse sınır duruma göre renklenir, referans dışıysa hafifçe boyanır
+  const path = (pts, ff) => pts.map((q, i) => { const r = ff ? ff(q[0], q[1]) : q; return (i ? 'L' : 'M') + pt(px(r[0], r[1])); }).join(' ') + ' Z';
+  // boşluklar: ölçüm girilmişse sınır duruma göre renklenir, referans dışıysa hafifçe boyanır
   for (const ch of ['lv', 'la', 'rv', 'ra']) {
     if (CHV[ch][1] == null) continue;
-    const st = STC[durum(CHV[ch][0], CHV[ch][1]).s], d0 = path(D.ch[ch].poly, f);
-    if (st[1] > 0) el('path', { d: d0, fill: st[0], 'fill-opacity': st[1] }, gm);
-    el('path', { d: d0, fill: 'none', stroke: '#FFFFFF', 'stroke-opacity': 0.9, 'stroke-width': 3 * k + 3.5, 'stroke-linejoin': 'round' }, gm);
-    el('path', { d: d0, fill: 'none', stroke: st[0], 'stroke-width': 3 * k, 'stroke-linejoin': 'round' }, gm);
+    const st = STC[durum(CHV[ch][0], CHV[ch][1]).s], d0 = path(G.ch[ch].poly, f);
+    if (st[1] > 0) el('path', { d: d0, fill: st[0], 'fill-opacity': st[1] }, svg);
+    el('path', { d: d0, fill: 'none', stroke: '#FFFFFF', 'stroke-opacity': 0.9, 'stroke-width': 3 * k + 3.5, 'stroke-linejoin': 'round' }, svg);
+    el('path', { d: d0, fill: 'none', stroke: st[0], 'stroke-width': 3 * k, 'stroke-linejoin': 'round' }, svg);
   }
+  // referans üst sınırındaki boşluk: yalnız o boşluk üst sınır ölçeğinde
   for (const ch of ['lv', 'la', 'rv', 'ra']) if (CHV[ch][1] != null && CHV[ch][1] > REF[CHV[ch][0]].hi) {
-    const dd = path(D.ch[ch].poly), da = `${8 * k} ${6 * k}`;
-    el('path', { d: dd, fill: 'none', stroke: INK, 'stroke-opacity': 0.35, 'stroke-width': 2.2 * k + 1.4, 'stroke-dasharray': da, 'stroke-linecap': 'round' }, gm);
-    el('path', { d: dd, fill: 'none', stroke: '#FFFFFF', 'stroke-width': 2.2 * k, 'stroke-dasharray': da, 'stroke-linecap': 'round' }, gm);
+    const gf = warp(Object.assign({}, S, { [ch]: 1 / NAT })), dd = path(G.ch[ch].poly, gf), da = `${8 * k} ${6 * k}`;   // aynı yerde, üst sınır boyutunda
+    el('path', { d: dd, fill: 'none', stroke: INK, 'stroke-opacity': 0.35, 'stroke-width': 2.2 * k + 1.4, 'stroke-dasharray': da, 'stroke-linecap': 'round' }, svg);
+    el('path', { d: dd, fill: 'none', stroke: '#FFFFFF', 'stroke-width': 2.2 * k, 'stroke-dasharray': da, 'stroke-linecap': 'round' }, svg);
   }
   // yetersizlik jetleri
   const L = [0.01, 0.42, 0.66, 0.9, 1.12];
   for (const j of ['mr', 'tr', 'ar']) {
     const gr = c[j] == null ? 0 : Math.max(0, Math.min(4, Math.round(c[j]))); if (!gr) continue;
-    const J = D.jets[j], o = f(J[0][0], J[0][1], 0), t = f(J[1][0], J[1][1], 0), a = px(o[0], o[1]), b = px(t[0], t[1]);
+    const J = G.jets[j], o = f(J[0][0], J[0][1]), t = f(J[1][0], J[1][1]), a = px(o[0], o[1]), b = px(t[0], t[1]);
     const ang = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI, len = Math.hypot(b[0] - a[0], b[1] - a[1]) / 100 * 1.4 * L[gr];
-    const g = el('g', { transform: `translate(${a[0].toFixed(1)} ${a[1].toFixed(1)}) rotate(${ang.toFixed(1)}) scale(${len.toFixed(3)} ${((0.6 + 0.4 * L[gr]) * 1.1 * k).toFixed(3)})` }, gm);
+    const g = el('g', { transform: `translate(${a[0].toFixed(1)} ${a[1].toFixed(1)}) rotate(${ang.toFixed(1)}) scale(${len.toFixed(3)} ${((0.6 + 0.4 * L[gr]) * 1.1 * k).toFixed(3)})` }, svg);
     el('path', { d: JET, fill: 'url(#jg)', stroke: '#7A1F10', 'stroke-opacity': 0.45, 'stroke-width': 1.6, filter: 'url(#jf)' }, g);
   }
-  el('path', { d: rimD, fill: 'none', stroke: '#F3D3C4', 'stroke-width': 2.6 * k + 0.6, 'stroke-linecap': 'round' }, svg);
-  // yalnız kaliperler: duvar kalınlıkları, sol ventrikül çapı, aort kökü ve çıkan aorta
+  // kaliperler: duvar kalınlıkları, sol ventrikül çapı, aort kökü ve çıkan aorta
   const cal = (a, b, col, wdt) => {
     el('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: '#0B1D27', 'stroke-opacity': 0.7, 'stroke-width': wdt + 3, 'stroke-linecap': 'round' }, svg);
     el('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: col, 'stroke-width': wdt, 'stroke-linecap': 'round' }, svg);
   };
-  const y0 = mm0.y0;
+  const mm = G.mmode, y0 = mm.y0, P2 = (x, y) => { const r = f(x, y); return px(r[0], r[1]); };
   for (const key of ['rvw', 'ivs', 'pw']) {
     if (c[key] == null) continue;
-    const col = STC[durum(key, c[key]).s][0], a = P2(mm0[key][0], y0), b = P2(mm0[key][1], y0);
+    const col = STC[durum(key, c[key]).s][0], a = P2(mm[key][0], y0), b = P2(mm[key][1], y0);
     cal(a, b, col, 3.5 * k + 1.5);
     for (const q of [a, b]) el('line', { x1: q[0], y1: q[1] - 7 * k - 3, x2: q[0], y2: q[1] + 7 * k + 3, stroke: col, 'stroke-width': 2.5 }, svg);
   }
   if (c.lvd != null) {
-    const col = STC[durum('lvd', c.lvd).s][0], up = 9 * k + 5, a0 = P2(mm0.ivs[1] + 0.6, y0), b0 = P2(mm0.pw[0] - 0.6, y0), a = [a0[0], a0[1] - up], b = [b0[0], b0[1] - up];
+    const col = STC[durum('lvd', c.lvd).s][0], up = 9 * k + 5, a0 = P2(mm.ivs[1] + 2, y0), b0 = P2(mm.pw[0] - 2, y0), a = [a0[0], a0[1] - up], b = [b0[0], b0[1] - up];
     cal(a, b, col, 2.4 * k + 1);
     for (const q of [a, b]) el('circle', { cx: q[0], cy: q[1], r: 2.6 * k + 1.5, fill: col, stroke: '#0B1D27', 'stroke-width': 1 }, svg);
   }
-  for (const [key, val, kk, refk] of [['root', c.aos, kRoot, 'aos'], ['asc', c.aoa, kAsc, 'aoa']]) {
+  for (const [key, val, refk] of [['root', c.aos, 'aos'], ['asc', c.aoa, 'aoa']]) {
     if (val == null) continue;
-    const si = AS[key], col = STC[durum(refk, val).s][0];
-    const P = (o2) => px(si.c[0] + si.n[0] * o2, si.c[1] + si.n[1] * o2, si.c[2] + si.n[2] * o2);
-    const a = P(si.lo * kk), b = P(si.hi * kk);
+    const si = G.ao[key], col = STC[durum(refk, val).s][0], a = P2(si.lo[0], si.lo[1]), b = P2(si.hi[0], si.hi[1]), ym = (a[1] + b[1]) / 2; a[1] = b[1] = ym;
     cal(a, b, col, 3.5 * k + 1);
     for (const q of [a, b]) el('circle', { cx: q[0], cy: q[1], r: 3.5 * k + 2, fill: col, stroke: '#fff', 'stroke-width': 1.2 }, svg);
   }
@@ -446,14 +351,11 @@ function draw() {
 
 (async () => {
   try {
-    D = await getJSON('./vendor/kalp/a5c.json', 'Kalp modeli');
-    const TL = new THREE.TextureLoader();
-    TEX = TL.load('./vendor/kalp/kesit.jpg', () => schedule()); TEX.colorSpace = THREE.SRGBColorSpace; TEX.anisotropy = 8;
-    TRAB = TL.load('./vendor/kalp/trabekul.jpg', () => schedule()); TRAB.wrapS = TRAB.wrapT = THREE.RepeatWrapping; TRAB.anisotropy = 8;
-    try { V = makeView($('s5')); } catch (e) { document.querySelectorAll('.wait').forEach((w) => { w.textContent = 'Bu cihazda üç boyutlu çizim açılamadı.'; }); return; }
+    TEX = await new THREE.TextureLoader().loadAsync('./vendor/kalp/kalp.jpg'); TEX.colorSpace = THREE.SRGBColorSpace; TEX.anisotropy = 8;
+    try { V = makeView($('s5')); } catch (e) { document.querySelectorAll('.wait').forEach((w) => { w.textContent = 'Bu cihazda çizim açılamadı.'; }); return; }
     ready = true; draw();
     new ResizeObserver(() => schedule()).observe($('s5'));
-  } catch (e) { document.querySelectorAll('.wait').forEach((w) => { w.textContent = 'Kalp modeli yüklenemedi. Uygulamayı internete bağlıyken bir kez açıp yeniden deneyin.'; }); }
+  } catch (e) { document.querySelectorAll('.wait').forEach((w) => { w.textContent = 'Kalp resmi yüklenemedi. Uygulamayı internete bağlıyken bir kez açıp yeniden deneyin.'; }); }
 })();
 }
 </script>
