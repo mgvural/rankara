@@ -161,3 +161,9 @@
 - Referanslar sporcunun cinsiyetine göredir: Lang 2015 (ASE/EACVI), Lang 2006 (EAE/ASE, LA çapı), NORRE 2014 (LA alan indeksi), Rudski 2010 (RA alanı), Nagueh 2016 (E/e′). Aort aralıkları Lang 2015'teki ortalama ± 2 SS'den hesaplanmıştır.
 - Ekokardiyografi formuna LA çapı (parasternal uzun eksen), LA alanı (apikal dört boşluk) ve ondan hesaplanan LA alan indeksi ile RV diyastol sonu alanı eklendi. LA hacim indeksi girilmemişse üst sınırı aşan LA çapı ya da LA alan indeksi, ayrıca üst sınırı aşan RV diyastol sonu alanı rapor özetinde önemli bulgulara yazılır.
 - Kalp modeli BodyParts3D'den alınmıştır (© The Database Center for Life Science, CC BY 4.0); üç boyutlu çizimde three.js kullanılır. Dosyalar `vendor/kalp/` içindedir ve çevrimdışı önbelleğe alınır (yaklaşık 4 MB).
+
+## Sürüm 5.1 (21.12.2026)
+
+- Kalp görseli ders kitabı çizimi görünümüne çevrildi. Zemin beyaz; dış yüzey parlak kırmızı, kesit yüzeyi lifli açık pembe, boşlukların iç yüzeyi trabeküllü, sağ atriyum içi mora çalan renkte.
+- Mitral ve triküspit kapak yaprakları, kordalar ve papiller kaslar yeniden eklendi; kapaklar beyaz çizilir. Aorta kırmızı, üst ana toplardamar mavi; pulmoner venlerin sol atriyuma yakın kısmı görünür. Pulmoner arter aort kökü ve çıkan aorta ölçümlerini örteceği için eklenmedi.
+- Boşluk içleri görünür kalır: referans aralığındaki boşluğun yalnız sınırı renklenir, referans dışındaki boşluk hafifçe boyanır. Ölçüm girilmemiş boşluk boyanmaz.
