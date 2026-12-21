@@ -173,3 +173,10 @@
 - Kalp görselinde üç boyutlu model yerine seçilen kalp çizimi kullanılıyor. Çizimdeki İngilizce yazılar ve gösterge çizgileri çıkarıldı, çizimin kendisi değiştirilmedi.
 - Ölçümler girildiğinde çizim yerinde esnetilir: genişleyen boşluk büyür, kalınlaşan duvar kalınlaşır, genişleyen aort kökü ve çıkan aorta büyür. Ölçüm girilmezse çizim olduğu gibi görünür; çizim referans aralığının ortasını temsil eder.
 - Boşluk sınırları, referans üst sınırı çizgisi, duvar ve aort kaliperleri ve yetersizlik jetleri çizimin üzerine çizilir. Üç boyutlu model dosyaları kaldırıldı; çevrimdışı önbellek yaklaşık 0,9 MB'a indi.
+
+## Sürüm 5.3 (21.12.2026)
+
+- Kalp görseli hareketli: çizim diyastol sonu ile sistol sonu arasında bir kalp döngüsü boyunca oynatılır. "Hareketli", "Diyastol sonu" ve "Sistol sonu" düğmeleriyle hareket durdurulup iki kare ayrı ayrı gösterilebilir.
+- Sistolde sol ventrikül ejeksiyon fraksiyonuna göre daralır, taban apekse doğru iner, duvarlar duvar alanı korunarak kalınlaşır. Sağ ventrikülde triküspit halkası TAPSE kadar iner, serbest duvar FAC'a göre içe hareket eder. Girilmeyen değer yerine Lang 2015 ortalaması kullanılır (ejeksiyon fraksiyonu erkekte %62, kadında %64; TAPSE 24 mm; FAC %49) ve bu, görselin altında yazılır.
+- Mitral ve triküspit yetersizlik jetleri sistolde, aort yetersizliği jeti diyastolde görünür. Referans üst sınırı çizgisi ve sol ventrikül diyastol sonu çapı kaliperi diyastol sonunda görünür.
+- Cihazda hareketi azaltma ayarı açıksa görsel diyastol sonunda durur.

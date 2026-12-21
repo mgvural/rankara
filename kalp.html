@@ -45,6 +45,10 @@ input,select{width:100%;min-height:44px;border-radius:6px;border:1px solid var(-
 .kapak span{color:var(--soft)}
 .stage canvas,.stage svg{position:absolute;inset:0;width:100%;height:100%}
 .wait{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft);font-size:15px;text-align:center;padding:0 12px}
+.hareket{display:flex;justify-content:center;gap:0;margin:14px auto 0;border:1px solid var(--line);border-radius:10px;overflow:hidden;width:max-content;max-width:100%}
+.hareket button{min-height:44px;padding:0 16px;border:0;border-right:1px solid var(--line);background:#FFFFFF;color:var(--ink);font:600 14px Inter,Arial,sans-serif;cursor:pointer}
+.hareket button:last-child{border-right:0}
+.hareket button[aria-pressed="true"]{background:var(--ink);color:#FFFFFF}
 .legend{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center;font-size:13px;color:var(--soft);margin-top:14px}
 .legend i{display:inline-block;width:16px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
 .islev{margin-top:22px}
@@ -93,6 +97,8 @@ input,select{width:100%;min-height:44px;border-radius:6px;border:1px solid var(-
 <section class="view" aria-label="Kalp kesiti">
 <h3>Kalp kesiti</h3><p>Solda sağ kalp ve aorta, sağda sol kalp ölçümleri; işlev ölçümleri kalbin altında.</p>
 <div class="model"><div class="yan" id="sagYan"></div><div class="stage" id="s5"><div class="wait">Kalp resmi yükleniyor…</div></div><div class="yan" id="solYan"></div></div>
+<div class="hareket" id="hareket" role="group" aria-label="Kalbin hareketi"><button type="button" data-m="oynat" aria-pressed="true">Hareketli</button><button type="button" data-m="ed" aria-pressed="false">Diyastol sonu</button><button type="button" data-m="es" aria-pressed="false">Sistol sonu</button></div>
+<p class="note" id="hareketNot" style="text-align:center;margin-top:8px"></p>
 <div class="legend"><span><i style="background:var(--ok)"></i>Referans aralığında</span><span><i style="background:var(--out)"></i>Referans dışında</span><span><i style="background:var(--far)"></i>Belirgin dışında</span><span><i style="height:5px;background:repeating-linear-gradient(90deg,#FFFFFF 0 5px,#0F2A3A 5px 9px);box-shadow:0 0 0 1px #0F2A3A"></i>Referans üst sınırı</span></div>
 <p class="note" style="text-align:center;margin-top:8px">* Sol ventrikül arka duvarı bu kesitte görülmez; ölçümü sol ventrikül yan duvarı üzerinde gösterilmiştir.</p>
 <div class="islev"><h3>İşlev</h3><div class="kartlar" id="islev"></div></div>
@@ -193,27 +199,29 @@ new ResizeObserver(fit).observe(document.body);
 const OK = '#22B3AC', OUT = '#F39A3C', FAR = '#E03A2F', INK = '#0F2A3A', SOFT = '#4A5568', STC = { 0: [OK, 0], 1: [OUT, 0.16], 2: [FAR, 0.22], n: [SOFT, 0] }, TXT = { 0: '#17807B', 1: '#B5561A', 2: '#A01818', n: '#4A5568' };
 
 /* Kalp resmi: SPORIUM'a verilen çizim (yazıları ve gösterge çizgileri çıkarıldı). Ölçüme göre resmin kendisi esnetilir.
-   G: resim koordinatlarında (piksel) boşluk sınırları, merkez ve yarıçaplar, duvar örnekleri, ölçüm çizgisi, aort ve jet yerleri. */
-const G = {"W":830,"H":1130,"mmode":{"y0":760,"rvw":[89.0,143.0],"ivs":[453.55999999999995,528.1276595744681],"pw":[722.8333333333334,805.0]},"walls":{"rvw":[[630,78.5,21.5],[645,86.6,24.6],[660,94.9,21.9],[675,98.2,21.2],[690,99.5,22.5],[705,101.6,24.6],[720,105.3,25.3],[735,108.6,26.6],[750,111.4,28.4],[765,116.1,29.1],[780,120.8,30.8],[795,126.8,31.8],[810,133.3,33.3],[825,140.8,34.8],[840,147.8,38.8],[855,158.6,40.6],[870,170.4,44.4],[885,183.9,47.9],[900,198.8,53.8]],"ivs":[[630,447.4,20.8],[645,450.9,21.3],[660,455.1,22.5],[675,460.4,24.8],[690,465.7,27.1],[705,471.0,29.4],[720,476.4,31.6],[735,481.8,33.7],[750,487.2,35.8],[765,492.7,38.0],[780,498.3,40.0],[795,504.0,42.0],[810,509.8,44.2],[825,515.7,46.3],[840,521.6,48.4],[855,527.6,50.4],[870,533.5,52.4],[885,539.4,54.4],[900,545.4,56.5]],"pw":[[630,747.5,39.5],[645,750.1,39.9],[660,753.8,41.2],[675,756.4,41.6],[690,758.5,41.5],[705,760.2,41.8],[720,762.5,42.5],[735,763.8,42.2],[750,765.5,42.5],[765,765.4,42.6],[780,765.8,43.2],[795,766.1,43.9],[810,766.0,44.0],[825,765.2,44.8],[840,763.5,44.5],[855,762.8,45.2],[870,760.5,45.5],[885,758.5,46.5],[900,756.0,47.0]]},"ch":{"ra":{"c":[165.9,461.4],"r":114.3,"poly":[[170.2,330.1],[141.6,336.7],[117.7,353.0],[98.5,377.1],[85.9,406.1],[80.0,440.4],[78.0,480.0],[80.0,519.5],[87.8,553.7],[101.4,582.8],[116.1,600.2],[148.6,586.3],[237.1,552.8],[244.2,538.6],[252.1,509.3],[256.0,469.9],[255.0,430.3],[250.1,390.9],[240.5,364.1],[222.6,345.3],[198.8,333.9]]},"la":{"c":[572.2,416.7],"r":95.8,"poly":[[485.4,352.6],[478.0,375.5],[480.0,409.3],[491.7,448.5],[508.2,482.4],[526.4,496.1],[560.0,498.0],[658.1,493.1],[670.7,478.8],[666.1,450.8],[644.3,371.6],[627.3,343.2],[599.2,332.0],[550.3,331.0],[506.5,338.8]]},"lv":{"c":[615.3,705.2],"r":156.9,"poly":[[464.4,601.0],[478.8,653.5],[549.5,793.1],[607.4,902.0],[624.0,927.3],[643.6,943.1],[669.2,945.9],[694.7,932.2],[704.1,904.0],[713.0,859.4],[718.0,809.8],[719.0,750.2],[713.0,690.5],[696.1,576.3],[671.6,530.1],[653.0,504.1],[561.2,509.9],[538.5,522.6],[528.6,561.7],[507.8,590.9],[505.0,592.0],[471.9,592.0]]},"rv":{"c":[321.0,749.8],"r":194.4,"poly":[[106.6,632.1],[118.7,648.6],[125.9,689.1],[135.8,723.9],[146.8,758.6],[159.6,788.3],[175.4,817.9],[197.0,847.4],[220.7,870.0],[244.3,890.7],[299.9,922.5],[386.7,966.4],[439.4,989.2],[465.0,997.1],[490.2,1002.0],[503.7,1000.5],[500.0,960.7],[450.1,762.9],[419.1,612.8],[414.0,580.2],[417.7,518.5],[369.6,512.0],[316.1,509.1],[295.1,522.7],[268.1,578.4],[231.2,588.8],[151.3,617.8]]}},"ao":{"root":{"c":[254,322],"r":55,"lo":[203,322],"hi":[305,322]},"asc":{"c":[265,225],"r":72,"lo":[199,232],"hi":[331,232]}},"jets":{"mr":[[605,503],[572.2,416.7]],"tr":[[198,583],[165.9,461.4]],"ar":[[482,566],[615.3,705.2]]}};
-const PAD = 60;
-let V, TEX, ready = false, timer = 0;
+   G: resim koordinatlarında (piksel) boşluk sınırları, merkez ve yarıçaplar, duvar örnekleri, ölçüm çizgisi, aort ve jet yerleri,
+   sistol için iki ventrikülün uzun eksen profilleri ([t, eksi taraf boşluk yarı genişliği, duvar, artı taraf boşluk, duvar]). */
+const G = {"W":830,"H":1130,"mmode":{"y0":760,"rvw":[89.0,143.0],"ivs":[453.55999999999995,528.1276595744681],"pw":[722.8333333333334,805.0]},"walls":{"rvw":[[630,78.5,21.5],[645,86.6,24.6],[660,94.9,21.9],[675,98.2,21.2],[690,99.5,22.5],[705,101.6,24.6],[720,105.3,25.3],[735,108.6,26.6],[750,111.4,28.4],[765,116.1,29.1],[780,120.8,30.8],[795,126.8,31.8],[810,133.3,33.3],[825,140.8,34.8],[840,147.8,38.8],[855,158.6,40.6],[870,170.4,44.4],[885,183.9,47.9],[900,198.8,53.8]],"ivs":[[630,447.4,20.8],[645,450.9,21.3],[660,455.1,22.5],[675,460.4,24.8],[690,465.7,27.1],[705,471.0,29.4],[720,476.4,31.6],[735,481.8,33.7],[750,487.2,35.8],[765,492.7,38.0],[780,498.3,40.0],[795,504.0,42.0],[810,509.8,44.2],[825,515.7,46.3],[840,521.6,48.4],[855,527.6,50.4],[870,533.5,52.4],[885,539.4,54.4],[900,545.4,56.5]],"pw":[[630,747.5,39.5],[645,750.1,39.9],[660,753.8,41.2],[675,756.4,41.6],[690,758.5,41.5],[705,760.2,41.8],[720,762.5,42.5],[735,763.8,42.2],[750,765.5,42.5],[765,765.4,42.6],[780,765.8,43.2],[795,766.1,43.9],[810,766.0,44.0],[825,765.2,44.8],[840,763.5,44.5],[855,762.8,45.2],[870,760.5,45.5],[885,758.5,46.5],[900,756.0,47.0]]},"ch":{"ra":{"c":[165.9,461.4],"r":114.3,"poly":[[170.2,330.1],[141.6,336.7],[117.7,353.0],[98.5,377.1],[85.9,406.1],[80.0,440.4],[78.0,480.0],[80.0,519.5],[87.8,553.7],[101.4,582.8],[116.1,600.2],[148.6,586.3],[237.1,552.8],[244.2,538.6],[252.1,509.3],[256.0,469.9],[255.0,430.3],[250.1,390.9],[240.5,364.1],[222.6,345.3],[198.8,333.9]]},"la":{"c":[572.2,416.7],"r":95.8,"poly":[[485.4,352.6],[478.0,375.5],[480.0,409.3],[491.7,448.5],[508.2,482.4],[526.4,496.1],[560.0,498.0],[658.1,493.1],[670.7,478.8],[666.1,450.8],[644.3,371.6],[627.3,343.2],[599.2,332.0],[550.3,331.0],[506.5,338.8]]},"lv":{"c":[615.3,705.2],"r":156.9,"poly":[[464.4,601.0],[478.8,653.5],[549.5,793.1],[607.4,902.0],[624.0,927.3],[643.6,943.1],[669.2,945.9],[694.7,932.2],[704.1,904.0],[713.0,859.4],[718.0,809.8],[719.0,750.2],[713.0,690.5],[696.1,576.3],[671.6,530.1],[653.0,504.1],[561.2,509.9],[538.5,522.6],[528.6,561.7],[507.8,590.9],[505.0,592.0],[471.9,592.0]]},"rv":{"c":[321.0,749.8],"r":194.4,"poly":[[106.6,632.1],[118.7,648.6],[125.9,689.1],[135.8,723.9],[146.8,758.6],[159.6,788.3],[175.4,817.9],[197.0,847.4],[220.7,870.0],[244.3,890.7],[299.9,922.5],[386.7,966.4],[439.4,989.2],[465.0,997.1],[490.2,1002.0],[503.7,1000.5],[500.0,960.7],[450.1,762.9],[419.1,612.8],[414.0,580.2],[417.7,518.5],[369.6,512.0],[316.1,509.1],[295.1,522.7],[268.1,578.4],[231.2,588.8],[151.3,617.8]]}},"ao":{"root":{"c":[254,322],"r":55,"lo":[203,322],"hi":[305,322]},"asc":{"c":[265,225],"r":72,"lo":[199,232],"hi":[331,232]}},"jets":{"mr":[[605,503],[572.2,416.7]],"tr":[[198,583],[165.9,461.4]],"ar":[[482,566],[615.3,705.2]]},"sys":{"lv":{"A":[660.0,950.0],"u":[-0.12212,-0.99252],"L":450.4,"prof":[[0.0,0.0,156.0,13.1,124.0],[15.0,27.0,129.0,41.8,101.0],[30.0,38.9,119.0,48.9,98.0],[45.0,46.3,114.0,55.2,96.0],[60.0,52.9,109.0,60.2,94.0],[75.0,58.6,105.0,65.1,93.0],[90.0,64.4,101.0,69.3,91.0],[105.0,70.1,98.0,72.7,91.0],[120.0,75.8,94.0,76.1,90.0],[135.0,81.6,90.0,79.1,89.0],[150.0,87.4,86.0,81.2,87.0],[165.0,93.2,83.0,83.3,86.0],[180.0,98.7,79.0,85.4,86.0],[195.0,104.2,75.0,87.0,84.0],[210.0,109.6,71.0,87.4,85.0],[225.0,115.0,67.0,87.7,83.0],[240.0,120.3,63.0,88.1,83.0],[255.0,125.7,59.0,88.2,82.0],[270.0,131.0,55.0,87.8,81.0],[285.0,136.5,51.0,87.4,81.0],[300.0,142.0,47.0,87.0,78.0],[315.0,147.4,42.0,86.6,75.0],[330.0,149.7,41.0,86.3,74.0],[345.0,151.9,40.0,86.0,70.0],[360.0,154.1,39.0,85.7,66.0],[375.0,152.4,41.0,82.5,65.0],[390.0,98.8,95.0,76.8,65.0],[405.0,85.8,107.0,71.0,68.0],[420.0,80.0,110.0,64.8,65.0],[435.0,74.3,114.0,56.6,66.0],[450.0,52.1,133.0,14.7,101.0]]},"rv":{"A":[492.0,1004.0],"u":[-0.60687,-0.7948],"L":510.8,"prof":[[0.0,3.1,104.0,18.8,130.0],[15.0,16.5,101.0,28.3,122.0],[30.0,28.0,96.0,37.2,115.0],[45.0,38.2,96.0,43.7,111.0],[60.0,46.8,95.0,50.2,107.0],[75.0,55.1,96.0,56.6,103.0],[90.0,63.3,96.0,62.9,99.0],[105.0,70.5,95.0,69.2,95.0],[120.0,77.6,96.0,75.5,92.0],[135.0,85.0,95.0,81.8,88.0],[150.0,92.3,95.0,88.1,84.0],[165.0,99.7,94.0,94.4,81.0],[180.0,107.0,90.0,101.0,77.0],[195.0,113.3,89.0,107.6,73.0],[210.0,119.6,85.0,114.3,69.0],[225.0,126.0,83.0,121.1,65.0],[240.0,132.1,79.0,128.1,61.0],[255.0,135.2,77.0,135.1,57.0],[270.0,138.2,74.0,142.3,52.0],[285.0,140.6,74.0,149.6,48.0],[300.0,142.9,69.0,156.9,46.0],[315.0,143.2,67.0,164.3,45.0],[330.0,142.9,66.0,171.6,43.0],[345.0,141.9,65.0,178.9,131.0],[360.0,139.5,65.0,186.6,259.0],[375.0,136.9,63.0,194.8,259.0],[390.0,133.2,61.0,205.3,259.0],[405.0,129.5,61.0,218.0,259.0],[420.0,124.1,60.0,231.1,259.0],[435.0,118.7,59.0,237.3,259.0],[450.0,113.0,58.0,222.3,259.0],[465.0,107.1,54.0,207.3,259.0],[480.0,100.5,53.0,190.3,54.0],[495.0,92.7,52.0,172.7,17.0],[510.0,84.9,48.0,0.0,0.0]],"tLat":535.1}},"pxmm":194.7};
+const PAD = 60, PERIOD = 1150;
+let V, TEX, ready = false, timer = 0, MOD = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'ed' : 'oynat', raf = 0, t0 = performance.now(), FAZ = 0;
 function schedule() { clearTimeout(timer); timer = setTimeout(() => ready && draw(), 60); }
+const lerp = (a, b, t) => a + (b - a) * t, cosF = (e, F) => (e >= F ? 0 : e <= 0 ? 1 : 0.5 * (1 + Math.cos(Math.PI * e / F)));
 // genişleme: merkezin çevresi ölçekle büyür, dışı düzgünce itilir
 function dilate(list) {
   return (x, y) => {
     let dx = 0, dy = 0;
     for (const [c, Rc, s] of list) {
       if (Math.abs(s - 1) < 1e-4) continue;
-      const ex = x - c[0], ey = y - c[1], r = Math.hypot(ex, ey) || 1e-6, band = Rc * 1.1, fall = 0.9 * Rc;
-      let w = 1; if (r > band) { const t = (r - band) / fall; w = t >= 1 ? 0 : 0.5 * (1 + Math.cos(Math.PI * t)); }
+      const ex = x - c[0], ey = y - c[1], r = Math.hypot(ex, ey) || 1e-6, band = Rc * 1.1;
+      const w = r > band ? cosF((r - band) / (0.9 * Rc), 1) : 1;
       if (w <= 0) continue;
       const mag = (s - 1) * Math.min(r, Rc) * w / r; dx += mag * ex; dy += mag * ey;
     }
     return [x + dx, y + dy];
   };
 }
-// duvar kalınlığı: örnekler [y, orta x, yarı kalınlık]; kalınlık yatay yöndedir, ölçüm çizgisinin çevresinde etkili
-function thick(ks) {
+// duvar kalınlığı: dokunun kendi yerine göre yatay itme (örnekler [y, orta x, yarı kalınlık]); kat: sistolde kalınlaşma çarpanı
+function thickD(ks, kat) {
   const list = Object.keys(ks).filter((k) => Math.abs(ks[k] - 1) > 1e-3), lo = G.mmode.y0 - 110, hi = G.mmode.y0 + 110;
   return (x, y) => {
     let shift = 0;
@@ -223,12 +231,31 @@ function thick(ks) {
       const a = Wl[i], b = Wl[i + 1], t = Math.max(0, Math.min(1, (y - a[0]) / (b[0] - a[0])));
       const mid = a[1] + (b[1] - a[1]) * t, h = a[2] + (b[2] - a[2]) * t, d = x - mid, ad = Math.abs(d), m = 30;
       if (ad > h + m) continue;
-      let wa = 1; if (y < lo) wa = Math.max(0, 1 - (lo - y) / 90); else if (y > hi) wa = Math.max(0, 1 - (y - hi) / 90);
+      const wa = y < lo ? Math.max(0, 1 - (lo - y) / 90) : y > hi ? Math.max(0, 1 - (y - hi) / 90) : 1;
       if (wa <= 0) continue;
-      const kk = 1 + (ks[k] - 1) * wa;
-      shift += ad <= h ? d * (kk - 1) : Math.sign(d) * h * (kk - 1) * (1 - (ad - h) / m);
+      const kk = 1 + (ks[k] - 1) * wa, z = kat ? kat[k] : 1;
+      shift += z * (ad <= h ? d * (kk - 1) : Math.sign(d) * h * (kk - 1) * (1 - (ad - h) / m));
     }
-    return [x + shift, y];
+    return shift;
+  };
+}
+// sistol: uzun eksende tabandan apekse kısalma (apeks sabit), eksene dik yönde boşluk daralması; duvar alanı korunarak kalınlaşır
+function eksen(ax, Lr, Rr, rad, lonPos, ust) {
+  const A = ax.A, u = ax.u, n = [-u[1], u[0]], L = ax.L, P = ax.prof, st = P[1][0] - P[0][0];
+  return (x, y) => {
+    const vx = x - A[0], vy = y - A[1], t = vx * u[0] + vy * u[1], q = vx * n[0] + vy * n[1];
+    const tt = Math.max(0, Math.min(L, t)), i = Math.min(P.length - 2, Math.floor(tt / st)), f = Math.min(1, (tt - P[i][0]) / st);
+    const s = q < 0 ? 0 : 1, r = lerp(P[i][1 + 2 * s], P[i + 1][1 + 2 * s], f), h = lerp(P[i][2 + 2 * s], P[i + 1][2 + 2 * s], f), aq = Math.abs(q);
+    let dq = 0;
+    if (rad[s]) {
+      const R = Rr[s], dis = Math.sqrt(((r + h) ** 2 - r * r) / Lr + (R * r) ** 2), Tk = h > 0 ? (dis - R * r) / h : 1;
+      const nq = aq <= r ? R * aq : aq <= r + h ? R * r + Tk * (aq - r) : aq + (dis - (r + h)) * cosF(aq - r - h, 90);
+      const wr = t < 0 ? 0 : t < 50 ? t / 50 : t > L ? cosF(t - L, 110) : 1;
+      dq = (nq - aq) * (s ? 1 : -1) * wr;
+    }
+    const wl = s === 1 && lonPos ? cosF(aq, lonPos) : aq <= r + h ? 1 : cosF(aq - r - h, 90);
+    const dt = (t <= 0 ? 0 : t <= L ? (Lr - 1) * t : (Lr - 1) * L * cosF(t - L, ust)) * wl;
+    return [dt * u[0] + dq * n[0], dt * u[1] + dq * n[1]];
   };
 }
 function makeView(stage) {
@@ -245,7 +272,7 @@ function makeView(stage) {
   const mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: TEX, side: THREE.DoubleSide })); mesh.frustumCulled = false; scene.add(mesh);
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('aria-hidden', 'true'); stage.appendChild(svg);
   stage.querySelector('.wait')?.remove();
-  return { renderer, scene, cam, mesh, svg, stage };
+  return { renderer, scene, cam, mesh, svg, stage, ed: new Float32Array(N * 2), es: new Float32Array(N * 2), upd: [] };
 }
 const NS = 'http://www.w3.org/2000/svg';
 function el(t, a, p, text) { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (text != null) e.textContent = text; p.appendChild(e); return e; }
@@ -253,71 +280,117 @@ const JET = 'M 0 -2 C 14 -6, 36 -24, 66 -27 C 90 -29, 104 -14, 102 2 C 100 18, 8
 const DEFS = '<defs><radialGradient id="jg" cx="0.02" cy="0.5" r="1.05"><stop offset="0" stop-color="#FFF6C9"/><stop offset="0.18" stop-color="#FFD54F"/><stop offset="0.5" stop-color="#F08A2C" stop-opacity="0.92"/><stop offset="1" stop-color="#C93A22" stop-opacity="0.78"/></radialGradient><filter id="jf" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="3" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="4.5" xChannelSelector="R" yChannelSelector="G" result="d"/><feColorMatrix in="t" type="matrix" values="0 0 0 0 1  0 0 0 0 0.95  0 0 0 0 0.75  0 0 0 0.8 -0.42" result="sp"/><feComposite in="sp" in2="d" operator="in" result="spi"/><feMerge><feMergeNode in="d"/><feMergeNode in="spi"/></feMerge></filter></defs>';
 
 
+// diyastol sonu (faz 0) ile sistol sonu (faz 1) arası tek kare
+function kare(p) {
+  if (!V) return;
+  FAZ = p;
+  const gm = V.mesh.geometry, pa = gm.attributes.position.array, A = V.ed, B = V.es;
+  for (let n = 0; n < A.length / 2; n++) { pa[3 * n] = A[2 * n] + (B[2 * n] - A[2 * n]) * p; pa[3 * n + 1] = -(A[2 * n + 1] + (B[2 * n + 1] - A[2 * n + 1]) * p); }
+  gm.attributes.position.needsUpdate = true;
+  for (const u of V.upd) u(p);
+  V.renderer.render(V.scene, V.cam);
+}
+// kalp döngüsü: sistol, sistol sonu, hızlı dolum, diastaz, atriyal kasılma
+const yum = (x) => x * x * (3 - 2 * x);
+function faz(u) {
+  if (u < 0.3) return yum(u / 0.3);
+  if (u < 0.38) return 1;
+  if (u < 0.58) return 1 - 0.85 * yum((u - 0.38) / 0.2);
+  if (u < 0.85) return 0.15 - 0.07 * (u - 0.58) / 0.27;
+  return 0.08 * (1 - yum((u - 0.85) / 0.15));
+}
+function dongu(now) {
+  if (MOD !== 'oynat' || !ready || document.hidden) { raf = 0; return; }
+  kare(faz(((now - t0) % PERIOD) / PERIOD)); raf = requestAnimationFrame(dongu);
+}
+function modAyarla(m) {
+  MOD = m; for (const b of document.querySelectorAll('#hareket button')) b.setAttribute('aria-pressed', String(b.dataset.m === m));
+  if (m === 'oynat') { if (!raf) { t0 = performance.now(); raf = requestAnimationFrame(dongu); } }
+  else { cancelAnimationFrame(raf); raf = 0; kare(m === 'es' ? 1 : 0); }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && MOD === 'oynat' && ready && !raf) raf = requestAnimationFrame(dongu); });
+
 function draw() {
   const c = read();
   const laK = LAKEY[c.laTip], eeK = EEKEY[c.eeTip];
   const CHV = { lv: ['lvd', c.lvd], la: [laK, c.la], ra: ['ra', c.ra], rv: ['rv', c.rv] };
   const NAT = 0.93, S = {}; for (const ch of ['lv', 'la', 'ra', 'rv']) S[ch] = olcek(CHV[ch][0], CHV[ch][1]) / NAT;   // resim referans aralığının ortasını gösterir
-  const ORTA = { ivs: X(8, 7.5), pw: X(8, 7.5), rvw: 3, aos: X(34, 30), aoa: X(30, 27) }, cl = (v, a, b) => Math.max(a, Math.min(b, v));
+  const ORTA = { ivs: X(8, 7.5), pw: X(8, 7.5), rvw: 3, aos: X(34, 30), aoa: X(30, 27), lvd: X(50.2, 45) }, cl = (v, a, b) => Math.max(a, Math.min(b, v));
   const K = {}; for (const w of ['rvw', 'ivs', 'pw']) K[w] = c[w] == null ? 1 : cl(c[w] / ORTA[w], 0.55, 1.9);
   const kRoot = c.aos == null ? 1 : cl(c.aos / ORTA.aos, 0.7, 1.6), kAsc = c.aoa == null ? 1 : cl(c.aoa / ORTA.aoa, 0.7, 1.6);
-  const th = thick(K), warp = (SS) => { const dl = dilate([...['lv', 'la', 'ra', 'rv'].map((q) => [G.ch[q].c, G.ch[q].r, SS[q]]), [G.ao.root.c, G.ao.root.r, kRoot], [G.ao.asc.c, G.ao.asc.r, kAsc]]); return (x, y) => { const a = dl(x, y); return th(a[0], a[1]); }; };
-  const f = warp(S);
-  { const gm = V.mesh.geometry, o = gm.userData.orig, p = gm.attributes.position.array;
-    for (let n = 0; n < o.length / 2; n++) { const r = f(o[2 * n], o[2 * n + 1]); p[3 * n] = r[0]; p[3 * n + 1] = -r[1]; p[3 * n + 2] = 0; }
-    gm.attributes.position.needsUpdate = true; }
+  // sistol parametreleri; girilmeyen değer için Lang 2015 ortalaması
+  const EF = (c.ef == null ? X(62, 64) : cl(c.ef, 8, 85)) / 100, TAP = c.tapse == null ? 24 : cl(c.tapse, 3, 40), FAC = (c.fac == null ? 49 : cl(c.fac, 5, 80)) / 100;
+  const Llv = 1 - 0.14 * Math.min(1.25, EF / 0.62), Rlv = Math.sqrt((1 - EF) / Llv), Tk = cl(1 + 0.6 * EF, 1, 1.6);
+  const pxmm = G.pxmm / ORTA.lvd, Lrv = cl(1 - TAP * pxmm / G.sys.rv.tLat, 0.55, 1), Rrv = cl(1 - 0.9 * FAC, 0.5, 1), Trv = 1 + 0.5 * FAC;
+  const sLV = eksen(G.sys.lv, Llv, [Rlv, Rlv], [true, true], 0, 170), sRV = eksen(G.sys.rv, Lrv, [Rrv, 1], [true, false], 120, 250);
+  const sys = (x, y) => { const a = sLV(x, y), b = sRV(x, y); return [x + a[0] + b[0], y + a[1] + b[1]]; };
+  const thE = thickD(K), thS = thickD(K, { ivs: Tk, pw: Tk, rvw: Trv });
+  const dl = (SS) => dilate([...['lv', 'la', 'ra', 'rv'].map((q) => [G.ch[q].c, G.ch[q].r, SS[q]]), [G.ao.root.c, G.ao.root.r, kRoot], [G.ao.asc.c, G.ao.asc.r, kAsc]]);
+  const harita = (SS) => { const D = dl(SS); return [(x, y) => { const a = D(x, y); return [a[0] + thE(x, y), a[1]]; }, (x, y) => { const s = sys(x, y), a = D(s[0], s[1]); return [a[0] + thS(x, y), a[1]]; }]; };
+  const [fE, fS] = harita(S);
+  { const o = V.mesh.geometry.userData.orig;
+    for (let n = 0; n < o.length / 2; n++) { const a = fE(o[2 * n], o[2 * n + 1]), b = fS(o[2 * n], o[2 * n + 1]); V.ed[2 * n] = a[0]; V.ed[2 * n + 1] = a[1]; V.es[2 * n] = b[0]; V.es[2 * n + 1] = b[1]; } }
   const w = V.stage.clientWidth, h = V.stage.clientHeight; if (!w || !h) return;
-  V.renderer.setSize(w, h, false); V.renderer.render(V.scene, V.cam);
-  const sx = w / (G.W + 2 * PAD), sy = h / (G.H + 2 * PAD), px = (x, y) => [(x + PAD) * sx, (y + PAD) * sy];
-  const k = Math.min(1.1, w / 560), svg = V.svg; svg.setAttribute('viewBox', `0 0 ${w} ${h}`); svg.innerHTML = DEFS;
-  const pt = (q) => q[0].toFixed(1) + ' ' + q[1].toFixed(1);
-  const path = (pts, ff) => pts.map((q, i) => { const r = ff ? ff(q[0], q[1]) : q; return (i ? 'L' : 'M') + pt(px(r[0], r[1])); }).join(' ') + ' Z';
-  // boşluklar: ölçüm girilmişse sınır duruma göre renklenir, referans dışıysa hafifçe boyanır
+  V.renderer.setSize(w, h, false);
+  const sx = w / (G.W + 2 * PAD), sy = h / (G.H + 2 * PAD), px = (q) => [(q[0] + PAD) * sx, (q[1] + PAD) * sy];
+  const iki = (x, y) => [px(fE(x, y)), px(fS(x, y))], ara = (P2, p) => [lerp(P2[0][0], P2[1][0], p), lerp(P2[0][1], P2[1][1], p)];
+  const k = Math.min(1.1, w / 560), svg = V.svg; svg.setAttribute('viewBox', `0 0 ${w} ${h}`); svg.innerHTML = DEFS; V.upd = [];
+  const yol = (pts, p) => pts.map((P2, i) => { const q = ara(P2, p); return (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join(' ') + ' Z';
+  // boşluklar: ölçüm girilmişse sınır duruma göre renklenir, referans dışıysa hafifçe boyanır; boşlukla birlikte hareket eder
   for (const ch of ['lv', 'la', 'rv', 'ra']) {
     if (CHV[ch][1] == null) continue;
-    const st = STC[durum(CHV[ch][0], CHV[ch][1]).s], d0 = path(G.ch[ch].poly, f);
-    if (st[1] > 0) el('path', { d: d0, fill: st[0], 'fill-opacity': st[1] }, svg);
-    el('path', { d: d0, fill: 'none', stroke: '#FFFFFF', 'stroke-opacity': 0.9, 'stroke-width': 3 * k + 3.5, 'stroke-linejoin': 'round' }, svg);
-    el('path', { d: d0, fill: 'none', stroke: st[0], 'stroke-width': 3 * k, 'stroke-linejoin': 'round' }, svg);
+    const st = STC[durum(CHV[ch][0], CHV[ch][1]).s], pts = G.ch[ch].poly.map((q) => iki(q[0], q[1])), els = [];
+    if (st[1] > 0) els.push(el('path', { fill: st[0], 'fill-opacity': st[1] }, svg));
+    els.push(el('path', { fill: 'none', stroke: '#FFFFFF', 'stroke-opacity': 0.9, 'stroke-width': 3 * k + 3.5, 'stroke-linejoin': 'round' }, svg));
+    els.push(el('path', { fill: 'none', stroke: st[0], 'stroke-width': 3 * k, 'stroke-linejoin': 'round' }, svg));
+    V.upd.push((p) => { const d = yol(pts, p); for (const e of els) e.setAttribute('d', d); });
   }
-  // referans üst sınırındaki boşluk: yalnız o boşluk üst sınır ölçeğinde
+  // referans üst sınırı: aynı yerde, üst sınır boyutunda; yalnız diyastol sonunda görünür
   for (const ch of ['lv', 'la', 'rv', 'ra']) if (CHV[ch][1] != null && CHV[ch][1] > REF[CHV[ch][0]].hi) {
-    const gf = warp(Object.assign({}, S, { [ch]: 1 / NAT })), dd = path(G.ch[ch].poly, gf), da = `${8 * k} ${6 * k}`;   // aynı yerde, üst sınır boyutunda
-    el('path', { d: dd, fill: 'none', stroke: INK, 'stroke-opacity': 0.35, 'stroke-width': 2.2 * k + 1.4, 'stroke-dasharray': da, 'stroke-linecap': 'round' }, svg);
-    el('path', { d: dd, fill: 'none', stroke: '#FFFFFF', 'stroke-width': 2.2 * k, 'stroke-dasharray': da, 'stroke-linecap': 'round' }, svg);
+    const [gE] = harita(Object.assign({}, S, { [ch]: 1 / NAT })), d = G.ch[ch].poly.map((q) => { const a = px(gE(q[0], q[1])); return [a, a]; }), da = `${8 * k} ${6 * k}`;
+    const g = el('g', {}, svg), dd = yol(d, 0);
+    el('path', { d: dd, fill: 'none', stroke: INK, 'stroke-opacity': 0.35, 'stroke-width': 2.2 * k + 1.4, 'stroke-dasharray': da, 'stroke-linecap': 'round' }, g);
+    el('path', { d: dd, fill: 'none', stroke: '#FFFFFF', 'stroke-width': 2.2 * k, 'stroke-dasharray': da, 'stroke-linecap': 'round' }, g);
+    V.upd.push((p) => g.setAttribute('opacity', (1 - p).toFixed(3)));
   }
-  // yetersizlik jetleri
+  // yetersizlik jetleri: mitral ve triküspit sistolde, aort diyastolde
   const L = [0.01, 0.42, 0.66, 0.9, 1.12];
   for (const j of ['mr', 'tr', 'ar']) {
     const gr = c[j] == null ? 0 : Math.max(0, Math.min(4, Math.round(c[j]))); if (!gr) continue;
-    const J = G.jets[j], o = f(J[0][0], J[0][1]), t = f(J[1][0], J[1][1]), a = px(o[0], o[1]), b = px(t[0], t[1]);
-    const ang = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI, len = Math.hypot(b[0] - a[0], b[1] - a[1]) / 100 * 1.4 * L[gr];
-    const g = el('g', { transform: `translate(${a[0].toFixed(1)} ${a[1].toFixed(1)}) rotate(${ang.toFixed(1)}) scale(${len.toFixed(3)} ${((0.6 + 0.4 * L[gr]) * 1.1 * k).toFixed(3)})` }, svg);
+    const J = G.jets[j], o = iki(J[0][0], J[0][1]), t = iki(J[1][0], J[1][1]), g = el('g', {}, svg);
     el('path', { d: JET, fill: 'url(#jg)', stroke: '#7A1F10', 'stroke-opacity': 0.45, 'stroke-width': 1.6, filter: 'url(#jf)' }, g);
+    V.upd.push((p) => {
+      const a = ara(o, p), b = ara(t, p), ang = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI, len = Math.hypot(b[0] - a[0], b[1] - a[1]) / 100 * 1.4 * L[gr];
+      const v = j === 'ar' ? 1 - p : p;
+      g.setAttribute('transform', `translate(${a[0].toFixed(1)} ${a[1].toFixed(1)}) rotate(${ang.toFixed(1)}) scale(${(len * (0.35 + 0.65 * v)).toFixed(3)} ${((0.6 + 0.4 * L[gr]) * 1.1 * k).toFixed(3)})`);
+      g.setAttribute('opacity', Math.min(1, v * 1.4).toFixed(3));
+    });
   }
-  // kaliperler: duvar kalınlıkları, sol ventrikül çapı, aort kökü ve çıkan aorta
-  const cal = (a, b, col, wdt) => {
-    el('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: '#0B1D27', 'stroke-opacity': 0.7, 'stroke-width': wdt + 3, 'stroke-linecap': 'round' }, svg);
-    el('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: col, 'stroke-width': wdt, 'stroke-linecap': 'round' }, svg);
-  };
-  const mm = G.mmode, y0 = mm.y0, P2 = (x, y) => { const r = f(x, y); return px(r[0], r[1]); };
+  // kaliperler dokuyla birlikte hareket eder; sol ventrikül diyastol sonu çapı diyastol sonunda görünür
+  const cal = (g, col, wdt) => [el('line', { stroke: '#0B1D27', 'stroke-opacity': 0.7, 'stroke-width': wdt + 3, 'stroke-linecap': 'round' }, g), el('line', { stroke: col, 'stroke-width': wdt, 'stroke-linecap': 'round' }, g)];
+  const setL = (ls, a, b) => { for (const e of ls) { e.setAttribute('x1', a[0].toFixed(1)); e.setAttribute('y1', a[1].toFixed(1)); e.setAttribute('x2', b[0].toFixed(1)); e.setAttribute('y2', b[1].toFixed(1)); } };
+  const mm = G.mmode, y0 = mm.y0;
   for (const key of ['rvw', 'ivs', 'pw']) {
     if (c[key] == null) continue;
-    const col = STC[durum(key, c[key]).s][0], a = P2(mm[key][0], y0), b = P2(mm[key][1], y0);
-    cal(a, b, col, 3.5 * k + 1.5);
-    for (const q of [a, b]) el('line', { x1: q[0], y1: q[1] - 7 * k - 3, x2: q[0], y2: q[1] + 7 * k + 3, stroke: col, 'stroke-width': 2.5 }, svg);
+    const col = STC[durum(key, c[key]).s][0], A2 = iki(mm[key][0], y0), B2 = iki(mm[key][1], y0), g = el('g', {}, svg), ls = cal(g, col, 3.5 * k + 1.5);
+    const tk = [0, 1].map(() => el('line', { stroke: col, 'stroke-width': 2.5 }, g));
+    V.upd.push((p) => { const a = ara(A2, p), b = ara(B2, p); setL(ls, a, b); [a, b].forEach((q, i) => setL([tk[i]], [q[0], q[1] - 7 * k - 3], [q[0], q[1] + 7 * k + 3])); });
   }
   if (c.lvd != null) {
-    const col = STC[durum('lvd', c.lvd).s][0], up = 9 * k + 5, a0 = P2(mm.ivs[1] + 2, y0), b0 = P2(mm.pw[0] - 2, y0), a = [a0[0], a0[1] - up], b = [b0[0], b0[1] - up];
-    cal(a, b, col, 2.4 * k + 1);
-    for (const q of [a, b]) el('circle', { cx: q[0], cy: q[1], r: 2.6 * k + 1.5, fill: col, stroke: '#0B1D27', 'stroke-width': 1 }, svg);
+    const col = STC[durum('lvd', c.lvd).s][0], up = 9 * k + 5, A2 = iki(mm.ivs[1] + 2, y0), B2 = iki(mm.pw[0] - 2, y0), g = el('g', {}, svg), ls = cal(g, col, 2.4 * k + 1);
+    const dots = [0, 1].map(() => el('circle', { r: 2.6 * k + 1.5, fill: col, stroke: '#0B1D27', 'stroke-width': 1 }, g));
+    V.upd.push((p) => { const a = ara(A2, p), b = ara(B2, p); a[1] -= up; b[1] -= up; setL(ls, a, b); [a, b].forEach((q, i) => { dots[i].setAttribute('cx', q[0].toFixed(1)); dots[i].setAttribute('cy', q[1].toFixed(1)); }); g.setAttribute('opacity', Math.max(0, 1 - 1.6 * p).toFixed(3)); });
   }
   for (const [key, val, refk] of [['root', c.aos, 'aos'], ['asc', c.aoa, 'aoa']]) {
     if (val == null) continue;
-    const si = G.ao[key], col = STC[durum(refk, val).s][0], a = P2(si.lo[0], si.lo[1]), b = P2(si.hi[0], si.hi[1]), ym = (a[1] + b[1]) / 2; a[1] = b[1] = ym;
-    cal(a, b, col, 3.5 * k + 1);
-    for (const q of [a, b]) el('circle', { cx: q[0], cy: q[1], r: 3.5 * k + 2, fill: col, stroke: '#fff', 'stroke-width': 1.2 }, svg);
+    const si = G.ao[key], col = STC[durum(refk, val).s][0], A2 = iki(si.lo[0], si.lo[1]), B2 = iki(si.hi[0], si.hi[1]), g = el('g', {}, svg), ls = cal(g, col, 3.5 * k + 1);
+    const dots = [0, 1].map(() => el('circle', { r: 3.5 * k + 2, fill: col, stroke: '#fff', 'stroke-width': 1.2 }, g));
+    V.upd.push((p) => { const a = ara(A2, p), b = ara(B2, p), ym = (a[1] + b[1]) / 2; a[1] = b[1] = ym; setL(ls, a, b); [a, b].forEach((q, i) => { dots[i].setAttribute('cx', q[0].toFixed(1)); dots[i].setAttribute('cy', q[1].toFixed(1)); }); });
   }
+  // hareketin dayandığı değerler
+  const eks = [c.ef == null ? `ejeksiyon fraksiyonu %${Math.round(EF * 100)}` : '', c.tapse == null ? 'TAPSE 24 mm' : '', c.fac == null ? 'FAC %49' : ''].filter(Boolean);
+  $('hareketNot').textContent = `Hareket ejeksiyon fraksiyonu, TAPSE ve FAC değerlerine göre çizilir.${eks.length ? ' Girilmeyen değerler yerine Lang 2015 ortalaması kullanılır: ' + eks.join(', ') + '.' : ''}`;
+  kare(MOD === 'es' ? 1 : MOD === 'ed' ? 0 : FAZ);
   // kalbin yanındaki ölçümler: resimde durdukları gibi solda sağ kalp ve aorta, sağda sol kalp ve kapaklar
   const item = (ad, key, v) => { const r = REF[key], d = durum(key, v), col = TXT[d.s];
     return `<div class="olc"><span class="ad">${ad}</span><b style="color:${col}">${v == null ? '—' : fmt(v)} <small>${r.birim}</small></b><span class="ref">Referans ${refYazi(r)}</span><em style="color:${col}">${durumYazi(d)}</em></div>`; };
@@ -349,11 +422,12 @@ function draw() {
   fit();
 }
 
+for (const b of document.querySelectorAll('#hareket button')) b.addEventListener('click', () => modAyarla(b.dataset.m));
 (async () => {
   try {
     TEX = await new THREE.TextureLoader().loadAsync('./vendor/kalp/kalp.jpg'); TEX.colorSpace = THREE.SRGBColorSpace; TEX.anisotropy = 8;
     try { V = makeView($('s5')); } catch (e) { document.querySelectorAll('.wait').forEach((w) => { w.textContent = 'Bu cihazda çizim açılamadı.'; }); return; }
-    ready = true; draw();
+    ready = true; draw(); modAyarla(MOD);
     new ResizeObserver(() => schedule()).observe($('s5'));
   } catch (e) { document.querySelectorAll('.wait').forEach((w) => { w.textContent = 'Kalp resmi yüklenemedi. Uygulamayı internete bağlıyken bir kez açıp yeniden deneyin.'; }); }
 })();
