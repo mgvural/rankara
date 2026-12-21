@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPORIUM · Kalp görseli</title>
+<link rel="icon" href="icon-192.png">
+<style>
+@font-face { font-family: "Rubik"; src: url(vendor/fonts/rubik-latin-wght-normal.woff2) format("woff2"); font-weight: 300 900; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Rubik"; src: url(vendor/fonts/rubik-latin-ext-wght-normal.woff2) format("woff2"); font-weight: 300 900; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Inter"; src: url(vendor/fonts/inter-latin-wght-normal.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Inter"; src: url(vendor/fonts/inter-latin-ext-wght-normal.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+:root{color-scheme:dark;--bg:#0F2A3A;--card:#173A4D;--line:#2C4F62;--ink:#F6F4EF;--soft:#BFD3DA;--acc:#F4A27F;--ok:#5FC8C4;--out:#F7B08F;--far:#F07850}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,Arial,sans-serif;overflow-x:clip}
+h3,h4{font-family:Rubik,Arial,sans-serif;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:24px;padding:20px clamp(14px,3vw,28px) 24px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}main>form{order:2}}
+form{background:var(--card);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:14px;align-self:start}
+fieldset{border:0;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:8px 12px;align-items:center}
+legend{font:700 13px Inter,Arial,sans-serif;color:var(--acc);margin-bottom:8px;padding:0}
+label{font-size:14px;line-height:1.3}
+label small{display:block;color:var(--soft);font-size:12px}
+select.tip{grid-column:1/-1}
+input,select{width:100%;min-height:44px;border-radius:6px;border:1px solid var(--line);background:#0F2A3A;color:var(--ink);font:600 16px Inter,Arial,sans-serif;padding:0 10px}
+.note{font-size:12px;color:var(--soft);margin:0}
+.view{container-type:inline-size}
+.view h3{font-size:18px;margin-bottom:2px}
+.view>p{margin:0 0 8px;color:var(--soft);font-size:14px}
+.stage{position:relative;width:100%;margin:0 auto}
+#s5{width:100%;aspect-ratio:460/560}
+.model{display:grid;grid-template-columns:minmax(0,210px) minmax(0,1fr) minmax(0,210px);gap:16px;align-items:center}
+@container (max-width:820px){.model{grid-template-columns:repeat(2,minmax(0,1fr))}#s5{grid-column:1/-1;grid-row:1;max-width:520px;justify-self:center}}
+.yan{display:flex;flex-direction:column;gap:8px;align-self:center}
+.yan h4{margin:6px 0 0;font:700 12px/16px Inter,Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+.olc{background:var(--card);border-radius:10px;padding:9px 12px;display:flex;flex-direction:column;gap:1px}
+.olc .ad{font:600 13px/1.3 Inter,Arial,sans-serif;color:var(--ink)}
+.olc b{font:800 22px/1.15 Rubik,Arial,sans-serif}
+.olc b small{font:600 12px Inter,Arial,sans-serif;color:var(--soft)}
+.olc .ref{font-size:12px;color:var(--soft)}
+.olc em{font-style:normal;font:600 12px Inter,Arial,sans-serif}
+.kapak{background:var(--card);border-radius:10px;padding:9px 12px;display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:4px 12px;font-size:13px}
+.kapak span{color:var(--soft)}
+.stage canvas,.stage svg{position:absolute;inset:0;width:100%;height:100%}
+.wait{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft);font-size:15px;text-align:center;padding:0 12px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center;font-size:13px;color:var(--soft);margin-top:14px}
+.legend i{display:inline-block;width:16px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.islev{margin-top:22px}
+.islev h3{font-size:18px;margin-bottom:8px}
+.kartlar{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.kart{background:var(--card);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.kart h4{margin:0;font:600 14px/1.3 Inter,Arial,sans-serif;color:var(--soft)}
+.kart .deger{font:800 30px/1.1 Rubik,Arial,sans-serif}
+.kart .durum{font:600 13px Inter,Arial,sans-serif}
+.kart .ref{font-size:13px;color:var(--soft)}
+.kart svg{width:100%;height:auto;display:block}
+</style>
+</head>
+<body>
+<main>
+<form id="f" autocomplete="off">
+<fieldset><legend>Anatomi</legend>
+<label for="lvd" id="lvdEt">Sol ventrikül diyastol sonu çapı</label><input id="lvd" type="number" inputmode="decimal" min="20" max="90" step="0.1">
+<label for="ivs" id="ivsEt">İnterventriküler septum</label><input id="ivs" type="number" inputmode="decimal" min="3" max="30" step="0.5">
+<label for="pw" id="pwEt">Sol ventrikül arka duvarı</label><input id="pw" type="number" inputmode="decimal" min="3" max="30" step="0.5">
+<label for="laTip">Sol atriyum ölçümü</label><select id="laTip" class="tip"><option value="cap">Çap (mm)</option><option value="alan">Alan indeksi (cm²/m²)</option></select>
+<label for="la" id="laEt">Sol atriyum</label><input id="la" type="number" inputmode="decimal" min="1" max="80" step="0.1">
+<label for="rv" id="rvEt">Sağ ventrikül diyastol sonu alanı</label><input id="rv" type="number" inputmode="decimal" min="3" max="70" step="0.5">
+<label for="ra" id="raEt">Sağ atriyum alanı</label><input id="ra" type="number" inputmode="decimal" min="3" max="60" step="0.5">
+<label for="rvw" id="rvwEt">Sağ ventrikül serbest duvarı</label><input id="rvw" type="number" inputmode="decimal" min="1" max="15" step="0.5">
+</fieldset>
+<fieldset><legend>İşlev</legend>
+<label for="ef" id="efEt">Sol ventrikül ejeksiyon fraksiyonu</label><input id="ef" type="number" inputmode="decimal" min="10" max="90" step="1">
+<label for="tapse" id="tapseEt">TAPSE</label><input id="tapse" type="number" inputmode="decimal" min="3" max="45" step="1">
+<label for="fac" id="facEt">Sağ ventrikül FAC</label><input id="fac" type="number" inputmode="decimal" min="5" max="85" step="1">
+<label for="eeTip">E/e′ ölçümü</label><select id="eeTip" class="tip"><option value="ort">Ortalama</option><option value="sep">Septal</option><option value="lat">Lateral</option></select>
+<label for="ee" id="eeEt">E/e′</label><input id="ee" type="number" inputmode="decimal" min="1" max="40" step="0.5">
+</fieldset>
+<fieldset><legend>Aorta</legend>
+<label for="aos" id="aosEt">Aort kökü (Valsalva sinüsü)</label><input id="aos" type="number" inputmode="decimal" min="15" max="70" step="1">
+<label for="aoa" id="aoaEt">Çıkan aorta</label><input id="aoa" type="number" inputmode="decimal" min="15" max="70" step="1">
+</fieldset>
+<fieldset><legend>Kapak yetersizliği</legend>
+<label for="mr">Mitral</label><select id="mr"></select>
+<label for="tr">Triküspit</label><select id="tr"></select>
+<label for="ar">Aort</label><select id="ar"></select>
+</fieldset>
+<p class="note" id="kaynak"></p>
+</form>
+
+<section class="view" aria-label="Apikal beş boşluk kesiti">
+<h3>Apikal beş boşluk kesiti</h3><p>Solda sağ kalp ve aorta, sağda sol kalp ölçümleri; işlev ölçümleri kalbin altında.</p>
+<div class="model"><div class="yan" id="sagYan"></div><div class="stage" id="s5"><div class="wait">Kalp modeli yükleniyor…</div></div><div class="yan" id="solYan"></div></div>
+<div class="legend"><span><i style="background:var(--ok)"></i>Referans aralığında</span><span><i style="background:var(--out)"></i>Referans dışında</span><span><i style="background:var(--far)"></i>Belirgin dışında</span><span><i style="background:repeating-linear-gradient(90deg,var(--ink) 0 5px,transparent 5px 9px)"></i>Referans üst sınırı</span></div>
+<p class="note" style="text-align:center;margin-top:8px">* Sol ventrikül arka duvarı apikal beş boşluk kesitinde görülmez; ölçümü kesitte sol ventrikül yan duvarı üzerinde gösterilmiştir.</p>
+<div class="islev"><h3>İşlev</h3><div class="kartlar" id="islev"></div></div>
+<p class="note" style="text-align:center;margin-top:10px">Anatomik model: BodyParts3D, © The Database Center for Life Science, CC BY 4.0. Ölçümlere göre biçimlendirilerek kullanılmıştır.</p>
+</section>
+</main>
+
+<script type="module">
+import * as THREE from './vendor/kalp/three.module.min.js';
+import { RoomEnvironment } from './vendor/kalp/RoomEnvironment.js';
+{
+const $ = (i) => document.getElementById(i);
+const H = new URLSearchParams(location.hash.slice(1));
+const SEX = H.get('s') === 'K' ? 'K' : 'E', X = (e, k) => (SEX === 'K' ? k : e);
+
+/* Referanslar. LV çapı, septum ve arka duvar, EF, RV diyastol sonu alanı, TAPSE, FAC, aort kökü ve çıkan aorta: Lang 2015 (ASE/EACVI).
+   LA çapı: Lang 2006 (EAE/ASE), Tablo 9. LA alan indeksi: NORRE, Kou 2014. RA alanı: Rudski 2010. E/e′: Nagueh 2016.
+   Aort aralıkları Lang 2015 Tablo 14'teki ortalama ± 2 SS'den hesaplanmıştır. */
+const REF = {
+  lvd: { birim: 'mm', lo: X(42, 37.8), hi: X(58.4, 52.2), tek: true, k: 1.6 },
+  ef: { birim: '%', lo: X(52, 54), hi: X(72, 74), altPart: 41, min: 20, max: 80 },
+  laCap: { birim: 'mm', lo: X(30, 27), hi: X(40, 38), ustPart: X(46, 42), k: 1.6 },
+  laAlan: { birim: 'cm²/m²', lo: 6.5, hi: 11.8, tek: true, alan: true, k: 1.3 },
+  ra: { birim: 'cm²', lo: 10, hi: 18, tek: true, alan: true, k: 1.3 },
+  rv: { birim: 'cm²', lo: X(10, 8), hi: X(24, 20), tek: true, alan: true, k: 1.6 },
+  tapse: { olcu: 'TAPSE', birim: 'mm', lo: 17, hi: null, min: 5, max: 35 },
+  fac: { olcu: 'Alan değişim oranı (FAC)', birim: '%', lo: 35, hi: null, min: 0, max: 70 },
+  eeOrt: { olcu: 'Ortalama E/e′', birim: '', lo: null, hi: 14, min: 0, max: 25 },
+  eeSep: { olcu: 'Septal E/e′', birim: '', lo: null, hi: 15, min: 0, max: 25 },
+  eeLat: { olcu: 'Lateral E/e′', birim: '', lo: null, hi: 13, min: 0, max: 25 },
+  aos: { birim: 'mm', lo: X(28, 24), hi: X(40, 36), tek: true },
+  aoa: { birim: 'mm', lo: X(22, 19), hi: X(38, 35), tek: true },
+  ivs: { birim: 'mm', lo: 6, hi: X(10, 9), tek: true },
+  pw: { birim: 'mm', lo: 6, hi: X(10, 9), tek: true },
+  rvw: { birim: 'mm', lo: 1, hi: 5, tek: true }
+};
+const LAKEY = { cap: 'laCap', alan: 'laAlan' }, EEKEY = { ort: 'eeOrt', sep: 'eeSep', lat: 'eeLat' };
+const DERECE = ['Yok', 'Eser', 'Hafif', 'Orta', 'Ciddi'], KAPAK = [['mr', 'Mitral'], ['tr', 'Triküspit'], ['ar', 'Aort']];
+const fmt = (v) => String(v).replace('.', ',');
+function refYazi(r) { const p = r.birim === '%', u = !p && r.birim ? ' ' + r.birim : '', n = (v) => (p ? '%' : '') + fmt(v); if (r.hi == null) return '≥' + n(r.lo) + u; if (r.lo == null) return '≤' + n(r.hi) + u; return n(r.lo) + '–' + fmt(r.hi) + u; }
+function durum(k, v) {
+  const r = REF[k];
+  if (v == null) return { s: 'n', yon: 0 };
+  if (r.hi == null) return v >= r.lo ? { s: 0, yon: 0 } : { s: 1, yon: -1 };
+  if (r.lo == null) return v <= r.hi ? { s: 0, yon: 0 } : { s: 1, yon: 1 };
+  if (v >= r.lo && v <= r.hi) return { s: 0, yon: 0 };
+  if (r.tek) return { s: 1, yon: v > r.hi ? 1 : -1 };
+  if (v > r.hi) return { s: v <= r.ustPart ? 1 : 2, yon: 1 };
+  return { s: v >= r.altPart ? 1 : 2, yon: -1 };
+}
+function durumYazi(d) {
+  if (d.s === 'n') return 'Girilmedi';
+  if (d.s === 0) return 'Referans aralığında';
+  if (d.yon > 0) return d.s === 1 ? 'Üst sınırın üzerinde' : 'Üst sınırın belirgin üzerinde';
+  return d.s === 1 ? 'Alt sınırın altında' : 'Alt sınırın belirgin altında';
+}
+function olcek(k, v) {
+  if (v == null) return 0.93;
+  const r = REF[k], q = (x) => (r.alan ? Math.sqrt(x) : x);   // alan, boyutun karesiyle büyür
+  if (v > r.hi) return Math.min(1.5, 1 + r.k * (q(v) / q(r.hi) - 1));
+  if (v < r.lo) return Math.max(0.7, 0.86 - 0.6 * (1 - q(v) / q(r.lo)));
+  return 0.86 + 0.14 * (q(v) - q(r.lo)) / (q(r.hi) - q(r.lo));
+}
+
+/* Form: değerler SPORIUM'dan adres çubuğunun # kısmıyla gelir; yalnız sayılar, kimlik bilgisi yok */
+const ET = { lvd: ['Sol ventrikül diyastol sonu çapı', 'lvd'], ivs: ['İnterventriküler septum', 'ivs'], pw: ['Sol ventrikül arka duvarı', 'pw', 'kesitte yan duvarda gösterilir'], rv: ['Sağ ventrikül diyastol sonu alanı', 'rv', 'apikal dört boşluk'], ra: ['Sağ atriyum alanı', 'ra', 'sistol sonu'], rvw: ['Sağ ventrikül serbest duvarı', 'rvw'], ef: ['Sol ventrikül ejeksiyon fraksiyonu', 'ef'], tapse: ['TAPSE', 'tapse'], fac: ['Sağ ventrikül FAC', 'fac'], aos: ['Aort kökü (Valsalva sinüsü)', 'aos'], aoa: ['Çıkan aorta', 'aoa'] };
+for (const [id, [ad, rk, ek]] of Object.entries(ET)) { const r = REF[rk]; $(id + 'Et').innerHTML = `${ad}<small>${r.birim === '%' ? '%' : r.birim}${ek ? ' · ' + ek : ''} · referans ${refYazi(Object.assign({}, r, { birim: r.birim === '%' ? '%' : '' }))}</small>`; }
+for (const k of ['mr', 'tr', 'ar']) $(k).innerHTML = '<option value="">Girilmedi</option>' + DERECE.map((t, i) => `<option value="${i}">${t}</option>`).join('');
+const num = (k) => { const s = H.get(k); if (s == null || s === '') return ''; const v = Number(s); return Number.isFinite(v) ? String(v) : ''; };
+const LA = { cap: num('la_cap'), alan: num('la_alan') }, EE = { ort: num('ee_ort'), sep: num('ee_sep'), lat: num('ee_lat') };
+for (const k of ['lvd', 'ivs', 'pw', 'rv', 'ra', 'rvw', 'ef', 'tapse', 'fac', 'aos', 'aoa']) $(k).value = num(k);
+for (const k of ['mr', 'tr', 'ar']) { const v = num(k); $(k).value = v !== '' && Number(v) >= 0 && Number(v) <= 4 ? String(Math.round(Number(v))) : ''; }
+$('laTip').value = LA.alan !== '' && LA.cap === '' ? 'alan' : 'cap'; $('la').value = LA[$('laTip').value];
+$('eeTip').value = EE.ort !== '' ? 'ort' : EE.sep !== '' ? 'sep' : EE.lat !== '' ? 'lat' : 'ort'; $('ee').value = EE[$('eeTip').value];
+$('laTip').addEventListener('change', () => { $('la').value = LA[$('laTip').value]; });
+$('la').addEventListener('input', () => { LA[$('laTip').value] = $('la').value; });
+$('eeTip').addEventListener('change', () => { $('ee').value = EE[$('eeTip').value]; });
+$('ee').addEventListener('input', () => { EE[$('eeTip').value] = $('ee').value; });
+$('kaynak').textContent = `Referanslar ${SEX === 'K' ? 'kadın' : 'erkek'} erişkin içindir. Sol ventrikül çapı, duvar kalınlıkları, ejeksiyon fraksiyonu, sağ ventrikül alanı, TAPSE, FAC: Lang RM ve ark., ASE/EACVI 2015. Sol atriyum çapı: Lang RM ve ark., EAE/ASE 2006. Sol atriyum alan indeksi: NORRE çalışması, Kou S ve ark., 2014. Sağ atriyum alanı: Rudski LG ve ark., ASE 2010. E/e′: Nagueh SF ve ark., ASE/EACVI 2016. Aort aralıkları Lang 2015'teki ortalama ± 2 SS'den hesaplanmıştır.`;
+$('f').addEventListener('change', () => schedule());
+$('f').addEventListener('input', () => schedule());
+$('f').addEventListener('submit', (e) => e.preventDefault());
+const FIELDS = ['lvd', 'ivs', 'pw', 'la', 'rv', 'ra', 'rvw', 'ef', 'tapse', 'fac', 'ee', 'aos', 'aoa', 'mr', 'tr', 'ar'];
+function read() {
+  const c = { laTip: $('laTip').value, eeTip: $('eeTip').value };
+  for (const k of FIELDS) { const raw = String($(k).value).trim(); const v = Number(raw); c[k] = raw !== '' && Number.isFinite(v) ? v : null; }
+  const la = REF[LAKEY[c.laTip]], ee = REF[EEKEY[c.eeTip]];
+  $('laEt').innerHTML = `Sol atriyum ${c.laTip === 'alan' ? 'alan indeksi' : 'çapı'}<small>${la.birim} · ${c.laTip === 'alan' ? 'apikal dört boşluk' : 'parasternal uzun eksen'} · referans ${refYazi(Object.assign({}, la, { birim: '' }))}</small>`;
+  $('eeEt').innerHTML = `${ee.olcu}<small>referans ${refYazi(ee)}</small>`;
+  return c;
+}
+read();
+
+/* SPORIUM içinde açıkken: dokunuşlar uygulamanın kilit süresini yeniler, çerçeve yüksekliği içeriğe uyar */
+const ping = () => { try { parent !== window && parent.armLock && parent.armLock(); } catch (e) { } };
+for (const t of ['pointerdown', 'keydown', 'input']) addEventListener(t, ping, true);
+const fit = () => { try { const fe = window.frameElement; if (fe) fe.style.height = Math.ceil(document.body.getBoundingClientRect().height) + 'px'; } catch (e) { } };
+new ResizeObserver(fit).observe(document.body);
+
+const OK = '#5FC8C4', OUT = '#F7B08F', FAR = '#F07850', INK = '#F6F4EF', SOFT = '#BFD3DA', STC = { 0: [OK, 0.06], 1: [OUT, 0.14], 2: [FAR, 0.18], n: [SOFT, -0.08] };
+async function getJSON(url, label) {
+  const r = await fetch(url); if (!r.ok) throw new Error('dosya bulunamadı');
+  const reader = r.body.getReader(); const parts = []; let got = 0;
+  for (;;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); got += value.length; document.querySelectorAll('.wait').forEach((w) => { w.textContent = `${label} yükleniyor… ${(got / 1048576).toFixed(1)} MB`; }); }
+  const all = new Uint8Array(got); let o = 0; for (const p of parts) { all.set(p, o); o += p.length; }
+  return JSON.parse(new TextDecoder().decode(all));
+}
+const dec = (s, T) => new T(Uint8Array.from(atob(s), (c) => c.charCodeAt(0)).buffer);
+let D, V, TEX, ready = false, timer = 0;
+function schedule() { clearTimeout(timer); timer = setTimeout(() => ready && draw(), 60); }
+
+// boşluk genişlemesi: boşluk büyür, duvar kalınlığı korunarak dışa taşınır
+function dilate(S) {
+  const CH = D.ch, ks = ['lv', 'la', 'rv', 'ra'];
+  return (x, y, z) => {
+    let dx = 0, dy = 0, dz = 0;
+    for (const k of ks) {
+      const s = S[k]; if (Math.abs(s - 1) < 1e-4) continue;
+      const c = CH[k].c, Rc = CH[k].r, ex = x - c[0], ey = y - c[1], ez = 0.78 * z, r = Math.sqrt(ex * ex + ey * ey + ez * ez) || 1e-6;
+      const band = Rc + 14, fall = 0.9 * Rc;
+      let w = 1; if (r > band) { const t = (r - band) / fall; w = t >= 1 ? 0 : 0.5 * (1 + Math.cos(Math.PI * t)); }
+      if (w <= 0) continue;
+      const mag = (s - 1) * Math.min(r, Rc) * w / r;
+      dx += mag * ex; dy += mag * ey; dz += mag * z * 0.7;
+    }
+    return [x + dx, y + dy, z + dz];
+  };
+}
+// duvar kalınlığı: örnekler [y, orta x, yarı kalınlık]; kalınlık x yönündedir
+function thick(walls, ks, range) {
+  const list = Object.keys(ks).filter((k) => Math.abs(ks[k] - 1) > 1e-3);
+  return (x, y, z) => {
+    let shift = 0;
+    for (const k of list) {
+      const W = walls[k]; if (y < W[0][0] - 8 || y > W[W.length - 1][0] + 8) continue;
+      let i = 0; while (i < W.length - 2 && W[i + 1][0] < y) i++;
+      const a = W[i], b = W[i + 1], t = Math.max(0, Math.min(1, (y - a[0]) / (b[0] - a[0])));
+      const mid = a[1] + (b[1] - a[1]) * t, h = a[2] + (b[2] - a[2]) * t, d = x - mid, ad = Math.abs(d);
+      if (ad > h + 7) continue;
+      const lo = range[0], hi = range[1]; let wa = 1;
+      if (y < lo) wa = Math.max(0, 1 - (lo - y) / 10); else if (y > hi) wa = Math.max(0, 1 - (y - hi) / 10);
+      const az = Math.abs(z), wz = az < 10 ? 1 : az > 26 ? 0 : 0.5 * (1 + Math.cos(Math.PI * (az - 10) / 16));
+      const w = wa * wz; if (w <= 0) continue;
+      const kk = 1 + (ks[k] - 1) * w;
+      shift += ad <= h ? d * (kk - 1) : Math.sign(d) * h * (kk - 1) * (1 - (ad - h) / 7);
+    }
+    return [x + shift, y, z];
+  };
+}
+function makeView(stage) {
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); renderer.setClearColor(0, 0);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.localClippingEnabled = true;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  stage.prepend(renderer.domElement);
+  const scene = new THREE.Scene(), pm = new THREE.PMREMGenerator(renderer);
+  scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.5;
+  const cam = new THREE.PerspectiveCamera(22, 1, 10, 3000);
+  scene.add(new THREE.HemisphereLight(0xfff1ea, 0x2a0e0c, 0.5));
+  const key = new THREE.DirectionalLight(0xfff4ec, 2.3); key.position.set(-140, 170, 230); key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -130, right: 130, top: 140, bottom: -130, near: 10, far: 800 }); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.5; scene.add(key);
+  const fill = new THREE.DirectionalLight(0xffd6cc, 0.55); fill.position.set(180, -60, 140); scene.add(fill);
+  const rim = new THREE.DirectionalLight(0xffffff, 1.0); rim.position.set(80, 140, -220); scene.add(rim);
+  const clip = new THREE.Plane(new THREE.Vector3(0, 0, -1), 0);
+  const cn = D.aorta.cut.n, cp = D.aorta.cut.p, aoClip = new THREE.Plane(new THREE.Vector3(-cn[0], -cn[1], -cn[2]), cn[0] * cp[0] + cn[1] * cp[1] + cn[2] * cp[2]);
+  const mats = { wall: new THREE.MeshPhysicalMaterial({ color: 0x8a2a22, roughness: 0.36, clearcoat: 0.6, clearcoatRoughness: 0.3, sheen: 0.6, sheenColor: new THREE.Color(0xff9a86), sheenRoughness: 0.45, side: THREE.DoubleSide, clippingPlanes: [clip] }),
+    coronary: new THREE.MeshPhysicalMaterial({ color: 0xb2251c, roughness: 0.32, clearcoat: 0.7, clippingPlanes: [clip] }),
+    veins: new THREE.MeshPhysicalMaterial({ color: 0x55294f, roughness: 0.38, clearcoat: 0.6, clippingPlanes: [clip] }),
+    aorta: new THREE.MeshPhysicalMaterial({ color: 0xe0b19c, roughness: 0.34, clearcoat: 0.6, clearcoatRoughness: 0.3, sheen: 0.5, sheenColor: new THREE.Color(0xffd0c0), clippingPlanes: [aoClip] }),
+    intima: new THREE.MeshPhysicalMaterial({ color: 0xc98778, roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.2, side: THREE.BackSide, clippingPlanes: [aoClip] }),
+    cap: new THREE.MeshPhysicalMaterial({ map: TEX, roughness: 0.48, clearcoat: 0.35, clearcoatRoughness: 0.45, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }) };
+  const M = {};
+  for (const n of ['wall', 'coronary', 'veins', 'aorta', 'cap']) {
+    const src = n === 'aorta' ? D.aorta : D.meshes[n];
+    const v = dec(src.v, Float32Array), f = dec(src.f, src.f16 ? Uint16Array : Uint32Array), g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(v.slice(), 3)); g.setIndex(new THREE.BufferAttribute(f, 1)); g.userData.orig = v;
+    if (n === 'cap') { const uv = new Float32Array(v.length / 3 * 2); for (let i = 0, j = 0; i < v.length; i += 3, j += 2) { uv[j] = v[i] / 70; uv[j + 1] = v[i + 1] / 70; } g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); }
+    g.computeVertexNormals();
+    const mesh = new THREE.Mesh(g, mats[n]); mesh.castShadow = n !== 'cap'; mesh.receiveShadow = true; scene.add(mesh); M[n] = mesh;
+    if (n === 'aorta') { const inner = new THREE.Mesh(g, mats.intima); inner.receiveShadow = true; scene.add(inner); }
+  }
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('aria-hidden', 'true'); stage.appendChild(svg);
+  stage.querySelector('.wait')?.remove();
+  return { renderer, scene, cam, M, svg, stage };
+}
+const NS = 'http://www.w3.org/2000/svg';
+function el(t, a, p, text) { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (text != null) e.textContent = text; p.appendChild(e); return e; }
+const JET = 'M 0 -2 C 14 -6, 36 -24, 66 -27 C 90 -29, 104 -14, 102 2 C 100 18, 86 29, 62 26 C 36 23, 14 7, 0 2 Z';
+const DEFS = '<defs><radialGradient id="jg" cx="0.02" cy="0.5" r="1.05"><stop offset="0" stop-color="#FFF6C9"/><stop offset="0.18" stop-color="#FFD54F"/><stop offset="0.5" stop-color="#F08A2C" stop-opacity="0.92"/><stop offset="1" stop-color="#C93A22" stop-opacity="0.78"/></radialGradient><filter id="jf" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="3" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="4.5" xChannelSelector="R" yChannelSelector="G" result="d"/><feColorMatrix in="t" type="matrix" values="0 0 0 0 1  0 0 0 0 0.95  0 0 0 0 0.75  0 0 0 0.8 -0.42" result="sp"/><feComposite in="sp" in2="d" operator="in" result="spi"/><feMerge><feMergeNode in="d"/><feMergeNode in="spi"/></feMerge></filter></defs>';
+
+function draw() {
+  const c = read();
+  const laK = LAKEY[c.laTip], eeK = EEKEY[c.eeTip];
+  const CHV = { lv: ['lvd', c.lvd], la: [laK, c.la], ra: ['ra', c.ra], rv: ['rv', c.rv] };
+  const S = { lv: olcek('lvd', c.lvd), la: olcek(laK, c.la), ra: olcek('ra', c.ra), rv: olcek('rv', c.rv) };
+  const mm0 = D.mmode, b0 = { rvw: mm0.rvw[1] - mm0.rvw[0], ivs: mm0.ivs[1] - mm0.ivs[0], pw: mm0.pw[1] - mm0.pw[0] };
+  const K = {}; for (const w of ['rvw', 'ivs', 'pw']) K[w] = c[w] == null ? 1 : Math.max(0.3, c[w] / b0[w]);
+  const dil = dilate(S), th = thick(D.walls, K, [-36, 14]);
+  const f = (x, y, z) => { const a = dil(x, y, z); return th(a[0], a[1], a[2]); };
+  const AO = D.aorta, AS = AO.sites, kRoot = c.aos == null ? 1 : c.aos / AS.root.d, kAsc = c.aoa == null ? 1 : c.aoa / AS.asc.d;
+  const ctr = AO._c || (AO._c = dec(AO.ctr, Float32Array)), rw = AO._r || (AO._r = dec(AO.rootw, Float32Array)), aw = AO._a || (AO._a = dec(AO.ascw, Float32Array));
+  for (const n in V.M) {
+    const g = V.M[n].geometry, o = g.userData.orig, p = g.attributes.position.array;
+    for (let i = 0, j = 0; i < o.length; i += 3, j++) {
+      let r;
+      if (n === 'aorta') { const kk = rw[j] * (kRoot - 1) + aw[j] * (kAsc - 1); r = [o[i] + (o[i] - ctr[i]) * kk, o[i + 1] + (o[i + 1] - ctr[i + 1]) * kk, o[i + 2] + (o[i + 2] - ctr[i + 2]) * kk]; }
+      else { r = f(o[i], o[i + 1], o[i + 2]); if (n === 'cap') r[2] = 0; }
+      p[i] = r[0]; p[i + 1] = r[1]; p[i + 2] = r[2];
+    }
+    g.attributes.position.needsUpdate = true; if (n !== 'cap') g.computeVertexNormals();
+  }
+  const w = V.stage.clientWidth, h = V.stage.clientHeight; if (!w || !h) return;
+  V.renderer.setSize(w, h, false); V.cam.aspect = w / h;
+  { // hastanın sağından ve biraz aşağıdan bakılır; kesitin önündeki aorta sağ atriyumu örtmez
+    const yaw = -22 * Math.PI / 180, pit = -6 * Math.PI / 180, dist = 485, tx = -1, ty = 21;
+    V.cam.position.set(tx + dist * Math.sin(yaw) * Math.cos(pit), ty + dist * Math.sin(pit), dist * Math.cos(yaw) * Math.cos(pit)); V.cam.lookAt(tx, ty, 0);
+  }
+  V.cam.updateProjectionMatrix(); V.cam.updateMatrixWorld();
+  V.renderer.render(V.scene, V.cam);
+  const v3 = new THREE.Vector3(), px = (x, y, z = 0) => { v3.set(x, y, z).project(V.cam); return [(v3.x + 1) / 2 * w, (1 - v3.y) / 2 * h]; };
+  const k = Math.min(1.1, w / 560), svg = V.svg; svg.setAttribute('viewBox', `0 0 ${w} ${h}`); svg.innerHTML = DEFS;
+  const path = (pts, ff, close = true) => pts.map((q, i) => { const r = ff ? ff(q[0], q[1], 0) : [q[0], q[1]]; const s2 = px(r[0], r[1]); return (i ? 'L' : 'M') + s2[0].toFixed(1) + ' ' + s2[1].toFixed(1); }).join(' ') + (close ? ' Z' : '');
+  let gm = svg, rimD = ''; { // aortanın açıldığı kenar ve kesit çizimlerini aortanın arkasında tutan maske
+    const g = V.M.aorta.geometry, P = g.attributes.position.array, F = g.index.array, cn = D.aorta.cut.n, cp = D.aorta.cut.p, cc = cn[0] * cp[0] + cn[1] * cp[1] + cn[2] * cp[2];
+    const sd = new Float32Array(P.length / 3); for (let i = 0; i < sd.length; i++) sd[i] = cn[0] * P[3 * i] + cn[1] * P[3 * i + 1] + cn[2] * P[3 * i + 2] - cc;
+    const cut = (a, b) => { const t = sd[a] / (sd[a] - sd[b]); return px(P[3 * a] + (P[3 * b] - P[3 * a]) * t, P[3 * a + 1] + (P[3 * b + 1] - P[3 * a + 1]) * t, P[3 * a + 2] + (P[3 * b + 2] - P[3 * a + 2]) * t); };
+    for (let i = 0; i < F.length; i += 3) {
+      const a = F[i], b = F[i + 1], e = F[i + 2], pts = [];
+      if ((sd[a] > 0) !== (sd[b] > 0)) pts.push(cut(a, b)); if ((sd[b] > 0) !== (sd[e] > 0)) pts.push(cut(b, e)); if ((sd[e] > 0) !== (sd[a] > 0)) pts.push(cut(e, a));
+      if (pts.length === 2) rimD += `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}L${pts[1][0].toFixed(1)} ${pts[1][1].toFixed(1)}`;
+    }
+    const mc = V.mc || (V.mc = document.createElement('canvas')); mc.width = w; mc.height = h;
+    const cx = mc.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h); cx.fillStyle = cx.strokeStyle = '#000'; cx.lineWidth = 1.2; cx.beginPath();
+    for (let i = 0; i < F.length; i += 3) {
+      const a = F[i], b = F[i + 1], e = F[i + 2];
+      if (Math.max(P[3 * a + 2], P[3 * b + 2], P[3 * e + 2]) <= 0 || (sd[a] > 0 && sd[b] > 0 && sd[e] > 0)) continue;
+      const q1 = px(P[3 * a], P[3 * a + 1], P[3 * a + 2]), q2 = px(P[3 * b], P[3 * b + 1], P[3 * b + 2]), q3 = px(P[3 * e], P[3 * e + 1], P[3 * e + 2]);
+      cx.moveTo(q1[0], q1[1]); cx.lineTo(q2[0], q2[1]); cx.lineTo(q3[0], q3[1]); cx.closePath();
+    }
+    cx.fill(); cx.stroke();
+    const mk = el('mask', { id: 'aom', maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: w, height: h }, svg.querySelector('defs'));
+    el('image', { href: mc.toDataURL(), x: 0, y: 0, width: w, height: h }, mk);
+    gm = el('g', { mask: 'url(#aom)' }, svg);
+  }
+  for (const ring of D.rings) el('path', { d: path(ring, f), fill: 'none', stroke: '#FBE3DA', 'stroke-opacity': 0.3, 'stroke-width': 1 }, gm);
+  const P2 = (x, y) => { const r3 = f(x, y, 0); return px(r3[0], r3[1]); };
+  const pt = (q) => q[0].toFixed(1) + ' ' + q[1].toFixed(1);
+  // boşluklar: duruma göre renklenen sakin bir kan havuzu; her boşluk tek alan olarak okunur
+  for (const ch of ['lv', 'la', 'rv', 'ra']) {
+    const st = STC[durum(CHV[ch][0], CHV[ch][1]).s], d0 = path(D.ch[ch].poly, f);
+    el('path', { d: d0, fill: '#3B1310', 'fill-opacity': 0.66 }, gm);
+    el('path', { d: d0, fill: st[0], 'fill-opacity': 0.14 + st[1], stroke: st[0], 'stroke-width': (CHV[ch][1] == null ? 1.6 : 3) * k, 'stroke-linejoin': 'round' }, gm);
+  }
+  for (const ch of ['lv', 'la', 'rv', 'ra']) if (CHV[ch][1] != null && CHV[ch][1] > REF[CHV[ch][0]].hi) el('path', { d: path(D.ch[ch].poly), fill: 'none', stroke: INK, 'stroke-width': 2.2 * k, 'stroke-dasharray': `${8 * k} ${6 * k}`, 'stroke-linecap': 'round' }, gm);
+  // mitral ve triküspit kapak, kapalı ve sade
+  for (const [a0, tip, b0] of [[[19.6, 30], [28.5, 22.5], [37.5, 31]], [[-46, 22.5], [-32.5, 16.5], [-19, 23.5]]]) {
+    const dv = `M ${pt(P2(...a0))} L ${pt(P2(...tip))} L ${pt(P2(...b0))}`;
+    el('path', { d: dv, fill: 'none', stroke: '#0B1D27', 'stroke-opacity': 0.55, 'stroke-width': 4 * k + 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, gm);
+    el('path', { d: dv, fill: 'none', stroke: '#FFF1E4', 'stroke-width': 4 * k + 1, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, gm);
+  }
+  // yetersizlik jetleri
+  const L = [0.01, 0.42, 0.66, 0.9, 1.12];
+  for (const j of ['mr', 'tr', 'ar']) {
+    const gr = c[j] == null ? 0 : Math.max(0, Math.min(4, Math.round(c[j]))); if (!gr) continue;
+    const J = D.jets[j], o = f(J[0][0], J[0][1], 0), t = f(J[1][0], J[1][1], 0), a = px(o[0], o[1]), b = px(t[0], t[1]);
+    const ang = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI, len = Math.hypot(b[0] - a[0], b[1] - a[1]) / 100 * 1.4 * L[gr];
+    const g = el('g', { transform: `translate(${a[0].toFixed(1)} ${a[1].toFixed(1)}) rotate(${ang.toFixed(1)}) scale(${len.toFixed(3)} ${((0.6 + 0.4 * L[gr]) * 1.1 * k).toFixed(3)})` }, gm);
+    el('path', { d: JET, fill: 'url(#jg)', stroke: '#7A1F10', 'stroke-opacity': 0.45, 'stroke-width': 1.6, filter: 'url(#jf)' }, g);
+  }
+  el('path', { d: rimD, fill: 'none', stroke: '#F3D3C4', 'stroke-width': 2.6 * k + 0.6, 'stroke-linecap': 'round' }, svg);
+  // yalnız kaliperler: duvar kalınlıkları, sol ventrikül çapı, aort kökü ve çıkan aorta
+  const cal = (a, b, col, wdt) => {
+    el('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: '#0B1D27', 'stroke-opacity': 0.7, 'stroke-width': wdt + 3, 'stroke-linecap': 'round' }, svg);
+    el('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: col, 'stroke-width': wdt, 'stroke-linecap': 'round' }, svg);
+  };
+  const y0 = mm0.y0;
+  for (const key of ['rvw', 'ivs', 'pw']) {
+    if (c[key] == null) continue;
+    const col = STC[durum(key, c[key]).s][0], a = P2(mm0[key][0], y0), b = P2(mm0[key][1], y0);
+    cal(a, b, col, 3.5 * k + 1.5);
+    for (const q of [a, b]) el('line', { x1: q[0], y1: q[1] - 7 * k - 3, x2: q[0], y2: q[1] + 7 * k + 3, stroke: col, 'stroke-width': 2.5 }, svg);
+  }
+  if (c.lvd != null) {
+    const col = STC[durum('lvd', c.lvd).s][0], up = 9 * k + 5, a0 = P2(mm0.ivs[1] + 0.6, y0), b0 = P2(mm0.pw[0] - 0.6, y0), a = [a0[0], a0[1] - up], b = [b0[0], b0[1] - up];
+    cal(a, b, col, 2.4 * k + 1);
+    for (const q of [a, b]) el('circle', { cx: q[0], cy: q[1], r: 2.6 * k + 1.5, fill: col, stroke: '#0B1D27', 'stroke-width': 1 }, svg);
+  }
+  for (const [key, val, kk, refk] of [['root', c.aos, kRoot, 'aos'], ['asc', c.aoa, kAsc, 'aoa']]) {
+    if (val == null) continue;
+    const si = AS[key], col = STC[durum(refk, val).s][0];
+    const P = (o2) => px(si.c[0] + si.n[0] * o2, si.c[1] + si.n[1] * o2, si.c[2] + si.n[2] * o2);
+    const a = P(si.lo * kk), b = P(si.hi * kk);
+    cal(a, b, col, 3.5 * k + 1);
+    for (const q of [a, b]) el('circle', { cx: q[0], cy: q[1], r: 3.5 * k + 2, fill: col, stroke: '#fff', 'stroke-width': 1.2 }, svg);
+  }
+  // kalbin yanındaki ölçümler: resimde durdukları gibi solda sağ kalp ve aorta, sağda sol kalp ve kapaklar
+  const item = (ad, key, v) => { const r = REF[key], d = durum(key, v), col = STC[d.s][0];
+    return `<div class="olc"><span class="ad">${ad}</span><b style="color:${col}">${v == null ? '—' : fmt(v)} <small>${r.birim}</small></b><span class="ref">Referans ${refYazi(r)}</span><em style="color:${col}">${durumYazi(d)}</em></div>`; };
+  $('sagYan').innerHTML = `<h4>Sağ kalp</h4>${item('Sağ atriyum alanı', 'ra', c.ra)}${item('Sağ ventrikül diyastol sonu alanı', 'rv', c.rv)}${item('Sağ ventrikül serbest duvarı', 'rvw', c.rvw)}<h4>Aorta</h4>${item('Aort kökü', 'aos', c.aos)}${item('Çıkan aorta', 'aoa', c.aoa)}`;
+  $('solYan').innerHTML = `<h4>Sol kalp</h4>${item(c.laTip === 'alan' ? 'Sol atriyum alan indeksi' : 'Sol atriyum çapı', laK, c.la)}${item('Sol ventrikül diyastol sonu çapı', 'lvd', c.lvd)}${item('İnterventriküler septum', 'ivs', c.ivs)}${item('Sol ventrikül arka duvarı*', 'pw', c.pw)}<h4>Kapak yetersizliği</h4><div class="kapak">${KAPAK.map(([kk, ad]) => `<span>${ad}</span><b>${c[kk] == null ? 'Girilmedi' : DERECE[Math.max(0, Math.min(4, Math.round(c[kk])))]}</b>`).join('')}</div>`;
+  // işlev kartları
+  const R = REF.ef, efYazi = (v) => v > R.hi ? 'Üst sınırın üzerinde' : v >= R.lo ? 'Referans aralığında' : v >= 41 ? 'Hafif azalmış' : v >= 30 ? 'Orta derecede azalmış' : 'İleri derecede azalmış';
+  const efS = (v) => v >= R.lo && v <= R.hi ? 0 : v >= 41 || v > R.hi ? 1 : 2;
+  const bar = (key, v, lab) => {
+    const r = REF[key], W = 260, x = (q) => 8 + Math.max(0, Math.min(1, (q - r.min) / (r.max - r.min))) * (W - 16), st = durum(key, v), col = STC[st.s][0];
+    const okA = r.hi == null ? x(r.lo) : 8, okB = r.hi == null ? W - 8 : x(r.hi), lim = r.hi == null ? r.lo : r.hi;
+    return `<div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><span class="ref">${lab}</span><span style="white-space:nowrap"><b style="font:800 22px Rubik,Arial,sans-serif;color:${col}">${v == null ? '—' : r.birim === '%' ? '%' + fmt(v) : fmt(v)}</b> <small style="color:var(--soft);font-size:13px">${r.birim === '%' ? '' : r.birim}</small></span></div>
+      <svg viewBox="0 0 ${W} 34" aria-hidden="true"><rect x="8" y="10" width="${W - 16}" height="10" rx="5" fill="#2C4F62"/><rect x="${okA}" y="10" width="${okB - okA}" height="10" fill="${OK}" fill-opacity="0.55"/><line x1="${x(lim)}" x2="${x(lim)}" y1="5" y2="25" stroke="${INK}" stroke-width="1.5" stroke-dasharray="3 2"/>${v == null ? '' : `<circle cx="${x(v)}" cy="15" r="8" fill="${col}" stroke="#0F2A3A" stroke-width="3"/>`}<text x="${x(lim)}" y="33" text-anchor="middle" font-size="10" fill="#BFD3DA" font-family="Inter, Arial, sans-serif">${fmt(lim)}</text></svg>
+      <span class="durum" style="color:${col}">${durumYazi(st)} · referans ${refYazi(r)}</span>`;
+  };
+  const efKart = (() => {
+    const v = c.ef, Rr = 66, cx0 = 90, cy0 = 96, t = (q) => Math.max(0, Math.min(1, (q - 20) / 60)), P = (tt, rr) => { const an = Math.PI * (1 - tt); return [cx0 + rr * Math.cos(an), cy0 - rr * Math.sin(an)]; };
+    const arc = (q1, q2, col) => { const A = P(t(q1), Rr), B = P(t(q2), Rr); return `<path d="M ${A[0].toFixed(1)} ${A[1].toFixed(1)} A ${Rr} ${Rr} 0 0 1 ${B[0].toFixed(1)} ${B[1].toFixed(1)}" stroke="${col}" stroke-width="16" fill="none"/>`; };
+    const lb = (q) => { const p = P(t(q), Rr + 15); return `<text x="${p[0].toFixed(1)}" y="${(p[1] + 4).toFixed(1)}" text-anchor="middle" font-size="10" fill="#BFD3DA" font-family="Inter, Arial, sans-serif">${q}</text>`; };
+    const col = v == null ? SOFT : STC[efS(v)][0], n = v == null ? null : P(t(v), Rr - 20);
+    return `<div class="kart"><h4>Sol ventrikül ejeksiyon fraksiyonu</h4>
+      <svg viewBox="0 0 180 112" aria-hidden="true">${arc(20, 29.5, FAR)}${arc(30, 40.5, FAR)}${arc(41, R.lo - 0.5, OUT)}${arc(R.lo, R.hi, OK)}${arc(R.hi + 0.5, 80, OUT)}${lb(30)}${lb(41)}${lb(R.lo)}${lb(R.hi)}${n ? `<line x1="${cx0}" y1="${cy0}" x2="${n[0].toFixed(1)}" y2="${n[1].toFixed(1)}" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>` : ''}<circle cx="${cx0}" cy="${cy0}" r="7" fill="${INK}"/></svg>
+      <div class="deger" style="color:${col}">${v == null ? '—' : '%' + fmt(v)}</div><span class="durum" style="color:${col}">${v == null ? 'Girilmedi' : efYazi(v)} · referans %${R.lo}–${R.hi}</span></div>`;
+  })();
+  const rvParts = [c.tapse != null ? bar('tapse', c.tapse, 'TAPSE') : '', c.fac != null ? bar('fac', c.fac, 'Alan değişim oranı (FAC)') : ''].filter(Boolean);
+  const rvKart = `<div class="kart"><h4>Sağ ventrikül sistolik işlevi</h4>${rvParts.length ? rvParts.join('<div style="height:6px"></div>') : '<span class="ref">TAPSE ya da FAC girilmedi.</span>'}</div>`;
+  const eeKart = `<div class="kart"><h4>Sol ventrikül dolum basıncı (E/e′)</h4>${bar(eeK, c.ee, REF[eeK].olcu)}</div>`;
+  $('islev').innerHTML = efKart + rvKart + eeKart;
+  fit();
+}
+
+(async () => {
+  try {
+    D = await getJSON('./vendor/kalp/a5c.json', 'Kalp modeli');
+    TEX = new THREE.TextureLoader().load('./vendor/kalp/muscle_cut.jpg', () => schedule()); TEX.wrapS = TEX.wrapT = THREE.RepeatWrapping; TEX.colorSpace = THREE.SRGBColorSpace; TEX.anisotropy = 8;
+    try { V = makeView($('s5')); } catch (e) { document.querySelectorAll('.wait').forEach((w) => { w.textContent = 'Bu cihazda üç boyutlu çizim açılamadı.'; }); return; }
+    ready = true; draw();
+    new ResizeObserver(() => schedule()).observe($('s5'));
+  } catch (e) { document.querySelectorAll('.wait').forEach((w) => { w.textContent = 'Kalp modeli yüklenemedi. Uygulamayı internete bağlıyken bir kez açıp yeniden deneyin.'; }); }
+})();
+}
+</script>
+</body>
+</html>

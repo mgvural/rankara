@@ -153,3 +153,11 @@
 - Birimler ve normal sınırlar laboratuvarın 18.12.2026 tarihli erkek ve kadın çıktılarından alındı (LAB_SETS). Yeni laboratuvar seti başlangıç tarihiyle eklenir; her sonuç kendi tarihindeki setle değerlendirilir.
 - Normal dışı değer ekranda ve raporda kırmızı, yanında ↑ ya da ↓. HDL ve LDL işaretlenmez.
 - Word aktarmasında GLU, CA, DEMIR, CRP, INSULIN, EGFR, FOLAT, TROP, CK, URE, URIK, AST, LDH kendi alanlarına gider.
+
+## Sürüm 5.0 (21.12.2026)
+
+- **Kalp görseli:** Sporcu ekranında ve eko kayıtlarının rapor ekranında "Kalp görseli" düğmesi var. Apikal beş boşluk kesitindeki kalp modeli sporcunun eko ölçümlerine göre biçimlenir: boşluklar büyür ya da küçülür, duvar kalınlıkları ve aort çapları değişir, kapak yetersizlikleri jet olarak çizilir. Anatomik ölçümler kalbin iki yanında; ejeksiyon fraksiyonu, TAPSE, FAC ve E/e′ kalbin altında referans aralığıyla gösterilir.
+- Sporcu ekranından açıldığında her ölçüm en yeni kayıttan, rapor ekranından açıldığında yalnız o kayıttan alınır. Değerler ekranda değiştirilebilir, değişiklik kayda yazılmaz. Girilmemiş ölçüm "Girilmedi" olarak görünür.
+- Referanslar sporcunun cinsiyetine göredir: Lang 2015 (ASE/EACVI), Lang 2006 (EAE/ASE, LA çapı), NORRE 2014 (LA alan indeksi), Rudski 2010 (RA alanı), Nagueh 2016 (E/e′). Aort aralıkları Lang 2015'teki ortalama ± 2 SS'den hesaplanmıştır.
+- Ekokardiyografi formuna LA çapı (parasternal uzun eksen), LA alanı (apikal dört boşluk) ve ondan hesaplanan LA alan indeksi ile RV diyastol sonu alanı eklendi. LA hacim indeksi girilmemişse üst sınırı aşan LA çapı ya da LA alan indeksi, ayrıca üst sınırı aşan RV diyastol sonu alanı rapor özetinde önemli bulgulara yazılır.
+- Kalp modeli BodyParts3D'den alınmıştır (© The Database Center for Life Science, CC BY 4.0); üç boyutlu çizimde three.js kullanılır. Dosyalar `vendor/kalp/` içindedir ve çevrimdışı önbelleğe alınır (yaklaşık 4 MB).

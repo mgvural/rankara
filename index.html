@@ -51,6 +51,7 @@ h1 { font-size: 26px; } h2 { font-size: 23px; } h3 { font-size: 19px; }
 .brand { display: flex; gap: 12px; align-items: center; }
 .logo { width: 48px; height: 48px; flex: none; display: block; }
 .logo svg { width: 100%; height: 100%; display: block; }
+.kalpfr { display: block; width: 100%; height: 900px; border: 0; border-radius: 16px; background: #0F2A3A; margin-top: 12px; }
 .kimgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px 18px; margin: 4px 0; } .kimgrid span { display: block; font-size: 13px; color: var(--muted); } .kimgrid b { font-size: 17px; overflow-wrap: anywhere; }
 .wordmark { font-family: var(--f-head); font-weight: 800; letter-spacing: .005em; }
 .mrep { font-family: var(--f-body); color: #0F2A3A; font-size: 14px; line-height: 1.45; }
@@ -907,8 +908,8 @@ function ekOzet(d, ctx) {
   const geo = ekGeo(d, ctx); if (geo && geo !== 'normal') pos.push('LV ' + geo);
   if (d.ekbdh === 'Bölgesel bozukluk var') pos.push('Bölgesel duvar hareket bozukluğu' + (d.ekbdhnot ? ' (' + d.ekbdhnot + ')' : '')); else if (d.ekbdh) neg.push('Bölgesel duvar hareket bozukluğu yok');
   const dia = ekDia(d, ctx); if (dia) { if (dia.l === 'ok') neg.push('Diyastolik fonksiyon normal'); else pos.push(dia.g); }
-  const lavi = ekIdx(d, 'eklav'); if (lavi != null) { const g = EK_LAVG(lavi); if (g[0] !== 'ok') pos.push(`Sol atriyum ${ekLow(g[1])} derecede genişlemiş (LAVi ${ekN(lavi, 0)} mL/m²)`); }
-  const rvb = ekV(d, 'ekrvb'); if (rvb != null && rvb >= 41) pos.push('RV genişlemiş'); else if (tg && tg[0] === 'ok') neg.push('RV boyut ve fonksiyonu normal');
+  const lavi = ekIdx(d, 'eklav'); if (lavi != null) { const g = EK_LAVG(lavi); if (g[0] !== 'ok') pos.push(`Sol atriyum ${ekLow(g[1])} derecede genişlemiş (LAVi ${ekN(lavi, 0)} mL/m²)`); } else { const lad = ekV(d, 'ekla'), laai = ekIdx(d, 'eklaa'); if (lad != null && lad > ekX(ctx, 40, 38)) pos.push(`Sol atriyum genişlemiş (LA çapı ${ekN(lad, 0)} mm)`); else if (laai != null && laai > 11.8) pos.push(`Sol atriyum genişlemiş (LA alan indeksi ${ekN(laai, 1)} cm²/m²)`); }
+  const rvb = ekV(d, 'ekrvb'), rva = ekV(d, 'ekrveda'), rvaH = rva != null && rva > ekX(ctx, 24, 20); if ((rvb != null && rvb >= 41) || rvaH) pos.push('RV genişlemiş' + (rvaH ? ` (RV diyastol sonu alanı ${ekN(rva, 1)} cm²)` : '')); else if (tg && tg[0] === 'ok') neg.push('RV boyut ve fonksiyonu normal');
   const ao = [['eksin', 'Valsalva sinüsü'], ['ekstj', 'sinotübüler bileşke'], ['ekasc', 'çıkan aort']].filter(([k]) => { const v = ekV(d, k); return v != null && EK_AO[k](v, ctx)[0] !== 'ok'; });
   if (ao.length) pos.push('Aort genişlemiş: ' + ao.map(([k, n]) => `${n} ${ekN(d[k], 0)} mm`).join(', '));
   if (d.ekper && d.ekper !== 'Yok') pos.push(`${d.ekper} perikardiyal efüzyon`); else if (d.ekper) neg.push('Perikardiyal efüzyon yok');
@@ -971,11 +972,15 @@ const EKO_FORM = { k: 'eko', ad: 'Ekokardiyografi', tur: 'Tetkik raporu', ozet: 
     ekCalc('ekee', 'Ortalama E/e′', (d) => { const r = ekEE(d); return r == null ? null : { v: ekN(r, 1), t: 'referans < 14', l: r >= 14 ? 'warn' : 'ok' }; }),
     ekn('eklav', 'LA hacmi (biplan)', 'mL', null, null, { min: 10, max: 300, start: 55, steps: [1, 5] }),
     ekCalc('eklavi', 'LA hacim indeksi', (d) => { const v = ekIdx(d, 'eklav'); if (v == null) return null; const g = EK_LAVG(v); return { v: ekN(v, 0) + ' mL/m²', t: '16–34 · hafif 35–41 · orta 42–48 · ciddi > 48' + (g[0] !== 'ok' ? ' · ' + g[1] : ''), l: g[0] === 'ok' ? 'ok' : g[0] === '1' ? 'warn' : 'bad' }; }),
+    ekn('ekla', 'LA çapı (parasternal uzun eksen)', 'mm', 'E 30–40 · K 27–38 (EAE/ASE 2006)', (v, c) => ekR(v, ekX(c, 30, 27), ekX(c, 40, 38)), { min: 15, max: 80, start: 36, steps: [1, 5] }),
+    ekn('eklaa', 'LA alanı (apikal dört boşluk)', 'cm²', null, null, { min: 5, max: 60, start: 18, steps: [0.5, 2], dec: 1 }),
+    ekCalc('eklaai', 'LA alan indeksi', (d) => { const v = ekIdx(d, 'eklaa'); if (v == null) return null; return { v: ekN(v, 1) + ' cm²/m²', t: 'Referans 6,5–11,8 (NORRE)', l: v < 6.5 || v > 11.8 ? 'warn' : 'ok' }; }),
     ekn('ektrv', 'TR Vmax', 'm/s', '< 2,8 · hafif 2,8–3,1 · orta 3,2–3,5 · ciddi ≥ 3,6 (sPAB ve diyastolik algoritmada kullanılır)', ekG(2.8, 3.2, 3.6, true), { min: 0.5, max: 6, start: 2.4, steps: [0.1, 0.5], dec: 1 }),
     ekCalc('ekdia', 'Diyastolik fonksiyon (ASE 2025)', (d, c) => { const r = ekDia(d, c); return r ? { v: r.g, t: r.t, l: r.l } : null; })] },
   { ad: 'Sağ kalp ve pulmoner basınç', f: [{ t: 'head', label: 'Referans: ASE 2025 sağ kalp kılavuzu, ESC/ERS 2022' },
     ekn('ekrvb', 'RV bazal çap', 'mm', '< 41 · hafif 41–44 · orta 45–49 · ciddi > 49', ekG(41, 45, 50, true), { min: 15, max: 80, start: 36, steps: [1, 5] }),
     ekn('ekrvm', 'RV orta çap', 'mm', '< 35 · hafif 35–38 · orta 39–42 · ciddi > 42', ekG(35, 39, 43, true), { min: 10, max: 70, start: 29, steps: [1, 5] }),
+    ekn('ekrveda', 'RV diyastol sonu alanı', 'cm²', 'E 10–24 · K 8–20 (ASE/EACVI 2015)', (v, c) => ekR(v, ekX(c, 10, 8), ekX(c, 24, 20)), { min: 3, max: 70, start: 18, steps: [0.5, 2], dec: 1 }),
     ekn('ekrvw', 'RV serbest duvar kalınlığı', 'mm', '< 5', ekG(5, 7.1, 9.1, true), { min: 1, max: 15, start: 4, steps: [0.5, 1], dec: 1 }),
     ekn('ektapse', 'TAPSE', 'mm', '> 17 · hafif 13–17 · orta 11–12 · ciddi ≤ 10', ekG(17, 12.9, 10), { min: 3, max: 40, start: 22, steps: [1, 5] }),
     ekn('eksp', 'RV S′ (doku Doppler)', 'cm/s', '> 9,5 · hafif 7,2–9,5 · orta 5,1–7,1 · ciddi ≤ 5', ekG(9.5, 7.19, 5), { min: 2, max: 25, start: 12, steps: [0.5, 2], dec: 1 }),
@@ -2415,8 +2420,8 @@ function autoRefs(ctx) { const r = new Set(); const sc = ctx.d.sc || {}; for (co
    ===================================================================== */
 function go(v) { if (S.view === 'cam' && v !== 'cam') stopCam(); S.view = v; window.scrollTo(0, 0); render(); if (v === 'cam') setTimeout(startCam, 30); }
 function render() {
-  const views = { loading: vLoading, nodb: vNoDb, setup: vSetup, lock: vLock, home: vHome, data: vData, grp: vGroup, clinic: vClinic, newp: vNewP, patient: vPatient, wiz: vWiz, trend: vTrend, report: vReport, settings: vSettings, forms: vForms, cam: vCam, plist: vPList };
-  document.body.classList.toggle('rkmode', !!(S.cur && ['patient', 'wiz', 'report', 'trend'].includes(S.view) && (S.pts.get(S.cur) || {}).rankara === 'Evet'));
+  const views = { loading: vLoading, nodb: vNoDb, setup: vSetup, lock: vLock, home: vHome, data: vData, grp: vGroup, clinic: vClinic, newp: vNewP, patient: vPatient, wiz: vWiz, trend: vTrend, report: vReport, settings: vSettings, forms: vForms, cam: vCam, plist: vPList, kalp: vKalp };
+  document.body.classList.toggle('rkmode', !!(S.cur && ['patient', 'wiz', 'report', 'trend', 'kalp'].includes(S.view) && (S.pts.get(S.cur) || {}).rankara === 'Evet'));
   $('#app').innerHTML = (views[S.view] || vLoading)(); renderNav();
 }
 function topbar(right = '', sub = 'SPORIUM EKOSİSTEMİ · Spor kardiyolojisi kayıt ve izlem') {
@@ -2442,7 +2447,7 @@ function secureExit(force) {
   lock('Güvenli çıkış yapıldı. Sporcu verileri ekrandan ve bellekten silindi.');
 }
 /* Güncelle: sunucudaki sürümü denetler; yeni sürüm varsa eski önbelleği silip yeni sürümle yeniden açar (kayıtlar etkilenmez) */
-const APP_VER = '4.9';
+const APP_VER = '5.0';
 async function appUpdate() {
   if (S.wiz && !S.wiz.saved) { toast('Önce açık formu kaydedin ya da vazgeçin'); return; }
   if (!navigator.onLine) { toast('Güncelleme için internet bağlantısı gerekir'); return; }
@@ -2601,6 +2606,7 @@ function vPatient() {
       ${others.length ? `<div class="row small">Diğer poliklinikler: ${others.map((x) => `<button class="pill neu" data-a="openp" data-v="${p.id}" data-c="${x.k}" style="border:0">${x.ad} · ${esc(fileNo(p, x.k))}</button>`).join(' ')}</div>` : ''}</div></div></div>
     <div class="card stack"><h3>Yeni kayıt</h3><div class="formbtns">${c.forms.map((f) => { const done = f.once && recs.some((r) => r.f === f.k);
       return `<button class="formbtn ${done ? 'done' : ''}" data-a="newrec" data-v="${f.k}" ${done ? 'disabled' : ''}><b>${f.ad}</b><span>${f.tur}${done ? ' · tamamlandı' : ''}</span></button>`; }).join('')}</div></div>
+    ${['spor', 'ileko'].includes(c.k) ? kalpKart(p) : ''}
     ${obCard(p, c)}
     ${(() => { const lr = lastRec(p, c.k); return lr ? alertsHTML(ctxOf(p, c.k, lr)) : ''; })()}
     ${trendsHTML(p)}
@@ -2608,6 +2614,36 @@ function vPatient() {
       return `<button class="item" data-a="openrec" data-v="${r.id}"><div class="avatar" style="width:44px;height:44px;font-size:13px">${f.tur.slice(0, 2)}</div><div><div class="t">${fmtDate(r.d.tarih)} · ${f.ad}</div><div class="s">${esc(trn(f.sum ? f.sum(r.d, ctx) : ''))}</div></div><div class="tags">${fl.slice(0, 3).map(([l, t]) => `<span class="pill ${l}">${esc(t)}</span>`).join('')}</div></button>`; }).join('') : '<p class="muted">Henüz kayıt yok. İlk değerlendirmeyle başlayın.</p>'}</div></div>
     <div class="row end"><button class="btn danger" data-a="delp">Sporcuyu bu poliklinikten çıkar</button></div>
   </div>`;
+}
+
+
+/* ---------- KALP GÖRSELİ: eko ölçümleriyle biçimlenen kalp modeli (kalp.html). Çerçeveye yalnız ölçüm sayıları ve cinsiyet gider ---------- */
+const KALP_ANAH = { lvd: ['eklvidd', 'lvedd'], ivs: ['ekivs', 'ivs'], pw: ['ekpw', 'pw'], la_cap: ['ekla'], rv: ['ekrveda'], ra: ['ekraa', 'raa'], rvw: ['ekrvw'], ef: ['ekef', 'lvef'], tapse: ['ektapse', 'tapse'], fac: ['ekfac', 'rvfac'], aos: ['eksin', 'aort'], aoa: ['ekasc', 'ascao'] };
+const KALP_YET = ['Yok', 'Eser', 'Hafif', 'Orta', 'Ciddi'];
+function kalpOlc(d, bsa) {
+  const o = {}, n = (k) => (isNum(d[k]) ? d[k] : null), r1 = (x) => Math.round(x * 10) / 10;
+  for (const [a, ks] of Object.entries(KALP_ANAH)) for (const k of ks) if (n(k) != null) { o[a] = n(k); break; }
+  const b = bsaOf(d.boy, d.kilo) || bsa; if (n('eklaa') != null && b) o.la_alan = r1(n('eklaa') / b);
+  for (const [E, s, l] of [['ekE', 'eksep', 'eklat'], ['ee', 'esep', 'elat']]) { const e = n(E), sv = n(s), lv = n(l); if (!e) continue;
+    if (sv && lv && o.ee_ort == null) o.ee_ort = r1(e / ((sv + lv) / 2)); if (sv && o.ee_sep == null) o.ee_sep = r1(e / sv); if (lv && o.ee_lat == null) o.ee_lat = r1(e / lv); }
+  for (const [a, k] of [['mr', 'ekymv'], ['tr', 'ekytv'], ['ar', 'ekyav']]) { const i = KALP_YET.indexOf(d[k]); if (i >= 0) o[a] = i; }
+  return o;
+}
+/* tek kayıt verilirse yalnız o kayıt; verilmezse her ölçüm için en yeni kayıttaki değer */
+function kalpVeri(p, rec) {
+  const all = allRecsOf(p); let boy = null, kilo = null; for (const r of all) { if (isNum(r.d.boy)) boy = r.d.boy; if (isNum(r.d.kilo)) kilo = r.d.kilo; } const bsa = bsaOf(boy, kilo);
+  if (rec) { const o = kalpOlc(rec.d, bsa); return { o, dates: Object.keys(o).length && rec.d.tarih ? [rec.d.tarih] : [] }; }
+  const o = {}, dates = new Set();
+  for (const r of all.slice().reverse()) { const x = kalpOlc(r.d, bsa); let used = false; for (const [k, v] of Object.entries(x)) if (o[k] == null) { o[k] = v; used = true; } if (used && r.d.tarih) dates.add(r.d.tarih); }
+  return { o, dates: [...dates].sort() };
+}
+function kalpKart(p) { const v = kalpVeri(p); return `<div class="card row between"><div><h3 style="margin:0">Kalp görseli</h3><div class="small muted">${v.dates.length ? 'Son eko ölçümü ' + fmtDate(v.dates[v.dates.length - 1]) : 'Kayıtlı eko ölçümü yok'}</div></div><button class="btn pri" data-a="kalp">Aç</button></div>`; }
+function vKalp() {
+  const p = S.pts.get(S.cur); const c = CL[S.clinic]; if (!p || !c) return vHome();
+  const rec = S.kalpRec ? recsOf(p, c.k).find((r) => r.id === S.kalpRec) : null; const v = kalpVeri(p, rec);
+  const q = new URLSearchParams({ s: p.sex === 'K' ? 'K' : 'E', ...v.o }).toString(); const t = v.dates.map(fmtDate);
+  const kay = !t.length ? 'Kayıtlarda eko ölçümü bulunamadı; değerleri formdan girin.' : `Değerler ${t.length === 1 ? t[0] : t.slice(0, -1).join(', ') + ' ve ' + t[t.length - 1]} tarihli ${t.length === 1 ? 'kayıttan' : 'kayıtlardan'} alındı.`;
+  return `${topbar('', c.ad)}<div class="card stack" style="gap:4px"><h2 style="margin:0">Kalp görseli · ${esc(fileNo(p, c.k))}</h2><div class="small muted">${kay} Bu ekranda değiştirilen değerler kayda yazılmaz.</div></div><iframe class="kalpfr" src="kalp.html#${q}" title="Eko ölçümleriyle biçimlenen kalp modeli"></iframe>`;
 }
 
 
@@ -2832,7 +2868,7 @@ function reportHTML(p, ck, rec) {
 }
 function vReport() {
   const p = S.pts.get(S.cur); const c = CL[S.clinic]; const rec = recsOf(p, c.k).find((r) => r.id === S.rv); if (!rec) return vPatient(); const f = formOf(c.k, rec.f);
-  return `${topbar('', c.ad)}<div class="card row between"><h2>${fmtDate(rec.d.tarih)} · ${f.ad}</h2><div class="row"><button class="btn" data-a="editrec">Düzenle</button><button class="btn" data-a="docx" ${S.dl ? '' : 'hidden'}>Word</button><button class="btn pri" data-a="pdf" ${S.dl ? '' : 'hidden'}>PDF</button><button class="btn" data-a="ozetdocx" ${S.dl ? '' : 'hidden'}>Özet (Word)</button><button class="btn" data-a="ozetpdf" ${S.dl ? '' : 'hidden'}>Özet (PDF)</button><button class="btn danger" data-a="delrec">Sil</button></div></div>
+  return `${topbar('', c.ad)}<div class="card row between"><h2>${fmtDate(rec.d.tarih)} · ${f.ad}</h2><div class="row">${Object.keys(kalpOlc(rec.d)).length ? '<button class="btn" data-a="kalp">Kalp görseli</button>' : ''}<button class="btn" data-a="editrec">Düzenle</button><button class="btn" data-a="docx" ${S.dl ? '' : 'hidden'}>Word</button><button class="btn pri" data-a="pdf" ${S.dl ? '' : 'hidden'}>PDF</button><button class="btn" data-a="ozetdocx" ${S.dl ? '' : 'hidden'}>Özet (Word)</button><button class="btn" data-a="ozetpdf" ${S.dl ? '' : 'hidden'}>Özet (PDF)</button><button class="btn danger" data-a="delrec">Sil</button></div></div>
     <div class="row" style="margin:10px 0"><button class="chip sm" data-a="phrep" aria-pressed="${S.photoInReport}">Raporda fotoğraf</button>${p.kimRiza === 'Alındı' && p.kim && Object.keys(p.kim).length ? `<button class="chip sm" data-a="idrep" aria-pressed="${S.idInReport}">Raporda kimlik bilgileri</button>` : ''}</div><details class="card" style="margin:0 0 12px"><summary style="cursor:pointer;font-weight:700">Hekime özet (tek paragraf)</summary><p style="margin:10px 0 0;line-height:1.6">${esc(summaryText(p, c.k, rec))}</p>${(() => { const o = ozOneriler(p, c.k, rec); return o.length ? `<p style="margin:10px 0 4px"><b>ÖNERİLER</b></p>${o.map((x, i) => `<div>${i + 1}- ${esc(x)}</div>`).join('')}` : ''; })()}</details><div class="sheetwrap">${reportHTML(p, c.k, rec)}</div>`;
 }
 let PDFLIB = null;
@@ -3360,7 +3396,7 @@ function vForms() {
 /* ---------- AYARLAR ---------- */
 function vSettings() {
   return `${topbar()}<div class="stack">
-    <div class="card stack"><div class="small muted">SPORIUM EKOSİSTEMİ sürüm ${APP_VER} · 20.12.2026</div><h2>Veri güvenliği</h2><p>Kayıtlar ve fotoğraflar bu iPad’de, PIN’inizden türetilen anahtarla <b>AES-256</b> ile şifrelenir (PBKDF2, ${ITER.toLocaleString('tr-TR')} tur). Kayıtlar yalnızca bu iPad’de saklanır; uygulama internete ya da başka bir sisteme veri göndermez. Dışarıdan alabildiği tek şey sporcunun ön anket dosyasıdır; bu dosya yalnızca bu iPad’deki özel anahtarla açılır, sporcu eşleştirmesi yapılır ve siz önizleyip onaylamadan kaydedilmez. Cihaz dışına çıkabilen tek dosya, sizin aldığınız şifreli yedektir.</p>
+    <div class="card stack"><div class="small muted">SPORIUM EKOSİSTEMİ sürüm ${APP_VER} · 21.12.2026</div><h2>Veri güvenliği</h2><p>Kayıtlar ve fotoğraflar bu iPad’de, PIN’inizden türetilen anahtarla <b>AES-256</b> ile şifrelenir (PBKDF2, ${ITER.toLocaleString('tr-TR')} tur). Kayıtlar yalnızca bu iPad’de saklanır; uygulama internete ya da başka bir sisteme veri göndermez. Dışarıdan alabildiği tek şey sporcunun ön anket dosyasıdır; bu dosya yalnızca bu iPad’deki özel anahtarla açılır, sporcu eşleştirmesi yapılır ve siz önizleyip onaylamadan kaydedilmez. Cihaz dışına çıkabilen tek dosya, sizin aldığınız şifreli yedektir.</p>
       <p>Ad soyad, T.C. kimlik no, telefon ve adres yalnız kimlik bilgileri için açık rızası işaretlenmiş sporcuda tutulur ve şifreli saklanır. Raporda yalnız ad soyad ve meslek yer alır; T.C. kimlik no, telefon ve adres hiçbir rapora, listeye ya da dışa aktarılan dosyaya yazılmaz. Fotoğraf yalnızca açık rıza işaretlenmiş sporcuda çekilir. 5 dakika işlem yapılmazsa uygulama kilitlenir.</p><p class="muted small">PIN unutulursa kayıtlar açılamaz. Düzenli yedek alın.</p></div>
     ${wordCard()}
     <div class="card stack"><h3>Dosya numaraları</h3><p class="muted small" style="margin:0">Dosya numarasını yalnız bu uygulama verir; Word formu bu numarayı kullanır. Word formunda daha önce verilmiş numaralar ayrılmıştır ve yeniden verilmez: <b>${esc([...resNos()].sort().join(', '))}</b>. Sıradaki numara: <b>${esc(peekNo('spor'))}</b>.</p><div class="row"><input id="resin" placeholder="Ayrılacak numara, örn. SK-0021" autocomplete="off" autocapitalize="characters" style="flex:1;min-width:220px;font:inherit;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)"><button class="btn" data-a="resadd">Ayır</button></div></div>
@@ -3497,10 +3533,12 @@ document.addEventListener('click', async (e) => {
     case 'back': { const v0 = S.view;
       if (v0 === 'newp') go(S.np && S.np.id ? 'patient' : 'clinic');
       else if (v0 === 'patient') go('clinic');
+      else if (v0 === 'kalp') go(S.kalpFrom === 'report' ? 'report' : 'patient');
       else if (v0 === 'report' || v0 === 'trend' || v0 === 'cam') go('patient');
       else if (v0 === 'plist') go(S.plFrom || 'home');
       else if (v0 === 'clinic' && CL[S.clinic] && CL[S.clinic].grp) { S.grp = CL[S.clinic].grp; go('grp'); }
       else go('home'); break; }
+    case 'kalp': S.kalpFrom = S.view; S.kalpRec = S.view === 'report' ? S.rv : null; go('kalp'); break;
     case 'forms': go('forms'); break;
     case 'settings': go('settings'); break;
     case 'restore': case 'restoreSetup': $('#restoreFile').click(); break;
