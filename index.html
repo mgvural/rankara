@@ -253,7 +253,7 @@ textarea { min-height: 100px; resize: vertical; }
 <div class="navbar" id="nav" hidden><div class="inner" id="navInner"></div></div>
 <div id="toastHost"></div>
 <input id="camInput" type="file" accept="image/*" capture="environment" hidden>
-<input id="labCam" type="file" accept="image/*" capture="environment" hidden>
+<input id="labCam" type="file" accept="image/*" multiple hidden>
 <input id="restoreFile" type="file" accept=".json,application/json" hidden>
 <input id="obFile" type="file" accept=".json,application/json,.txt,text/plain" hidden>
 <input id="wordFile" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple hidden>
@@ -1844,28 +1844,78 @@ const refTxt = (r) => r[0] != null && r[1] != null ? `${trn(r[0])}–${trn(r[1])
 const LABKEYS = [...new Set(['kreat', 'k', 'na', 'hb', 'hct', 'ferritin', 'tsat', 'tk', 'ldl', 'hdl', 'tg', 'hba1c', 'ntpro', 'bnp', 'tsh', 'alt', 'vitd', 'b12', 'folat', 'trop', 'ck', 'mg', ...LAB_ALL.map((x) => x[0])])];
 async function shrinkImage(file) { const bmp = await createImageBitmap(file); const sc = Math.min(1, 1600 / Math.max(bmp.width, bmp.height)); const c = document.createElement('canvas'); c.width = Math.round(bmp.width * sc); c.height = Math.round(bmp.height * sc); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); return await new Promise((res) => c.toBlob(res, 'image/jpeg', 0.85)); }
 function ocrBox(html) { let h = $('#ocrBox'); if (!html) { if (h) h.remove(); return; } if (!h) { h = document.createElement('div'); h.id = 'ocrBox'; h.className = 'confirm'; document.body.appendChild(h); } h.innerHTML = `<div class="card stack" role="dialog" aria-modal="true" style="max-width:640px;max-height:88vh;overflow:auto">${html}</div>`; }
-async function runLabOCR(file) {
-  if (!S.wiz || !S.sample) return; const keys = LABKEYS.filter((k) => { const f = fieldByKey(k); return f && f.t === 'num'; });
-  ocrBox('<h3>Laboratuvar çıktısı okunuyor…</h3><p class="muted" style="margin:0">Bu işlem yarım dakika kadar sürebilir.</p>');
+/* Laboratuvar çıktısı fotoğrafından okunan satırları tetkik alanlarına eşler (Sanatoryum EAH çıktı adları) */
+const OCR_AD = { GLUKOZ: 'glu', URE: 'ure', GFR: 'gfr', KREATININ: 'kreat', URIKASIT: 'urik', TOTALPROTEIN: 'tprot', ALBUMIN: 'alb', TOTALBILIRUBIN: 'tbil', DIREKTBILIRUBIN: 'dbil',
+  INDIREKTBILIRUBIN: 'ibil', NDIREKTBILIRUBIN: 'ibil', ALT: 'alt', AST: 'ast', KOLESTEROL: 'tk', TOTALKOLESTEROL: 'tk', TRIGLISERID: 'tg', HDLKOLESTEROL: 'hdl', LDLKOLESTEROL: 'ldl',
+  KALSIYUM: 'ca', LDH: 'ldh', SODYUM: 'na', POTASYUM: 'k', KREATINKINAZCK: 'ck', KREATINKINAZ: 'ck', DEMIR: 'fe', DOYMAMISDEMIRBAGLAMA: 'uibc', TOTALDEMIRBAGLAMAKAPASITESI: 'tdbk',
+  TRANSFERRINSATURASYONU: 'tsat', MAGNEZYUM: 'mg', FOSFOR: 'fosfor', CRP: 'crp', FERRITIN: 'ferritin', FOLAT: 'folat', INSULIN: 'insulin', SERBESTT4: 'st4', TSH: 'tsh', VITAMINB12: 'b12',
+  HSTROPONINI: 'trop', BNP: 'bnp', DDIMER: 'ddimer', HBA1C: 'hba1c', HBA1CIFCCSI: 'hba1cifcc', HBA1CIFCC: 'hba1cifcc', HBAIC: 'hba1c', HBAICIFCCSI: 'hba1cifcc', HBAICIFCC: 'hba1cifcc', HBALC: 'hba1c', HBALCIFCCSI: 'hba1cifcc', VITAMINBI2: 'b12', SERBESTTA: 'st4', WBC: 'wbc', 'LY#': 'lym', 'MO#': 'mono', 'NE#': 'neu', 'EO#': 'eos',
+  'BA#': 'baso', 'LY%': 'lymp', 'MO%': 'monop', 'NE%': 'neup', 'EO%': 'eosp', 'BA%': 'basop', RBC: 'rbc', HGB: 'hb', HCT: 'hct', MCV: 'mcv', MCH: 'mch', MCHC: 'mchc', RDW: 'rdw', PLT: 'plt',
+  MPV: 'mpv', PCT: 'pct', PDW: 'pdw', 'IMG#': 'igr', 'IMG%': 'igrp', 'MG#': 'igr' };
+const OCR_ADS = Object.keys(OCR_AD).sort((a, b) => b.length - a.length);
+const ocrFold = (ch) => { const u = ch.toLocaleUpperCase('tr-TR'); return ({ 'İ': 'I', 'I': 'I', 'Ş': 'S', 'Ğ': 'G', 'Ü': 'U', 'Ö': 'O', 'Ç': 'C', 'Â': 'A' })[u] || u; };
+function ocrNorm(t) { let n = ''; const at = []; for (let i = 0; i < t.length; i++) { const c = ocrFold(t[i]); if (/[A-Z0-9#%]/.test(c)) { n += c; at.push(i); } } return { n, at }; }
+const ocrBb = (b) => { const xs = b.map((p) => p[0]), ys = b.map((p) => p[1]); const w = Math.hypot(b[1][0] - b[0][0], b[1][1] - b[0][1]); return { x0: Math.min(...xs), x1: Math.max(...xs), cx: xs.reduce((a, c) => a + c, 0) / 4, cy: ys.reduce((a, c) => a + c, 0) / 4, h: Math.hypot(b[3][0] - b[0][0], b[3][1] - b[0][1]), w, sl: (b[1][1] - b[0][1]) / Math.max(1, b[1][0] - b[0][0]) }; };
+const OCR_NUM = /^([<>]?)\s*(\d+(?:[.,]\d+)?)/;
+const ocrIsDate = (s) => /^\d{1,2}[./]\d{1,2}[./]\d{2,4}/.test(s);
+function ocrVal(s) { s = s.replace(/[（(][^)）]*[)）]?/g, ' ').replace(/^[^\d<>A-Za-zÇĞİÖŞÜçğıöşü]+/, ''); if (ocrIsDate(s)) return null; const m = s.match(OCR_NUM); return m ? { lt: m[1], v: parseFloat(m[2].replace(',', '.')), raw: (m[1] || '') + m[2] } : null; }
+function parseLabLines(lines) {
+  const L = lines.filter((x) => x.box && x.box.length).map((x) => ({ t: x.text, ...ocrBb(x.box) }));
+  const out = {}; const sls = L.filter((x) => x.w > 150).map((x) => x.sl).sort((p, q) => p - q); const sl = sls.length ? sls[sls.length >> 1] : 0; const pend = [];
+  for (const a of L) {
+    const t0 = a.t; const { n, at } = ocrNorm(a.t); const nO = n.replace(/0/g, 'O'); let hit = null;
+    for (let off = 0; off <= 2 && !hit; off++) for (const ad of OCR_ADS) { const pre = /\d/.test(ad) ? n : nO; if (pre.startsWith(ad, off) && !/[A-Za-zÇĞİÖŞÜçğıöşü]/.test(t0[at[off + ad.length - 1] + 1] || '') && (off === 0 || at[off] - at[0] === off)) { hit = { ad, end: at[off + ad.length - 1] + 1 }; break; } }
+    if (!hit) continue; const k = OCR_AD[hit.ad]; if (out[k]) continue;
+    let val = ocrVal(a.t.slice(hit.end)); const nx = a.x0 + (a.x1 - a.x0) * Math.min(1, hit.end / Math.max(1, a.t.length));
+    if (val) out[k] = { k, v: val.v, lt: val.lt, raw: val.raw, ad: a.t }; else if (!pend.some((p) => p.k === k)) pend.push({ a, k, nx });
+  }
+  // değeri ayrı kutuda kalan adlar: önce aynı satır, olmazsa sayfanın ad sütunu ile değer sütunu arasındaki ortak kaymaya göre
+  const V = L.filter((b) => { const s = b.t.trim(); return !/^[（(]/.test(s) && ocrVal(s) && /^[<>]?\s*\d/.test(s); });
+  const dyOf = (p, b) => b.cy - (p.a.cy + sl * (b.cx - p.a.cx));
+  const cands = (p) => V.filter((b) => b !== p.a && b.x0 > p.nx - 5);
+  const used = new Set(); const rest = [];
+  for (const p of pend) { if (out[p.k]) continue; const c = cands(p).filter((b) => Math.abs(dyOf(p, b)) < Math.max(12, 0.75 * p.a.h)).sort((x, y) => x.x0 - y.x0)[0];
+    if (c) { const v = ocrVal(c.t.trim()); out[p.k] = { k: p.k, v: v.v, lt: v.lt, raw: v.raw, ad: p.a.t }; used.add(c); } else rest.push(p); }
+  if (rest.length) { const hs = rest.map((p) => p.a.h).sort((x, y) => x - y); const hm = hs[hs.length >> 1]; const tol = Math.max(8, 0.35 * hm); const ds = [];
+    for (const p of rest) for (const b of cands(p)) { if (used.has(b)) continue; const d = dyOf(p, b); if (Math.abs(d) < 3 * hm) ds.push(d); }
+    let best = null; for (const d of ds) { const n = rest.filter((p) => cands(p).some((b) => !used.has(b) && Math.abs(dyOf(p, b) - d) < tol)).length; if (!best || n > best.n || (n === best.n && Math.abs(d) < Math.abs(best.d))) best = { d, n }; }
+    if (best && best.n >= Math.min(2, rest.length)) for (const p of rest) { if (out[p.k]) continue; const c = cands(p).filter((b) => !used.has(b) && Math.abs(dyOf(p, b) - best.d) < tol).sort((x, y) => Math.abs(dyOf(p, x) - best.d) - Math.abs(dyOf(p, y) - best.d))[0];
+      if (c) { const v = ocrVal(c.t.trim()); out[p.k] = { k: p.k, v: v.v, lt: v.lt, raw: v.raw, ad: p.a.t }; used.add(c); } } }
+  const all = L.slice().sort((p, q) => p.cy - q.cy || p.x0 - q.x0).map((x) => x.t).join(' ');
+  const fa = [...all].map(ocrFold).join('');
+  let tarih = null; const m = fa.match(/NUMUNE\s*ALMA\s*ZAMANI?\s*:?\s*[-—]*\s*(\d{2})[./](\d{2})[./](\d{4})/);
+  if (m) tarih = `${m[3]}-${m[2]}-${m[1]}`; else { const cnt = {}; for (const x of fa.matchAll(/(\d{2})[./](\d{2})[./](20\d{2})/g)) { const t = `${x[3]}-${x[2]}-${x[1]}`; cnt[t] = (cnt[t] || 0) + 1; } const best = Object.entries(cnt).sort((p, q) => q[1] - p[1])[0]; if (best) tarih = best[0]; }
+  return { rows: Object.values(out), tarih };
+}
+/* Okuma bu cihazda yapılır (PaddleOCR, ONNX); fotoğraf hiçbir yere gönderilmez. Modeller ilk kullanımda bir kez indirilir, sonra çevrimdışı çalışır */
+let OCRENG = null;
+function ocrEngine() { if (!OCRENG) OCRENG = (async () => { const base = new URL('./vendor/ocr/', location.href).href; const m = await import(base + 'ocr.js'); m.ort.env.wasm.wasmPaths = base; m.ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 1) : 1;
+  return await m.Ocr.create({ models: { detectionPath: base + 'det.onnx', recognitionPath: base + 'rec.onnx', dictionaryPath: base + 'keys.txt' } }); })().catch((e) => { OCRENG = null; throw e; }); return OCRENG; }
+async function ocrImageURL(file) { const bmp = await createImageBitmap(file); const sc = Math.min(1, 2400 / Math.max(bmp.width, bmp.height)); const c = document.createElement('canvas'); c.width = Math.round(bmp.width * sc); c.height = Math.round(bmp.height * sc); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', 0.92); }
+async function runLabOCR(files) {
+  if (!S.wiz) return; files = [...files]; const rows = {}; let tarih = null;
   try {
-    const img = await shrinkImage(file);
-    const list = keys.map((k) => { const f = fieldByKey(k); return `- ${k}: ${f.label} (${f.unit || 'birimsiz'})`; }).join('\n');
-    const prompt = `Ekteki görüntü bir laboratuvar sonuç çıktısının fotoğrafıdır. Aşağıdaki listede yer alan testlerin sonuçlarını oku.\n\n${list}\n\nKurallar:\n- Yalnız görüntüde açıkça okunabilen değerleri ver; emin olmadığın ya da bulunmayan testi hiç yazma, tahmin etme.\n- Değeri listedeki birime çevir: kreatinin µmol/L ise 88,4'e böl; hemoglobin g/L ise 10'a böl; kolesterol, LDL, HDL mmol/L ise 38,67 ile çarp; trigliserid mmol/L ise 88,57 ile çarp; D vitamini nmol/L ise 2,496'ya böl; HbA1c mmol/mol ise (değer/10,929)+2,15 yap; magnezyum mmol/L ise 2,43 ile çarp. Referans aralığını da aynı birime çevir.\n- Referans aralığı çıktıda yoksa ref_alt ve ref_ust null olsun. Tek sınır varsa (ör. <200) diğeri null olsun.\n- tarih: numunenin alındığı ya da sonucun onaylandığı tarih, YYYY-AA-GG biçiminde; okunamıyorsa null.\n- Sporcu adı, kimlik ya da kurum bilgisi yazma.\n\nYalnız şu JSON'u döndür: {"tarih": "YYYY-AA-GG" ya da null, "degerler": [{"k": "anahtar", "deger": sayı, "ref_alt": sayı ya da null, "ref_ust": sayı ya da null}]}`;
-    const out = await S.sample.json(prompt, { images: [img], modelTier: 'default', cache: false });
-    const rows = (out && Array.isArray(out.degerler) ? out.degerler : []).filter((x) => keys.includes(x.k) && isNum(+x.deger)).map((x) => ({ k: x.k, v: +x.deger, lo: isNum(+x.ref_alt) && x.ref_alt !== null ? +x.ref_alt : null, hi: isNum(+x.ref_ust) && x.ref_ust !== null ? +x.ref_ust : null }));
-    const tarih = out && /^\d{4}-\d{2}-\d{2}$/.test(out.tarih || '') ? out.tarih : null;
-    if (!rows.length) { ocrBox(`<h3>Değer okunamadı</h3><p class="muted" style="margin:0">Çıktıyı düz, iyi ışıkta ve tamamı görünecek şekilde yeniden çekin.</p><div class="row end"><button class="btn" data-x="close">Kapat</button></div>`); bindOcr(); return; }
-    S.ocr = { rows, tarih };
-    const ctx = ctxOf(S.pts.get(S.cur), S.clinic, S.wiz.rec);
-    ocrBox(`<h3>Okunan değerler</h3><p class="small muted" style="margin:0">Kontrol edin; aktarılmasını istemediğiniz satırın işaretini kaldırın. ${tarih ? 'Sonuç tarihi: <b>' + fmtDate(tarih) + '</b>' : 'Sonuç tarihi okunamadı.'}</p>
-      <table class="ocrt"><tr><th></th><th>Test</th><th>Değer</th><th>Referans</th><th></th></tr>${rows.map((r, i) => { const f = fieldByKey(r.k); const ref = r.lo != null || r.hi != null ? [r.lo, r.hi] : refOf(r.k, ctx); const st = ref ? (ref[0] != null && r.v < ref[0] ? -1 : ref[1] != null && r.v > ref[1] ? 1 : 0) : null; const okR = r.v >= f.min && r.v <= f.max;
-        return `<tr class="${st ? 'out' : ''}"><td><input type="checkbox" data-ocr="${i}" ${okR ? 'checked' : 'disabled'}></td><td>${esc(f.label)}</td><td><b>${trn(r.v)}</b> ${esc(f.unit || '')}</td><td>${ref ? refTxt(ref) : '—'}</td><td>${!okR ? 'aralık dışı, aktarılmaz' : st === 1 ? '↑ Normalin üstünde' : st === -1 ? '↓ Normalin altında' : ''}</td></tr>`; }).join('')}</table>
-      <div class="row end"><button class="btn" data-x="close">Vazgeç</button><button class="btn pri" data-x="apply">Forma aktar</button></div>`); bindOcr();
-  } catch (e) { ocrBox(`<h3>Çıktı okunamadı</h3><p class="muted" style="margin:0">${e && e.code === 'not_granted' ? 'Claude’a gönderme izni verilmedi.' : e && e.code === 'images_unavailable' ? 'Bu görünümde fotoğraf gönderilemiyor.' : 'Bağlantıyı kontrol edip yeniden deneyin.'}</p><div class="row end"><button class="btn" data-x="close">Kapat</button></div>`); bindOcr(); }
+    ocrBox(`<h3>Okuma hazırlanıyor…</h3><p class="muted" style="margin:0">İlk kullanımda okuma programı bir kez indirilir (yaklaşık 40 MB); sonra internet gerekmez. Fotoğraf bu cihazda okunur, hiçbir yere gönderilmez.</p>`);
+    const eng = await ocrEngine();
+    for (let i = 0; i < files.length; i++) {
+      ocrBox(`<h3>Laboratuvar çıktısı okunuyor${files.length > 1 ? ` (${i + 1} / ${files.length})` : ''}…</h3><p class="muted" style="margin:0">Bir sayfa birkaç saniye ile yarım dakika arasında sürer.</p>`);
+      const r = await eng.detect(await ocrImageURL(files[i])); const o = parseLabLines(r.texts.map((x) => ({ text: x.text, box: x.box })));
+      for (const x of o.rows) if (!rows[x.k]) rows[x.k] = x; if (!tarih && o.tarih) tarih = o.tarih;
+    }
+  } catch (e) { ocrBox(`<h3>Çıktı okunamadı</h3><p class="muted" style="margin:0">${navigator.onLine ? 'Okuma programı açılamadı. Sayfayı yenileyip yeniden deneyin.' : 'Okuma programı bu cihaza henüz indirilmedi. İnternete bağlıyken bir kez deneyin; sonra çevrimdışı çalışır.'}</p><div class="row end"><button class="btn" data-x="close">Kapat</button></div>`); bindOcr(); return; }
+  const list = Object.values(rows).filter((x) => { const f = fieldByKey(x.k); return f && f.t === 'num'; });
+  if (!list.length) { ocrBox(`<h3>Değer okunamadı</h3><p class="muted" style="margin:0">Çıktıyı düz, iyi ışıkta ve tablonun tamamı görünecek şekilde yeniden çekin.</p><div class="row end"><button class="btn" data-x="close">Kapat</button></div>`); bindOcr(); return; }
+  const ord = LAB_ALL.map((x) => x[0]); list.sort((a, b) => ord.indexOf(a.k) - ord.indexOf(b.k));
+  S.ocr = { rows: list.map((x) => ({ k: x.k, v: x.v, lt: x.lt, lo: null, hi: null })), tarih };
+  const ctx = ctxOf(S.pts.get(S.cur), S.clinic, { ...S.wiz.rec, d: { ...S.wiz.rec.d, labtarih: tarih || S.wiz.rec.d.labtarih } });
+  ocrBox(`<h3>Okunan değerler</h3><p class="small muted" style="margin:0">Her değeri çıktıyla karşılaştırın; yanlış ya da aktarılmasını istemediğiniz satırın işaretini kaldırın. ${tarih ? 'Numune alma tarihi: <b>' + fmtDate(tarih) + '</b>' : 'Numune alma tarihi okunamadı.'}${S.wiz.rec.d.labtarih && tarih && S.wiz.rec.d.labtarih !== tarih ? ' Formdaki tarih değişecek.' : ''}</p>
+    <table class="ocrt"><tr><th></th><th>Test</th><th>Değer</th><th>Referans</th><th></th></tr>${S.ocr.rows.map((r, i) => { const f = fieldByKey(r.k); const rs = refState(r.k, r.v, ctx); const okR = r.v >= f.min && r.v <= f.max; const old = S.wiz.rec.d[r.k];
+      return `<tr class="${rs && rs.s ? 'out' : ''}"><td><input type="checkbox" data-ocr="${i}" ${okR ? 'checked' : 'disabled'}></td><td>${esc(f.label)}</td><td><b>${r.lt ? esc(r.lt) : ''}${trn(r.v)}</b> ${esc(f.unit || '')}${isNum(old) && old !== r.v ? `<div class="small muted">formdaki: ${trn(old)}</div>` : ''}</td><td>${rs ? refTxt(rs.r) : '—'}</td><td>${!okR ? 'olası okuma hatası, aktarılmaz' : r.lt ? `ölçüm sınırı; ${trn(r.v)} olarak aktarılır` : rs && rs.s === 1 ? '↑ Normalin üstünde' : rs && rs.s === -1 ? '↓ Normalin altında' : ''}</td></tr>`; }).join('')}</table>
+    <div class="row end"><button class="btn" data-x="close">Vazgeç</button><button class="btn pri" data-x="apply">Forma aktar</button></div>`); bindOcr();
 }
 function bindOcr() { const h = $('#ocrBox'); if (!h) return; h.onclick = (e) => { const x = e.target.closest('[data-x]'); if (!x) return;
   if (x.dataset.x === 'apply' && S.ocr && S.wiz) { const D = S.wiz.rec.d; D.labref = D.labref || {}; let n = 0;
-    S.ocr.rows.forEach((r, i) => { const cb = h.querySelector(`[data-ocr="${i}"]`); if (!cb || !cb.checked) return; const f = fieldByKey(r.k); D[r.k] = f.dec === 2 ? Math.round(r.v * 100) / 100 : f.dec ? Math.round(r.v * 10) / 10 : Math.round(r.v); if (r.lo != null || r.hi != null) D.labref[r.k] = [r.lo, r.hi]; else delete D.labref[r.k]; n++; });
+    S.ocr.rows.forEach((r, i) => { const cb = h.querySelector(`[data-ocr="${i}"]`); if (!cb || !cb.checked) return; const f = fieldByKey(r.k); { const p10 = Math.pow(10, f.dec || 0); D[r.k] = Math.round(r.v * p10) / p10; } if (r.lo != null || r.hi != null) D.labref[r.k] = [r.lo, r.hi]; else delete D.labref[r.k]; n++; });
     if (S.ocr.tarih) D.labtarih = S.ocr.tarih; toast(`${n} değer forma aktarıldı`); }
   S.ocr = null; ocrBox(null); render(); }; }
 
@@ -2467,7 +2517,7 @@ function secureExit(force) {
   lock('Güvenli çıkış yapıldı. Sporcu verileri ekrandan ve bellekten silindi.');
 }
 /* Güncelle: sunucudaki sürümü denetler; yeni sürüm varsa eski önbelleği silip yeni sürümle yeniden açar (kayıtlar etkilenmez) */
-const APP_VER = '5.4';
+const APP_VER = '5.5';
 async function appUpdate() {
   if (S.wiz && !S.wiz.saved) { toast('Önce açık formu kaydedin ya da vazgeçin'); return; }
   if (!navigator.onLine) { toast('Güncelleme için internet bağlantısı gerekir'); return; }
@@ -2763,7 +2813,7 @@ function fieldHTML(f, ctx) {
     case 'calc': { const r = f.fn(ctx); if (!r) return `<div class="fld"><div class="calc"><span class="small muted">${esc(f.label)}</span><span class="muted small">Gerekli değerler girildiğinde hesaplanır.</span></div></div>`;
       return `<div class="fld"><div class="calc ${r.l}"><span class="small">${esc(f.label)}</span><b>${esc(trn(r.v))}</b><span class="small">${esc(trn(r.t || ''))}</span>${r.html || ''}</div></div>`; }
     case 'scales': return scalesHTML(ctx);
-    case 'labocr': return S.sampleImg ? `<div class="fld"><div class="ocrcard"><div><b>Laboratuvar çıktısını fotoğraftan oku</b><div class="small muted">Değerler ve sonuç tarihi okunur, kontrol ettikten sonra forma aktarılır. Fotoğraf okunmak için Claude’a gönderilir; tanıtım sürümünde sporcu adını kapatın ya da kurgusal çıktı kullanın.</div></div><button class="btn pri" data-a="labocr">📷 Fotoğraf çek</button></div></div>` : '';
+    case 'labocr': return `<div class="fld"><div class="ocrcard"><div><b>Laboratuvar sonuçlarını fotoğraftan aktar</b><div class="small muted">Çıktının fotoğrafını çekin ya da kayıtlı fotoğrafları seçin; birden çok sayfa birlikte seçilebilir. Değerler ve numune tarihi okunur, siz kontrol ettikten sonra forma aktarılır. Okuma bu cihazda yapılır, fotoğraf hiçbir yere gönderilmez.</div></div><button class="btn pri" data-a="labocr">📷 Fotoğraftan aktar</button></div></div>`;
     case 'check': { const o = d[f.k] || {}; const n = f.items.filter(([ik]) => o[ik] === true).length;
       return `<div class="fld"><div class="row between"><div class="lb">${esc(f.label)}</div><span class="pill ${n === f.items.length ? 'ok' : 'warn'}">${n} / ${f.items.length} tamam</span></div>${f.items.map(([ik, il]) => `<div class="yn"><span>${esc(il)}</span><button class="chip sm" data-a="fc" data-k="${f.k}" data-i="${ik}" aria-pressed="${o[ik] === true}">${o[ik] === true ? 'Tamam ✓' : 'Tamam'}</button></div>`).join('')}</div>`; }
     case 'view': { const done = viewDone(f, ctx);
@@ -3686,7 +3736,7 @@ document.addEventListener('input', (e) => { if (e.target.id === 'cq') { S.cq = e
 document.addEventListener('change', async (e) => {
   const dk = e.target.dataset && e.target.dataset.dk; if (dk && S.wiz) { S.wiz.rec.d[dk] = e.target.value || null; render(); }
   if (e.target.id === 'camInput' && e.target.files[0]) await handlePhoto(e.target.files[0]);
-  if (e.target.id === 'labCam' && e.target.files[0]) { const f = e.target.files[0]; e.target.value = ''; await runLabOCR(f); }
+  if (e.target.id === 'labCam' && e.target.files.length) { const f = [...e.target.files]; e.target.value = ''; await runLabOCR(f); }
   if (e.target.id === 'restoreFile' && e.target.files[0]) await doRestore(e.target.files[0]);
   if (e.target.id === 'wordFile' && e.target.files.length) { const fs = [...e.target.files]; e.target.value = ''; await wordPick(fs); }
   if (e.target.id === 'obFile' && e.target.files[0]) { const f = e.target.files[0]; e.target.value = ''; if (f.size > 600000) { obBox(obPickHTML('Dosya çok büyük; bir ön anket dosyası değil.')); } else await obProcess(await f.text()); }

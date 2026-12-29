@@ -187,3 +187,9 @@
 - Takviyeye Diğer ve metin alanı; performans artırıcı madde Evet ise maddenin adı. Word'deki TAKVIYEDIGER ve PEDNE bu alanlara aktarılır.
 - Gece HRV girilince yaş ve cinsiyete göre RMSSD literatür değeri (Voss 2015, PLoS One, doi:10.1371/journal.pone.0118308; Tablo 5 ve 7). Yalnız hekim ekranında.
 - Vücut yüzey alanı (Mosteller) muayenede ve EKO'da otomatik; LA hacim indeksi LA hacmi / VYA, ASE/EACVI 2015 sınırlarıyla. Word'deki LAVI ayrı alana aktarılır.
+
+## 5.5
+- Laboratuvar bölümünde "Fotoğraftan aktar": çıktının fotoğrafı çekilir ya da kayıtlı fotoğraflar (birden çok sayfa) seçilir; değerler ve numune alma tarihi okunur, hekim kontrol edip işaretlediklerini forma aktarır.
+- Okuma cihazda yapılır (PaddleOCR PP-OCRv4 modelleri, onnxruntime-web; vendor/ocr). Fotoğraf dışarı gönderilmez. Program ilk kullanımda bir kez indirilir (yaklaşık 40 MB) ve ayrı önbellekte (sporium-ocr-1) kalır.
+- Tetkik adları Sanatoryum EAH çıktısındaki adlara göre eşlenir; aralık dışı okunan değer aktarılmaz.
+- Lisanslar: PaddleOCR modelleri Apache-2.0, @gutenye/ocr MIT, onnxruntime-web MIT, OpenCV.js Apache-2.0.
