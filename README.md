@@ -203,3 +203,7 @@
 - Rapor ekranında "Sporcu raporu (PDF)": sporcuya elden verilen üç sayfalık, grafikli rapor (kapak; Değerlendirme Bulguları; Öneriler ve İzlem Planı). Yalnız kayıttaki veriden üretilir; boş bölümler rapora girmez. Sığmayan sayfada metin kısaltılır, punto küçültülmez.
 - Renkler yalnız doğrulanmış eşiklerde: laboratuvarın kendi referans aralıkları, LVEF (ASE/EACVI 2015), LAVi 16–34 mL/m², ESC 2024 kan basıncı sınıfları, SCORE2 yaş eşikleri, uluslararası sporcu EKG ölçütleri.
 - Yazı karakteri Fira Sans (OFL-1.1), vendor/fonts.
+
+## 5.8
+- Sporcu raporu kapsamlı hale getirildi: kayıttaki bütün veriler raporda (öykü, antrenman, iyilik hali, giyilebilir cihaz, EKG, muayene, SCORE2, ekokardiyografi, kapaklar, efor/KPET/Holter/MR/BT/vücut kompozisyonu, bütün laboratuvar değerleri).
+- Her ölçümün yanında kısa açıklama; laboratuvarda her değerin normal aralıktaki yeri çizgi üzerinde gösterilir. Sayfa sayısı veriye göre artar; sığmayan kart sonraki sayfaya geçer, metin kesilmez.
