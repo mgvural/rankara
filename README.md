@@ -193,3 +193,8 @@
 - Okuma cihazda yapılır (PaddleOCR PP-OCRv4 modelleri, onnxruntime-web; vendor/ocr). Fotoğraf dışarı gönderilmez. Program ilk kullanımda bir kez indirilir (yaklaşık 40 MB) ve ayrı önbellekte (sporium-ocr-1) kalır.
 - Tetkik adları Sanatoryum EAH çıktısındaki adlara göre eşlenir; aralık dışı okunan değer aktarılmaz.
 - Lisanslar: PaddleOCR modelleri Apache-2.0, @gutenye/ocr MIT, onnxruntime-web MIT, OpenCV.js Apache-2.0.
+
+## 5.6
+- Bütün sayısal alanlar klavyeyle girilir (artı/eksi düğmeleri kaldırıldı). Virgül ya da nokta kabul edilir; Enter sonraki alana geçer; beklenen aralık dışındaki değer kırmızı uyarıyla gösterilir. Strain gibi eksi değerlerde eksi işareti kendiliğinden eklenir.
+- Sporcu EKO'suna Kapaklar sayfası: mitral, aort, triküspit ve pulmoner yetersizliği (yok, eser, hafif, orta, ciddi) ve not. Word formundaki KAPAKMY/AY/TY aktarılır. Özet cümlesine ve kalp görseline geçer.
+- Kalp görseline pulmoner yetersizliği eklendi (diyastolde, pulmoner kapaktan sağ ventrikül çıkış yoluna).

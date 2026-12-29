@@ -1,5 +1,5 @@
 /* SPORIUM EKOSİSTEMİ çevrimdışı önbellek (önbellek adı eski sürümlerle uyum için rankara- ile başlar) */
-const C = 'rankara-5.5';
+const C = 'rankara-5.6';
 const OC = 'sporium-ocr-1'; /* okuma programı ve modeller: büyük olduğu için ilk kullanımda indirilir, sürüm değişince silinmez */
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './vendor/html2canvas.min.js', './vendor/jspdf.umd.min.js', './vendor/fonts/rubik-latin-wght-normal.woff2', './vendor/fonts/rubik-latin-ext-wght-normal.woff2', './vendor/fonts/inter-latin-wght-normal.woff2', './vendor/fonts/inter-latin-ext-wght-normal.woff2', './kalp.html', './vendor/kalp/three.module.min.js', './vendor/kalp/kalp.jpg'];
 /* cache: 'reload' tarayıcının HTTP önbelleğini atlar; yoksa yeni sürüm eski index.html ile kurulabiliyordu */

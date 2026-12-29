@@ -158,6 +158,12 @@ table.ocrt { width: 100%; border-collapse: collapse; font-size: 15px; } table.oc
 .key.fn { font-size: 17px; background: var(--surface2); }
 .center { text-align: center; }
 .display { font-family: var(--f-head); font-size: 38px; font-weight: 800; text-align: center; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+.numin { display: flex; align-items: center; gap: 10px; max-width: 320px; }
+.numin input { font-family: var(--f-head); font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; padding: 10px 14px; width: 100%; min-width: 0; border: 2px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); }
+.numin input:focus { outline: none; border-color: var(--ink); }
+.fld.outref .numin input { border-color: var(--bad); color: var(--bad); }
+.numin .numu { color: var(--muted); font-size: 16px; white-space: nowrap; }
+.numnote:empty { display: none; }
 .stepper { display: grid; grid-template-columns: auto auto 1fr auto auto; gap: 8px; align-items: center; }
 .stepper .val { text-align: center; font-family: var(--f-head); font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; min-width: 0; }
 .stepper .val small { display: block; font-size: 13px; color: var(--muted); font-family: var(--f-body); font-weight: 500; }
@@ -1629,6 +1635,8 @@ const CLINICS = [
           num('lasr', 'LA rezervuar strain', { unit: '%', min: 0, max: 70, start: 38, steps: [0.5, 2], dec: 1, opt: true }), num('lascd', 'LA iletim strain', { unit: '%', min: -50, max: 0, start: -24, steps: [0.5, 2], dec: 1, opt: true }), num('lasct', 'LA kasılma strain', { unit: '%', min: -40, max: 0, start: -14, steps: [0.5, 2], dec: 1, opt: true }),
           num('mdisp', 'Mekanik dispersiyon', { unit: 'ms', min: 0, max: 150, start: 35, steps: [1, 5], opt: true }), num('gwi', 'Global miyokard işi indeksi (GWI)', { unit: 'mmHg%', min: 500, max: 4000, start: 1900, steps: [10, 100], opt: true }), num('gwe', 'Global iş verimi (GWE)', { unit: '%', min: 50, max: 100, start: 95, steps: [1, 2], opt: true }),
           multi('segbz', 'Bölgesel strain bozukluğu', ['Bazal inferolateral', 'Bazal septal', 'Apikal', 'Yaygın', 'RV serbest duvar'], { none: 'Yok' }), calc('iestr', 'Strain değerlendirmesi', C_IESTR)] },
+        { ad: 'Kapaklar', f: [single('ekymv', 'Mitral yetersizliği', ['Yok', 'Eser', 'Hafif', 'Orta', 'Ciddi']), single('ekyav', 'Aort yetersizliği', ['Yok', 'Eser', 'Hafif', 'Orta', 'Ciddi']), single('ekytv', 'Triküspit yetersizliği', ['Yok', 'Eser', 'Hafif', 'Orta', 'Ciddi']), single('ekypv', 'Pulmoner yetersizliği', ['Yok', 'Eser', 'Hafif', 'Orta', 'Ciddi']),
+          text('kapnot', 'Kapaklarla ilgili not (isteğe bağlı)', { line: true, ph: 'ör. biküspit aort kapağı, prolapsus' })] },
         { ad: 'Diyastol ve sağ kalp', f: [num('ee', 'Mitral E', { unit: 'cm/s', min: 20, max: 200, start: 85, steps: [1, 5] }), num('ea', 'Mitral A', { unit: 'cm/s', min: 10, max: 150, start: 45, steps: [1, 5], opt: true }), num('esep', 'e′ septal', { unit: 'cm/s', min: 2, max: 25, start: 11, steps: [0.5, 2], dec: 1 }), num('elat', 'e′ lateral', { unit: 'cm/s', min: 2, max: 30, start: 15, steps: [0.5, 2], dec: 1 }), calc('iedia', 'Diyastolik fonksiyon', C_IEDIA),
           num('tapse', 'TAPSE', { unit: 'mm', min: 5, max: 40, start: 24, steps: [1, 2], opt: true }), num('rvs', 'RV S′', { unit: 'cm/s', min: 4, max: 25, start: 14, steps: [0.5, 2], dec: 1, opt: true }), num('rvfac', 'RV FAC', { unit: '%', min: 10, max: 70, start: 45, steps: [1, 5], opt: true }), num('spab', 'sPAB', { unit: 'mmHg', min: 10, max: 100, start: 25, steps: [1, 5], opt: true }),
           single('ekos', 'EKO sonucu', ['Sporcu kalbiyle uyumlu', 'Gri bölge', 'Patolojik']), text('ilekonot', 'Yorum (isteğe bağlı)')] },
@@ -1809,7 +1817,7 @@ const labFields = () => LAB_ALL.map(([k, l, u, mn, mx, st, dc]) => num(k, l, { u
   const drop = (st, keys) => ({ ...st, f: st.f.filter((x) => !keys.includes(x.k)) });
   const seg = (k, ad, steps) => steps.map((st, i) => ({ ...st, ad: steps.length > 1 ? `${ad} · ${st.ad}` : ad, seg: k, segAd: ad, segFirst: i === 0, when: i === 0 ? st.when : (d, c) => !((d.skip || {})[k]) && (!st.when || st.when(d, c)) }));
   const lvm = by(F.ilk, 'EKG ve EKO').f.find((x) => x.k === 'lvm');
-  const eko = [{ ...F.ileko.steps[0], ad: 'Boyut ve hacim', f: [...F.ileko.steps[0].f.filter((x) => x.t !== 'calc'), lvm, ...F.ileko.steps[0].f.filter((x) => x.t === 'calc')] }, F.ileko.steps[1], F.ileko.steps[2]];
+  const eko = [{ ...F.ileko.steps[0], ad: 'Boyut ve hacim', f: [...F.ileko.steps[0].f.filter((x) => x.t !== 'calc'), lvm, ...F.ileko.steps[0].f.filter((x) => x.t === 'calc')] }, ...F.ileko.steps.slice(1)];
   const fx = (k) => F.slab.steps.flatMap((st) => st.f).find((x) => x.k === k);
   const labSteps = () => { const LF = labFields(); const byK = (k) => LF.find((x) => x.k === k); const calcs = { kreat: [calc('egfrc', 'eGFR (CKD-EPI 2021, uygulama)', C_EGFR), calc('crclc', 'Kreatinin klirensi', C_CRCL)], tsat: [calc('demir', 'Demir durumu', C_DEMIR)], ldl: [calc('score2c', 'SCORE2 / SCORE2-OP', C_SCORE2)] };
     return LAB_GRUP.map(([ad, list], i) => ({ ad, f: [...(i === 0 ? [{ t: 'labocr' }, date('labtarih', 'Laboratuvar sonuç tarihi', { opt: true }), fx('lzaman')].filter(Boolean) : []), ...list.flatMap(([k]) => [byK(k), ...(calcs[k] || [])]), ...(i === LAB_GRUP.length - 1 ? [fx('slabnot')].filter(Boolean) : [])] })); };
@@ -2120,7 +2128,7 @@ function wordToRec(tx, cb) {
   set('aks', one('AKS')); set('ekgn', many('EKGN', ['Yok'])); set('ekgbl', many('EKGS', ['Yok'])); set('ekgab', many('EKGA', ['Yok'])); set('sekgnot', v('EKGYORUM')); set('ek2e', many('EK2EKG', ['Yok']));
   set('ekocihaz', one('CIHAZ')); set('ekos', one('EKOSON')); set('seyap', one('SE_YAP')); set('cta', one('BT_ANJ'));
   const eko = [v('EKOYORUM'), [['LVESD', 'LVESD', 'mm'], ['LAD', 'LA çapı', 'mm'], ['RAALAN', 'RA alanı', 'cm²'], ['RVOT', 'RVOT', 'mm']].filter(([t]) => v(t)).map(([t, l, u]) => `${l} ${v(t)} ${u}`).join(', ')].filter(Boolean).join(' ');
-  set('ilekonot', eko); if (num('LAVI') != null) set('laviw', num('LAVI'));
+  set('ilekonot', eko); const KYM = { 'Yetersizlik yok': 'Yok', Minimal: 'Eser', Hafif: 'Hafif', Orta: 'Orta', 'İleri': 'Ciddi' }; for (const [t, k] of [['KAPAKMY', 'ekymv'], ['KAPAKAY', 'ekyav'], ['KAPAKTY', 'ekytv'], ['KAPAKPY', 'ekypv']]) { const x = one(t); if (x && KYM[x]) set(k, KYM[x]); } if (num('LAVI') != null) set('laviw', num('LAVI'));
   set('tani', many('TANI')); set('karar', one('KARAR')); set('rapor', one('RAPORSURE')); set('kontrol', one('SONRAKI'));
   const izin = {}; [['PAYKH', 'kulup'], ['PAYAK', 'antrenor'], ['PAYFED', 'fed']].forEach(([t, k]) => { const x = one(t); if (x) izin[k] = x === 'Evet'; }); if (Object.keys(izin).length) d.izin = izin;
   const ek = []; if (one('SPOR1') === 'Diğer' && v('SPOR1DIGER')) ek.push('Birincil spor dalı: ' + v('SPOR1DIGER')); if (v('SPOR2DIGER')) ek.push('Diğer spor dalı: ' + v('SPOR2DIGER')); 
@@ -2517,7 +2525,7 @@ function secureExit(force) {
   lock('Güvenli çıkış yapıldı. Sporcu verileri ekrandan ve bellekten silindi.');
 }
 /* Güncelle: sunucudaki sürümü denetler; yeni sürüm varsa eski önbelleği silip yeni sürümle yeniden açar (kayıtlar etkilenmez) */
-const APP_VER = '5.5';
+const APP_VER = '5.6';
 async function appUpdate() {
   if (S.wiz && !S.wiz.saved) { toast('Önce açık formu kaydedin ya da vazgeçin'); return; }
   if (!navigator.onLine) { toast('Güncelleme için internet bağlantısı gerekir'); return; }
@@ -2696,7 +2704,7 @@ function kalpOlc(d, bsa) {
   const b = bsaOf(d.boy, d.kilo) || bsa; if (n('eklaa') != null && b) o.la_alan = r1(n('eklaa') / b);
   for (const [E, s, l] of [['ekE', 'eksep', 'eklat'], ['ee', 'esep', 'elat']]) { const e = n(E), sv = n(s), lv = n(l); if (!e) continue;
     if (sv && lv && o.ee_ort == null) o.ee_ort = r1(e / ((sv + lv) / 2)); if (sv && o.ee_sep == null) o.ee_sep = r1(e / sv); if (lv && o.ee_lat == null) o.ee_lat = r1(e / lv); }
-  for (const [a, k] of [['mr', 'ekymv'], ['tr', 'ekytv'], ['ar', 'ekyav']]) { const i = KALP_YET.indexOf(d[k]); if (i >= 0) o[a] = i; }
+  for (const [a, k] of [['mr', 'ekymv'], ['tr', 'ekytv'], ['ar', 'ekyav'], ['pr', 'ekypv']]) { const i = KALP_YET.indexOf(d[k]); if (i >= 0) o[a] = i; }
   return o;
 }
 /* tek kayıt verilirse yalnız o kayıt; verilmezse her ölçüm için en yeni kayıttaki değer */
@@ -2805,9 +2813,8 @@ function fieldHTML(f, ctx) {
         ${f.noAll ? '' : `<div class="row"><button class="btn sm" data-a="fyall" data-k="${f.k}">Hepsi hayır</button></div>`}${f.alarm && any ? '<div class="alert bad">Eforla ilişkili yakınma var. Değerlendirme tamamlanana kadar yoğun egzersize ara verilmesi gerekebilir.</div>' : ''}</div>`; }
     case 'likert': { const o = d[f.k] || {};
       return `<div class="fld">${lb}${f.items.map(([ik, il, lo, hi]) => `<div class="stack" style="gap:6px;padding:8px 0"><div class="row between"><b>${il}</b>${o[ik] >= 6 ? '<span class="pill warn">Yüksek</span>' : ''}</div><div class="seg">${[1, 2, 3, 4, 5, 6, 7].map((n) => `<button class="chip" data-a="fl" data-k="${f.k}" data-i="${ik}" data-v="${n}" aria-pressed="${o[ik] === n}">${n}</button>`).join('')}</div><div class="ends"><span>1 = ${lo}</span><span>7 = ${hi}</span></div></div>`).join('')}</div>`; }
-    case 'num': { const v = d[f.k]; const [a, b] = f.steps; const rs = refState(f.k, v, ctx); const gr = f.grade && isNum(v) ? f.grade(v, ctx) : null;
-      return `<div class="fld ${(rs && rs.s) || (gr && gr[0] !== 'ok') ? 'outref' : ''}">${lb}<div class="stepper"><button class="btn" data-a="fn" data-k="${f.k}" data-v="${-b}">−${trn(b)}</button><button class="btn" data-a="fn" data-k="${f.k}" data-v="${-a}">−${trn(a)}</button><div class="val">${isNum(v) ? trn(v) : '—'}<small>${esc(f.unit)}</small></div><button class="btn" data-a="fn" data-k="${f.k}" data-v="${a}">+${trn(a)}</button><button class="btn" data-a="fn" data-k="${f.k}" data-v="${b}">+${trn(b)}</button></div>
-        <div class="row">${!isNum(v) ? `<button class="btn sm" data-a="fnset" data-k="${f.k}">${trn(startOf(f, ctx))} ile başla</button>` : ''}${f.opt && isNum(v) ? `<button class="btn sm ghost" data-a="fnclr" data-k="${f.k}">Boş bırak</button>` : ''}${rs ? `<span class="refnote ${rs.s ? 'out' : ''}">${rs.s === 1 ? '↑ Normalin üstünde · ' : rs.s === -1 ? '↓ Normalin altında · ' : ''}referans ${refTxt(rs.r)}${(d.labref || {})[f.k] ? ' (laboratuvar)' : ''}</span>` : ''}${gr ? `<span class="pill ${gr[0] === 'ok' ? 'ok' : gr[0] === '1' ? 'warn' : 'bad'}">${esc(gr[1])}</span>` : ''}</div></div>`; }
+    case 'num': { const v = d[f.k];
+      return `<div class="fld ${numCls(f, v, ctx)}" data-nf="${f.k}">${lb}<div class="numin"><input type="text" inputmode="decimal" enterkeyhint="next" data-nk="${f.k}" value="${isNum(v) ? trn(v) : ''}" placeholder="${f.max <= 0 ? 'eksi işareti kendiliğinden' : ''}" autocomplete="off" spellcheck="false"><span class="numu">${esc(f.unit || '')}</span></div><div class="row numnote">${numNote(f, v, ctx)}</div></div>`; }
     case 'text': return f.line ? `<div class="fld">${lb}<input type="text" data-tk="${f.k}" value="${esc(d[f.k] || '')}" placeholder="${esc(f.ph || '')}" autocomplete="off" ${f.im ? `inputmode="${f.im}"` : ''} style="max-width:${f.w || 520}px"></div>` : `<div class="fld">${lb}<textarea data-tk="${f.k}" placeholder="${esc(f.ph || 'Kısa not')}">${esc(d[f.k] || '')}</textarea></div>`;
     case 'date': return `<div class="fld">${lb}<div class="row"><button class="chip" data-a="fdt" data-k="${f.k}" aria-pressed="${d[f.k] === todayISO()}">Bugün</button><input type="date" data-dk="${f.k}" value="${esc(d[f.k] || '')}" style="max-width:240px" aria-label="${esc(f.label)}">${f.opt && d[f.k] ? `<button class="btn sm ghost" data-a="fdclr" data-k="${f.k}">Temizle</button>` : ''}</div></div>`;
     case 'calc': { const r = f.fn(ctx); if (!r) return `<div class="fld"><div class="calc"><span class="small muted">${esc(f.label)}</span><span class="muted small">Gerekli değerler girildiğinde hesaplanır.</span></div></div>`;
@@ -2821,6 +2828,14 @@ function fieldHTML(f, ctx) {
   }
   return '';
 }
+/* klavyeyle girilen sayı: virgül ya da nokta; eksi değer alan (strain) için eksi işareti kendiliğinden eklenir */
+function numParse(f, t) { t = String(t || '').trim().replace(/\s/g, '').replace(',', '.'); if (!t) return { empty: true }; if (!/^[-−]?\d*\.?\d+$/.test(t)) return { bad: true }; let v = parseFloat(t.replace('−', '-')); if (f.max <= 0 && v > 0) v = -v; const p = Math.pow(10, f.dec || 0); return { v: Math.round(v * p) / p }; }
+function numCls(f, v, ctx) { const rs = refState(f.k, v, ctx); const gr = f.grade && isNum(v) ? f.grade(v, ctx) : null; return (rs && rs.s) || (gr && gr[0] !== 'ok') || (isNum(v) && (v < f.min || v > f.max)) ? 'outref' : ''; }
+function numNote(f, v, ctx, bad) { if (bad) return '<span class="refnote out">Sayı olarak okunamadı; örnek: 12,5</span>'; const rs = refState(f.k, v, ctx); const gr = f.grade && isNum(v) ? f.grade(v, ctx) : null; const d = ctx.d || {};
+  return `${isNum(v) && (v < f.min || v > f.max) ? `<span class="refnote out">Beklenen aralığın (${trn(f.min)}–${trn(f.max)} ${esc(f.unit || '')}) dışında; yazımı kontrol edin</span>` : ''}${rs ? `<span class="refnote ${rs.s ? 'out' : ''}">${rs.s === 1 ? '↑ Normalin üstünde · ' : rs.s === -1 ? '↓ Normalin altında · ' : ''}referans ${refTxt(rs.r)}${(d.labref || {})[f.k] ? ' (laboratuvar)' : ''}</span>` : ''}${gr ? `<span class="pill ${gr[0] === 'ok' ? 'ok' : gr[0] === '1' ? 'warn' : 'bad'}">${esc(gr[1])}</span>` : ''}`; }
+function numInput(el, done) { if (!S.wiz) return; const k = el.dataset.nk; const f = fieldByKey(k); if (!f) return; const D = S.wiz.rec.d; const r = numParse(f, el.value);
+  if (r.empty) D[k] = null; else if (!r.bad) D[k] = r.v; if (done && !r.bad && !r.empty) el.value = trn(r.v);
+  const box = el.closest('[data-nf]'); if (box) { const ctx = ctxOf(S.pts.get(S.cur), S.clinic, S.wiz.rec); box.className = 'fld ' + (r.bad ? 'outref' : numCls(f, D[k], ctx)); const n = box.querySelector('.numnote'); if (n) n.innerHTML = numNote(f, D[k], ctx, r.bad); } }
 function startOf(f, ctx) { const prevV = ctx.prev && isNum(ctx.prev.d[f.k]) ? ctx.prev.d[f.k] : null; const lv = latest({ ...ctx, d: {} }, f.k);
   return prevV ?? lv ?? f.start ?? f.min; }
 function scalesHTML(ctx) {
@@ -3393,9 +3408,10 @@ function ozetSporIlk(p, ck, rec) {
     if (L('ekgn').length) e.push(`antrenmana bağlı bulgu olarak ${J(L('ekgn').map(low))} saptandı`); if (L('ekgbl').length) e.push(`sınırda bulgu olarak ${J(L('ekgbl').map(low))} tespit edildi`); if (L('ekgab').length) e.push(`anormal bulgu olarak ${J(L('ekgab').map(low))} saptandı`); else if (has('ekgab')) e.push('anormal bulgu saptanmadı');
     const r = C('sekgc'); S2.push(`EKG'de ${e.join('; ')}${r ? '; uluslararası ölçütlere göre ' + low(r.v) + ' olarak değerlendirildi' : ''}.`); }
   // EKO
-  if (on('eko') && (isNum(d.lvedd) || isNum(d.lvef) || isNum(d.gls))) { const e = [F('lvedd', 'mm', 'LVEDD'), F('ivs', 'mm', 'IVS'), F('pw', 'mm', 'arka duvar'), F('lvef', '%', 'LVEF')]; const lvm = C('lvm'); if (lvm) e.push(low(trn(lvm.v))); const idx = C('ieidx'); if (idx) e.push(low(trn(idx.v)));
+  if (on('eko') && (isNum(d.lvedd) || isNum(d.lvef) || isNum(d.gls))) { const e = [F('lvedd', 'mm', 'LVEDD'), F('ivs', 'mm', 'IVS'), F('pw', 'mm', 'arka duvar'), F('lvef', '%', 'LVEF')]; const lvm = C('lvm'); if (lvm) e.push(low(trn(lvm.v))); const idx = C('ieidx'); if (idx) e.push(low(trn(idx.v))); const lavi = C('lavi'); if (lavi && /^LAVi/.test(lavi.v)) e.push('sol atriyum hacim indeksi ' + trn(lavi.v).replace(/^LAVi /, '').replace(/ \(Word formundaki değer\)/, '').replace(/ · .*/, ''));
     e.push(F('gls', '%', 'LV GLS'), F('rvfws', '%', 'RV serbest duvar strain'), F('lasr', '%', 'LA rezervuar strain')); const dia = C('iedia'); if (dia) e.push(low(trn(dia.v))); e.push(F('tapse', 'mm', 'TAPSE'), F('rvs', 'cm/s', 'RV S′'), F('spab', 'mmHg', 'sPAB'), F('aort', 'mm', 'aort kökü'));
-    S2.push(`Ekokardiyografide ${e.filter(Boolean).join(', ')} olarak ölçüldü${has('ekos') ? '; ' + (d.ekos === 'Sporcu kalbiyle uyumlu' ? 'bulgular sporcu kalbiyle uyumlu bulundu' : d.ekos === 'Gri bölge' ? 'bulgular gri bölgede değerlendirildi' : 'patolojik bulgular saptandı') : ''}${has('ilekonot') ? ' (' + d.ilekonot + ')' : ''}.`); }
+    const kp = [['ekymv', 'mitral'], ['ekyav', 'aort'], ['ekytv', 'triküspit'], ['ekypv', 'pulmoner']].filter(([k]) => has(k)); const kv = kp.filter(([k]) => d[k] !== 'Yok'); const kapT = !kp.length ? '' : !kv.length ? '; kapak yetersizliği saptanmadı' : '; ' + J(kv.map(([k, n]) => low(d[k]) + ' ' + n)) + ' yetersizliği saptandı';
+    S2.push(`Ekokardiyografide ${e.filter(Boolean).join(', ')} olarak ölçüldü${kapT}${has('kapnot') ? ' (' + d.kapnot + ')' : ''}${has('ekos') ? '; ' + (d.ekos === 'Sporcu kalbiyle uyumlu' ? 'bulgular sporcu kalbiyle uyumlu bulundu' : d.ekos === 'Gri bölge' ? 'bulgular gri bölgede değerlendirildi' : 'patolojik bulgular saptandı') : ''}${has('ilekonot') ? ' (' + d.ilekonot + ')' : ''}.`); }
   // Treadmill efor testi ve stres EKO
   if (on('stres') && (isNum(d.esure) || isNum(d.hrmax) || has('sonuc') || has('tmson'))) { const e = [];
     if (isNum(d.esure)) e.push(`${has('prot') && d.prot !== 'Diğer' ? d.prot + ' protokolüyle ' : ''}${trn(d.esure)} dakika${isNum(d.evre) ? ', ' + d.evre + '. evreye kadar' : ''}${isNum(d.met) ? ' (' + trn(d.met) + ' MET)' : ''} egzersiz yaptı`);
@@ -3578,6 +3594,10 @@ async function wizSave() {
   if (rec.oa && copy.ob && !copy.ob.used) copy.ob = { ...copy.ob, used: rec.id };
   try { await saveP(copy); S.wiz.saved = true; toast('Kayıt şifrelenerek kaydedildi'); render(); checkMilestones(); return true; } catch (e) { toast('Kaydedilemedi, bağlantıyı kontrol edin'); return false; }
 }
+document.addEventListener('focusout', (e) => { const t = e.target; if (!(t.dataset && t.dataset.nk) || !S.wiz) return; const to = e.relatedTarget;
+  if (to && (to.closest('button') || to.closest('a'))) return; const nk = to && to.dataset ? to.dataset.nk : null; const sy = window.scrollY;
+  setTimeout(() => { if (!S.wiz || S.view !== 'wiz') return; const a = document.activeElement; if (a && a.dataset && a.dataset.nk && a !== to) return; render(); window.scrollTo(0, sy); if (nk) { const n = document.querySelector(`[data-nk="${nk}"]`); if (n) { n.focus(); const L = n.value.length; try { n.setSelectionRange(L, L); } catch (_) { } } } }, 0); });
+document.addEventListener('keydown', (e) => { const t = e.target; if (e.key !== 'Enter' || !(t.dataset && t.dataset.nk)) return; e.preventDefault(); const all = [...document.querySelectorAll('[data-nk]')]; const i = all.indexOf(t); numInput(t, true); if (all[i + 1]) all[i + 1].focus(); else t.blur(); });
 // Mac / klavye: PIN ekranında rakam tuşları, Sil ve Enter
 document.addEventListener('keydown', (e) => {
   if (!document.querySelector('[data-a="pinok"]')) return;
@@ -3732,8 +3752,9 @@ document.addEventListener('click', async (e) => {
     case 'pdf': await makePDF(); break;
   }
 });
-document.addEventListener('input', (e) => { if (e.target.id === 'cq') { S.cq = e.target.value; const l = $('#clist'); if (l && CL[S.clinic]) l.innerHTML = clinicRows(CL[S.clinic]); return; } const k = e.target.dataset && e.target.dataset.tk; if (k && S.wiz) S.wiz.rec.d[k] = e.target.value; const nk = e.target.dataset && e.target.dataset.npk; if (nk && S.np) { S.np.kim = S.np.kim || {}; S.np.kim[nk] = e.target.value.slice(0, 300); } });
+document.addEventListener('input', (e) => { if (e.target.dataset && e.target.dataset.nk) { numInput(e.target, false); return; } if (e.target.id === 'cq') { S.cq = e.target.value; const l = $('#clist'); if (l && CL[S.clinic]) l.innerHTML = clinicRows(CL[S.clinic]); return; } const k = e.target.dataset && e.target.dataset.tk; if (k && S.wiz) S.wiz.rec.d[k] = e.target.value; const nk = e.target.dataset && e.target.dataset.npk; if (nk && S.np) { S.np.kim = S.np.kim || {}; S.np.kim[nk] = e.target.value.slice(0, 300); } });
 document.addEventListener('change', async (e) => {
+  if (e.target.dataset && e.target.dataset.nk) { numInput(e.target, true); return; }
   const dk = e.target.dataset && e.target.dataset.dk; if (dk && S.wiz) { S.wiz.rec.d[dk] = e.target.value || null; render(); }
   if (e.target.id === 'camInput' && e.target.files[0]) await handlePhoto(e.target.files[0]);
   if (e.target.id === 'labCam' && e.target.files.length) { const f = [...e.target.files]; e.target.value = ''; await runLabOCR(f); }
