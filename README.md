@@ -207,3 +207,6 @@
 ## 5.8
 - Sporcu raporu kapsamlı hale getirildi: kayıttaki bütün veriler raporda (öykü, antrenman, iyilik hali, giyilebilir cihaz, EKG, muayene, SCORE2, ekokardiyografi, kapaklar, efor/KPET/Holter/MR/BT/vücut kompozisyonu, bütün laboratuvar değerleri).
 - Her ölçümün yanında kısa açıklama; laboratuvarda her değerin normal aralıktaki yeri çizgi üzerinde gösterilir. Sayfa sayısı veriye göre artar; sığmayan kart sonraki sayfaya geçer, metin kesilmez.
+
+## 5.9
+- Kullandığı ilaçlara ASA, klopidogrel, prasugrel ve tikagrelor eklendi (Antiplatelet seçeneğinin yerine). Word formunda Antiplatelet işaretliyse Diğer ilaç alanına yazılır.

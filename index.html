@@ -370,7 +370,7 @@ const hasSp = (d, ...names) => sportsOf(d || {}).some((x) => names.includes(x));
 const isRun = (d) => hasSp(d, 'Koşu', 'Triatlon'), isBike = (d) => hasSp(d, 'Bisiklet', 'Triatlon'), isSwim = (d) => hasSp(d, 'Yüzme', 'Triatlon');
 const isRes = (d) => hasSp(d, 'Fitness / ağırlık', 'Crossfit');
 const C_PKYIL = (ctx) => { const d = ctx.d; if (!['Sigara', 'Bırakmış'].includes(d.nikotin) || !isNum(d.sigyil) || !isNum(d.sigpak)) return null; const v = Math.round(d.sigpak * d.sigyil * 10) / 10; return { v: trn(v) + ' paket-yıl', t: 'günlük paket × içilen yıl', l: 'ok' }; };
-const KILAC_SPOR = ['ACEi', 'ARB', 'ARNI', 'MRA', 'SGLT2i', 'Beta bloker', 'Statin', 'Apiksaban', 'Rivaroksaban', 'Edoksaban', 'Dabigatran', 'Varfarin', 'Antiplatelet', 'Amiodaron', 'Digoksin', 'Diltiazem / verapamil', 'Diğer'];
+const KILAC_SPOR = ['ACEi', 'ARB', 'ARNI', 'MRA', 'SGLT2i', 'Beta bloker', 'Statin', 'Apiksaban', 'Rivaroksaban', 'Edoksaban', 'Dabigatran', 'Varfarin', 'ASA', 'Klopidogrel', 'Prasugrel', 'Tikagrelor', 'Amiodaron', 'Digoksin', 'Diltiazem / verapamil', 'Diğer'];
 const GC_ON = (d) => !!d.gccihaz && d.gccihaz !== 'Kullanmıyor'; const GC_AT = (d) => GC_ON(d) && d.gcatak === 'Var';
 const C_GCAT = (ctx) => { const d = ctx.d; const a = ctx.age; if (a == null) return null; const hm = 220 - a; return { v: `220 − yaş = ${hm}/dk`, t: isNum(d.gcatnb) ? `Atakta tepe nabız / beklenen maksimal nabız: %${Math.round(100 * d.gcatnb / hm)}` : '', l: 'ok' }; };
 const OZ_SPOR = ['Koroner arter hastalığı', 'Kalp yetersizliği', 'Kardiyomiyopati', 'Kapak hastalığı', 'Doğuştan kalp hastalığı', 'Aritmi (AF, SVT, VT)', 'Senkop öyküsü', 'Miyokardit / perikardit', 'Geçirilmiş viral enfeksiyon (son 3 ay)', 'Kalp girişimi / cerrahi', 'Pil / ICD', 'Hipertansiyon', 'Hiperlipidemi', 'Diyabet', 'Kronik böbrek hastalığı', 'Astım', 'KOAH', 'Tiroid hastalığı', 'Anemi', 'İnme / TİA', 'Diğer'];
@@ -498,7 +498,7 @@ const C_ZONES = (ctx) => { const z = zones(ctx.d); if (!z) return null; return {
    ===================================================================== */
 
 /* ---------- 3b. BİRİNCİ AŞAMA HESAPLARI VE KIRMIZI UYARILAR ---------- */
-const KILAC = ['ACEi', 'ARB', 'ARNI', 'MRA', 'SGLT2i', 'Beta bloker', 'Apiksaban', 'Rivaroksaban', 'Edoksaban', 'Dabigatran', 'Varfarin', 'Antiplatelet', 'Anti-HER2 (trastuzumab, pertuzumab, T-DM1, T-DXd)', 'Amiodaron', 'Digoksin', 'Diltiazem / verapamil'];
+const KILAC = ['ACEi', 'ARB', 'ARNI', 'MRA', 'SGLT2i', 'Beta bloker', 'Apiksaban', 'Rivaroksaban', 'Edoksaban', 'Dabigatran', 'Varfarin', 'ASA', 'Klopidogrel', 'Prasugrel', 'Tikagrelor', 'Anti-HER2 (trastuzumab, pertuzumab, T-DM1, T-DXd)', 'Amiodaron', 'Digoksin', 'Diltiazem / verapamil'];
 const has = (arr, list) => (arr || []).some((x) => list.includes(x));
 function egfrOf(cr, age, sex) { if (!isNum(cr) || !age || cr <= 0) return null; const F = sex === 'K'; const k = F ? 0.7 : 0.9, a = F ? -0.241 : -0.302; const r = cr / k; return Math.round(142 * Math.pow(Math.min(r, 1), a) * Math.pow(Math.max(r, 1), -1.2) * Math.pow(0.9938, age) * (F ? 1.012 : 1)); }
 function crclOf(cr, age, kg, sex) { if (!isNum(cr) || !age || !isNum(kg) || cr <= 0) return null; return Math.round((140 - age) * kg * (sex === 'K' ? 0.85 : 1) / (72 * cr)); }
@@ -2111,7 +2111,7 @@ function wordToRec(tx, cb) {
   const EK1 = [['Eforla bayılma', 's5'], ['Eforla göğüs ağrısı', 's6'], ['Eforla çarpıntı', 's7'], ['Bilinen kalp sorunu', 's8'], ['Önceden kalp tetkiki', 's9'], ['Eforla aşırı nefes darlığı', 's10'], ['Ailede 35 yaş altında ani ölüm', 's12'], ['Ailede kalıtsal kalp hastalığı', 's13'], ['Ailede 35 yaş altında pil', 's14']];
   const ek1 = {}; for (const x of grp('YK')) { const [lab, ans] = [x.slice(0, x.lastIndexOf('|')), x.slice(x.lastIndexOf('|') + 1)]; const m = EK1.find(([pre]) => lab.startsWith(pre)); if (m) ek1[m[1]] = ans === 'Evet'; }
   if (Object.keys(ek1).length) d.ek1 = ek1;
-  set('yaknot', v('YAKINMANOT')); set('oz', many('OZG', ['Yok'])); set('ozdig', v('OZGDIGER')); set('kilac', many('ILAC', ['Hiçbiri'])); set('kilacdig', v('ILACDIGER')); set('aile', many('AILE', ['Yok']));
+  set('yaknot', v('YAKINMANOT')); set('oz', many('OZG', ['Yok'])); set('ozdig', v('OZGDIGER')); set('kilac', many('ILAC', ['Hiçbiri']).map((x) => (x === 'Antiplatelet' ? 'Diğer' : x)).filter((x, i, A) => A.indexOf(x) === i)); set('kilacdig', [many('ILAC').includes('Antiplatelet') ? 'Antiplatelet' : '', v('ILACDIGER')].filter(Boolean).join(', ')); set('aile', many('AILE', ['Yok']));
   set('spor', one('SPOR1')); set('spordiger', many('SPOR2', ['Yok'])); set('duzey', one('DUZEY')); set('lisvar', one('LISANS')); set('federasyon', v('FEDERASYON')); set('tur', one('SPORTUR'));
   set('yil', num('SPORYIL')); set('yaris', one('YARIS')); set('sonyaris', v('SONYARIS')); set('sonyariskm', v('YARISKM')); set('sonyarissure', v('YARISSURE'));
   set('gun', one('GUN')); set('sure', one('SURE')); set('rpe', one('ZORLUK'));
@@ -2525,7 +2525,7 @@ function secureExit(force) {
   lock('Güvenli çıkış yapıldı. Sporcu verileri ekrandan ve bellekten silindi.');
 }
 /* Güncelle: sunucudaki sürümü denetler; yeni sürüm varsa eski önbelleği silip yeni sürümle yeniden açar (kayıtlar etkilenmez) */
-const APP_VER = '5.8';
+const APP_VER = '5.9';
 async function appUpdate() {
   if (S.wiz && !S.wiz.saved) { toast('Önce açık formu kaydedin ya da vazgeçin'); return; }
   if (!navigator.onLine) { toast('Güncelleme için internet bağlantısı gerekir'); return; }
