@@ -2525,7 +2525,7 @@ function secureExit(force) {
   lock('Güvenli çıkış yapıldı. Sporcu verileri ekrandan ve bellekten silindi.');
 }
 /* Güncelle: sunucudaki sürümü denetler; yeni sürüm varsa eski önbelleği silip yeni sürümle yeniden açar (kayıtlar etkilenmez) */
-const APP_VER = '5.6';
+const APP_VER = '5.7';
 async function appUpdate() {
   if (S.wiz && !S.wiz.saved) { toast('Önce açık formu kaydedin ya da vazgeçin'); return; }
   if (!navigator.onLine) { toast('Güncelleme için internet bağlantısı gerekir'); return; }
@@ -2953,7 +2953,7 @@ function reportHTML(p, ck, rec) {
 }
 function vReport() {
   const p = S.pts.get(S.cur); const c = CL[S.clinic]; const rec = recsOf(p, c.k).find((r) => r.id === S.rv); if (!rec) return vPatient(); const f = formOf(c.k, rec.f);
-  return `${topbar('', c.ad)}<div class="card row between"><h2>${fmtDate(rec.d.tarih)} · ${f.ad}</h2><div class="row">${Object.keys(kalpOlc(rec.d)).length ? '<button class="btn" data-a="kalp">Kalp görseli</button>' : ''}<button class="btn" data-a="editrec">Düzenle</button><button class="btn" data-a="docx" ${S.dl ? '' : 'hidden'}>Word</button><button class="btn pri" data-a="pdf" ${S.dl ? '' : 'hidden'}>PDF</button><button class="btn" data-a="ozetdocx" ${S.dl ? '' : 'hidden'}>Özet (Word)</button><button class="btn" data-a="ozetpdf" ${S.dl ? '' : 'hidden'}>Özet (PDF)</button><button class="btn danger" data-a="delrec">Sil</button></div></div>
+  return `${topbar('', c.ad)}<div class="card row between"><h2>${fmtDate(rec.d.tarih)} · ${f.ad}</h2><div class="row">${Object.keys(kalpOlc(rec.d)).length ? '<button class="btn" data-a="kalp">Kalp görseli</button>' : ''}<button class="btn" data-a="editrec">Düzenle</button><button class="btn" data-a="docx" ${S.dl ? '' : 'hidden'}>Word</button><button class="btn pri" data-a="pdf" ${S.dl ? '' : 'hidden'}>PDF</button>${c.k === 'spor' && rec.f === 'ilk' ? `<button class="btn pri" data-a="sprpdf" ${S.dl ? '' : 'hidden'}>Sporcu raporu (PDF)</button>` : ''}<button class="btn" data-a="ozetdocx" ${S.dl ? '' : 'hidden'}>Özet (Word)</button><button class="btn" data-a="ozetpdf" ${S.dl ? '' : 'hidden'}>Özet (PDF)</button><button class="btn danger" data-a="delrec">Sil</button></div></div>
     <div class="row" style="margin:10px 0"><button class="chip sm" data-a="phrep" aria-pressed="${S.photoInReport}">Raporda fotoğraf</button>${p.kimRiza === 'Alındı' && p.kim && Object.keys(p.kim).length ? `<button class="chip sm" data-a="idrep" aria-pressed="${S.idInReport}">Raporda kimlik bilgileri</button>` : ''}</div><details class="card" style="margin:0 0 12px"><summary style="cursor:pointer;font-weight:700">Hekime özet (tek paragraf)</summary><p style="margin:10px 0 0;line-height:1.6">${esc(summaryText(p, c.k, rec))}</p>${(() => { const o = ozOneriler(p, c.k, rec); return o.length ? `<p style="margin:10px 0 4px"><b>ÖNERİLER</b></p>${o.map((x, i) => `<div>${i + 1}- ${esc(x)}</div>`).join('')}` : ''; })()}</details><div class="sheetwrap">${reportHTML(p, c.k, rec)}</div>`;
 }
 let PDFLIB = null;
@@ -2990,6 +2990,249 @@ async function makePDF() {
   let blob; try { blob = await pdfBlob(node); } catch (e) { toast('PDF oluşturulamadı' + errTxt(e)); return; }
   try { await S.dl.save({ filename: reportName('pdf'), data: blob }); toast('PDF kaydedildi'); } catch (e) { toast(e && (e.code === 'declined' || e.code === 'cancelled') ? 'Kaydetme iptal edildi' : 'PDF kaydedilemedi' + errTxt(e)); }
 }
+/* ---------- SPORCU RAPORU (PDF): sporcuya elden verilen, grafikli üç sayfalık rapor; yalnız kayıttaki veriden üretilir ---------- */
+const SR_CSS = `@font-face{font-family:'Fira Sans';font-weight:300;src:url(vendor/fonts/fira-sans-latin-300-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-22FF}
+@font-face{font-family:'Fira Sans';font-weight:400;src:url(vendor/fonts/fira-sans-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02AF,U+1E00-1EFF}@font-face{font-family:'Fira Sans';font-weight:400;src:url(vendor/fonts/fira-sans-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-22FF}
+@font-face{font-family:'Fira Sans';font-weight:600;src:url(vendor/fonts/fira-sans-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02AF,U+1E00-1EFF}@font-face{font-family:'Fira Sans';font-weight:600;src:url(vendor/fonts/fira-sans-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-22FF}
+@font-face{font-family:'Fira Sans';font-weight:700;src:url(vendor/fonts/fira-sans-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-02AF,U+1E00-1EFF}@font-face{font-family:'Fira Sans';font-weight:700;src:url(vendor/fonts/fira-sans-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-22FF}
+@font-face{font-family:'Fira Sans';font-weight:800;src:url(vendor/fonts/fira-sans-latin-ext-800-normal.woff2) format('woff2');unicode-range:U+0100-02AF,U+1E00-1EFF}@font-face{font-family:'Fira Sans';font-weight:800;src:url(vendor/fonts/fira-sans-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-22FF}
+@font-face{font-family:'Fira Sans';font-weight:300;src:url(vendor/fonts/fira-sans-latin-ext-300-normal.woff2) format('woff2');unicode-range:U+0100-02AF,U+1E00-1EFF}
+.srp{--navy:#13385F;--navy2:#1F4E79;--ink:#1C2733;--muted:#5B6B7C;--line:#DCE4EC;--soft:#F3F6FA;--ok:#2E9E6B;--ok-bg:#E6F5EE;--warn:#D98E1F;--warn-bg:#FDF2DF;--risk:#D2483F;--risk-bg:#FBE7E5;--info:#3A7BC8;--info-bg:#E7F0FA;font-family:'Fira Sans',sans-serif;color:var(--ink);font-size:9.6pt;line-height:1.38;width:210mm}
+.srp *{box-sizing:border-box;margin:0;padding:0}
+.srp .page{width:210mm;height:297mm;position:relative;overflow:hidden;background:#fff}
+.srp .sr-inner{padding:11mm 14mm 9mm 14mm;height:100%;display:flex;flex-direction:column}
+.srp h1,.srp h3{font-weight:700;color:var(--navy)}
+.srp .sr-cover{background:var(--navy);color:#fff}
+.srp .sr-cover .top{padding:18mm 16mm 0 16mm}
+.srp .sr-cover .hosp{font-size:9pt;letter-spacing:.14em;text-transform:uppercase;opacity:.75}
+.srp .sr-cover .sr-brand{margin-top:30mm;font-size:40pt;font-weight:800;line-height:1.05;letter-spacing:-.01em}
+.srp .sr-cover .sr-brand .b2{display:block;color:#8CC2F2}
+.srp .sr-cover .doc{margin-top:7mm;font-size:15pt;font-weight:300}
+.srp .sr-cover .ecgw{position:absolute;left:0;top:128mm;width:210mm;height:40mm}
+.srp .sr-cover .ccard{position:absolute;left:16mm;right:16mm;top:178mm;background:#fff;color:var(--ink);border-radius:5mm;padding:9mm 10mm}
+.srp .sr-cover .ccard .name{font-size:24pt;font-weight:700;color:var(--navy);line-height:1.15}
+.srp .sr-cover .ccard .meta{margin-top:2mm;font-size:11pt;color:var(--muted)}
+.srp .sr-cover .ccard .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;margin-top:7mm;border-top:1px solid var(--line);padding-top:6mm}
+.srp .sr-cover .ccard .grid small{display:block;font-size:8pt;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.srp .sr-cover .ccard .grid b{font-size:12pt;font-weight:600}
+.srp .sr-cover .sr-foot{position:absolute;left:16mm;right:16mm;bottom:14mm;font-size:9.5pt}
+.srp .sr-cover .sr-foot .dr{font-size:13pt;font-weight:700}
+.srp .sr-cover .sr-foot .sub{opacity:.8}
+.srp .head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2.5px solid var(--navy);padding-bottom:2.5mm}
+.srp .head .pg{font-size:8.5pt;color:var(--muted);text-transform:uppercase;letter-spacing:.12em}
+.srp .head h1{font-size:21pt;line-height:1.1;margin-top:1mm}
+.srp .legend{display:flex;gap:3mm;font-size:8pt;color:var(--muted)}
+.srp .legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.srp .pfoot{margin-top:auto;display:flex;justify-content:space-between;font-size:7.5pt;color:var(--muted);border-top:1px solid var(--line);padding-top:2mm}
+.srp .sr-row{display:grid;gap:3.5mm;margin-top:3.3mm}
+.srp .card2{background:#fff;border:1px solid var(--line);border-radius:3.5mm;padding:3.3mm 4.2mm;position:relative}
+.srp .card2 h3{font-size:11.5pt;display:flex;align-items:center;gap:2.5mm}
+.srp .card2 h3 .ic{width:7mm;height:7mm;border-radius:50%;background:var(--soft);display:inline-flex;align-items:center;justify-content:center}
+.srp .sr-chip{display:inline-block;font-size:7.8pt;font-weight:600;padding:2px 9px;border-radius:7px;letter-spacing:.02em;line-height:1.35}
+.srp .sr-chip.ok{background:var(--ok-bg);color:var(--ok)}.srp .sr-chip.warn{background:var(--warn-bg);color:#A86A0C}.srp .sr-chip.risk{background:var(--risk-bg);color:var(--risk)}.srp .sr-chip.info{background:var(--info-bg);color:var(--info)}.srp .sr-chip.gray{background:var(--soft);color:var(--muted)}
+.srp .card2 .tag{position:absolute;right:4mm;top:4mm;max-width:60%;text-align:right}
+.srp .lead{color:var(--muted);font-size:8.8pt;margin-top:1.2mm;display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
+.srp .kv{display:grid;grid-template-columns:repeat(4,1fr);gap:2mm;margin-top:3mm}
+.srp .kv div{background:var(--soft);border-radius:2mm;padding:1.8mm 2.2mm;min-width:0}
+.srp .kv small{display:block;font-size:7.3pt;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srp .kv b{font-size:11.5pt;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.srp .kv b em{font-style:normal;font-size:7.6pt;color:var(--muted);font-weight:400;margin-left:1px}
+.srp .kv.sm b{font-size:9pt;white-space:normal;line-height:1.2}
+.srp .note{font-size:8.4pt;margin-top:2.4mm}
+.srp table.lab{width:100%;border-collapse:collapse;margin-top:2.5mm;font-size:8.4pt}
+.srp table.lab td{padding:1.15mm 1.5mm;border-bottom:1px solid var(--line)}
+.srp table.lab td.v{text-align:right;font-weight:600;white-space:nowrap}
+.srp table.lab td.d{width:4mm}.srp table.lab td.d i{display:inline-block;width:8px;height:8px;border-radius:50%}
+.srp .ok-d{background:var(--ok)}.srp .warn-d{background:var(--warn)}.srp .risk-d{background:var(--risk)}.srp .gray-d{background:#B9C6D3}
+.srp .decision{margin-top:5mm;border-radius:3.5mm;padding:6mm;border:1px solid #CFE6DA;display:grid;grid-template-columns:44mm 1fr;gap:4mm;align-items:center}
+.srp .decision .big{font-size:8pt;text-transform:uppercase;letter-spacing:.1em;font-weight:700}
+.srp .decision .big b{display:block;font-size:16pt;letter-spacing:0;text-transform:none;color:var(--navy);line-height:1.08;margin-top:1mm}
+.srp .decision p{font-size:10.6pt}
+.srp .recs{display:grid;grid-template-columns:1fr 1fr;gap:5mm;margin-top:6mm}
+.srp .rec{border:1px solid var(--line);border-left:5px solid var(--info);border-radius:2.5mm;padding:4.2mm 4.5mm 4.2mm 5mm}
+.srp .rec.risk{border-left-color:var(--risk)}.srp .rec.warn{border-left-color:var(--warn)}.srp .rec.ok{border-left-color:var(--ok)}
+.srp .rec h4{font-size:11.5pt;color:var(--navy);display:flex;align-items:baseline;gap:2mm;margin-bottom:1mm}
+.srp .rec h4 .n{font-size:8pt;font-weight:700;color:#fff;background:var(--navy2);border-radius:50%;width:5.2mm;height:5.2mm;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.srp .rec p,.srp .rec li{font-size:9.8pt;line-height:1.45}
+.srp .rec ul{margin:1mm 0 0 4mm}.srp .rec li{margin-top:.5mm}
+.srp .tl{margin-top:8mm}.srp .tl h3{font-size:11.5pt}
+.srp .tlrow{display:grid;margin-top:4mm;position:relative}
+.srp .tlrow:before{content:'';position:absolute;left:12%;right:12%;top:11px;height:6px;border-radius:3px;background:var(--line)}
+.srp .tlrow>div{text-align:center;position:relative}
+.srp .tlrow .dot{width:22px;height:22px;border-radius:50%;background:var(--info);color:#fff;font-weight:700;font-size:10px;display:inline-flex;align-items:center;justify-content:center}
+.srp .tlrow b{display:block;font-size:10.5pt;color:var(--navy);margin-top:2mm}
+.srp .tlrow small{display:block;font-size:8.6pt;color:var(--muted);padding:0 3mm}
+.srp .sr-alert{margin-top:8mm;display:grid;grid-template-columns:9mm 1fr;gap:3mm;align-items:center;background:var(--risk-bg);border-radius:3mm;padding:3mm 4mm}
+.srp .sr-alert p{font-size:9pt}
+.srp .sign{margin-top:10mm;display:flex;justify-content:space-between;align-items:flex-end}
+.srp .sign .dr{font-weight:700;color:var(--navy);font-size:11pt}
+.srp .sign .line{width:55mm;border-top:1px solid var(--ink);text-align:center;font-size:8pt;color:var(--muted);padding-top:1mm}
+.srp .refs{font-size:6.8pt;color:var(--muted);margin-top:2.5mm;line-height:1.35}
+.srp .bpbox{margin-top:2.2mm;border-radius:2mm;padding:2mm 2.6mm}
+.srp .hl{border-radius:2.5mm;padding:2.4mm 3mm}
+.srp .hl .t{font-size:7.8pt;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.srp .hl .v{font-size:15pt;font-weight:700;line-height:1.05;margin-top:2mm}
+.srp .hl .v span{font-size:8pt;font-weight:400}
+.srp .page.fit1 .lead{-webkit-line-clamp:4}.srp .page.fit1 .ekonote{-webkit-line-clamp:3!important}.srp .page.fit1 table.lab tr:nth-child(n+7){display:none}.srp .page.fit1 .sr-row{margin-top:2.6mm}
+.srp .page.fit1 .recs{gap:3.5mm;margin-top:4mm}.srp .page.fit1 .rec{padding:3mm 4mm}.srp .page.fit1 .tl{margin-top:5mm}.srp .page.fit1 .sr-alert{margin-top:5mm}.srp .page.fit1 .sign{margin-top:6mm}.srp .page.fit1 .decision{padding:4mm;margin-top:4mm}
+.srp .page.fit2 .lead{-webkit-line-clamp:3}.srp .page.fit2 .ekonote{-webkit-line-clamp:2!important}.srp .page.fit2 table.lab tr:nth-child(n+6){display:none}.srp .page.fit2 .hl+.hl{display:none}.srp .page.fit2 .rnote{display:none}.srp .page.fit2 .rec li:nth-child(n+4){display:none}.srp .page.fit2 .refs{display:none}
+.srp .page.fit3 .ekonote{display:none}.srp .page.fit3 .kv.sm div:nth-child(n+4){display:none}.srp .page.fit3 table.lab tr:nth-child(n+5){display:none}.srp .page.fit3 .rec p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}`;
+const SR_DR = 'Prof. Dr. Mustafa Gökhan Vural', SR_POL = 'Sanatoryum Spor Kardiyolojisi Polikliniği';
+const SR_ICON = {
+  oyku: '<svg width="14" height="14" viewBox="0 0 24 24"><circle cx="15" cy="4" r="2.2" fill="#1F4E79"/><path d="M8 22l3-7 3 3v4M6 12l3-4 4 1 3 4 3 1" stroke="#1F4E79" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  ant: '<svg width="14" height="14" viewBox="0 0 24 24"><rect x="3" y="12" width="4" height="9" rx="1" fill="#1F4E79"/><rect x="10" y="7" width="4" height="14" rx="1" fill="#1F4E79"/><rect x="17" y="3" width="4" height="18" rx="1" fill="#1F4E79"/></svg>',
+  ekg: '<svg width="15" height="12" viewBox="0 0 30 20"><polyline points="0,12 8,12 11,4 15,18 18,12 30,12" fill="none" stroke="#1F4E79" stroke-width="2.4" stroke-linejoin="round"/></svg>',
+  risk: '<svg width="14" height="14" viewBox="0 0 24 24"><path d="M12 21s-7-4.4-9.3-9A5.3 5.3 0 0 1 12 6a5.3 5.3 0 0 1 9.3 6c-2.3 4.6-9.3 9-9.3 9z" fill="#1F4E79"/></svg>',
+  eko: '<svg width="14" height="14" viewBox="0 0 24 24"><path d="M12 21s-7-4.4-9.3-9A5.3 5.3 0 0 1 12 6a5.3 5.3 0 0 1 9.3 6c-2.3 4.6-9.3 9-9.3 9z" fill="none" stroke="#1F4E79" stroke-width="2.2"/><path d="M5 12h4l2-3 2 6 2-3h4" fill="none" stroke="#1F4E79" stroke-width="1.8"/></svg>',
+  lab: '<svg width="12" height="14" viewBox="0 0 20 24"><path d="M10 2C7 7 3 11 3 15a7 7 0 0 0 14 0c0-4-4-8-7-13z" fill="#D2483F"/></svg>' };
+const srCap = (t) => { t = String(t || '').trim(); if (!t) return ''; t = t.charAt(0).toLocaleUpperCase('tr-TR') + t.slice(1); return /[.!?…]$/.test(t) ? t : t + '.'; };
+const srLow = (t) => ozLow(String(t));
+const srJ = (a) => ozJoin(a.filter(Boolean));
+function srOyku(d) {
+  const s = []; const yes = Object.entries(d.ek1 || {}).filter(([, v]) => v === true).map(([k]) => k);
+  const EK1 = { s5: 'eforla bayılma ya da bayılma hissi', s6: 'eforla göğüs ağrısı', s7: 'eforla çarpıntı', s8: 'bilinen kalp sorunu', s9: 'daha önce istenmiş kalp tetkiki', s10: 'eforla aşırı nefes darlığı ya da baş dönmesi', s12: 'ailede 35 yaş altında ani ölüm', s13: 'ailede kalıtsal kalp hastalığı', s14: 'ailede 35 yaş altında pil ya da ICD' };
+  if (String(d.yaknot || '').trim()) s.push(srCap(d.yaknot));
+  if (yes.length) s.push(srCap(`Sporcu beyanında ${srJ(yes.map((k) => EK1[k] || k))} bildirilmiştir`)); else if (d.ek1 && Object.keys(d.ek1).length) s.push('Sporcu beyanında eforla ilişkili yakınma bildirilmemiştir.');
+  const oz = (d.oz || []).filter((x) => x !== 'Yok' && x !== 'Diğer').map(srLow); if (String(d.ozdig || '').trim()) oz.push(d.ozdig.trim());
+  if (oz.length) s.push(srCap(`Özgeçmişinde ${srJ(oz)} vardır`)); else if ((d.oz || []).includes('Yok')) s.push('Özgeçmişinde bilinen bir hastalık yoktur.');
+  const il = (d.kilac || []).filter((x) => x !== 'Hiçbiri' && x !== 'Diğer'); if (String(d.kilacdig || '').trim()) il.push(d.kilacdig.trim());
+  if (il.length) s.push(srCap(`Kullandığı ilaçlar: ${il.join(', ')}`)); else if ((d.kilac || []).includes('Hiçbiri')) s.push('Düzenli ilaç kullanmamaktadır.');
+  const ai = (d.aile || []).filter((x) => x !== 'Yok'); if (ai.length) s.push(srCap(`Aile öyküsünde ${srJ(ai.map(srLow))} vardır`)); else if ((d.aile || []).includes('Yok')) s.push('Ailede erken ani ölüm ya da kalıtsal kalp hastalığı öyküsü yoktur.');
+  const tk = (d.takviye || []).filter((x) => x !== 'Kullanmıyor').map((x) => (x === 'Diğer' ? (d.takdig || '').trim() : srLow(x))).filter(Boolean); if (tk.length) s.push(srCap(`Takviye olarak ${srJ(tk)} kullanmaktadır`));
+  return { text: s.join(' '), tag: yes.length ? srCap(EK1[yes[0]] || '').replace(/\.$/, '') : '' };
+}
+function srTrainSVG(d) {
+  const g = +d.gun, m = +d.sure; if (!(g >= 0) || !(m > 0)) return ''; const top = Math.max(60, m), y = (v) => 88 - 60 * v / top;
+  let bars = ''; for (let i = 0; i < 7; i++) { const x = 32 + i * 42; bars += i < g ? `<rect x="${x}" y="${y(m)}" width="30" height="${88 - y(m)}" rx="3" fill="#3A7BC8"/>` : `<rect x="${x}" y="84" width="30" height="4" rx="2" fill="#E6ECF2"/>`; }
+  return `<div style="font-size:8.6pt;margin-top:1.5mm">Haftalık antrenman: ${g} gün × ${m} dakika${d.spor ? ' ' + esc(srLow(d.spor)) : ''}</div><svg viewBox="0 0 330 104" width="100%"><line x1="22" y1="88" x2="325" y2="88" stroke="#DCE4EC"/><line x1="22" y1="${y(m)}" x2="325" y2="${y(m)}" stroke="#DCE4EC" stroke-dasharray="3 3"/><text x="2" y="${y(m) + 3}" font-size="9" fill="#5B6B7C">${m}</text><text x="8" y="91" font-size="9" fill="#5B6B7C">0</text>${bars}${[1, 2, 3, 4, 5, 6, 7].map((n, i) => `<text x="${47 + i * 42}" y="101" font-size="9" fill="#5B6B7C" text-anchor="middle">${n}</text>`).join('')}</svg>`;
+}
+function srGauge(v, lo, hi) {
+  const cx = 100, cy = 105, R = 80; const pt = (x) => { const a = Math.PI * (1 - Math.max(0, Math.min(100, x)) / 100); return [cx + R * Math.cos(a), cy - R * Math.sin(a)]; };
+  const arc = (a, b) => { const [x1, y1] = pt(a), [x2, y2] = pt(b); return `M${x1.toFixed(1)} ${y1.toFixed(1)} A${R} ${R} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`; };
+  const lb = (x, dx) => { const a = Math.PI * (1 - x / 100); return `x="${(cx + (R + 16) * Math.cos(a) + dx).toFixed(1)}" y="${(cy - (R + 16) * Math.sin(a)).toFixed(1)}"`; };
+  const col = v >= lo && v <= hi ? '#2E9E6B' : '#D98E1F';
+  return `<div style="position:relative;width:48mm;margin:0 auto"><svg viewBox="0 0 200 118" width="100%"><path d="${arc(0, 100)}" fill="none" stroke="#E6ECF2" stroke-width="18"/><path d="${arc(lo, hi)}" fill="none" stroke="#BFE3CF" stroke-width="18"/><path d="${arc(0, v)}" fill="none" stroke="${col}" stroke-width="8" stroke-linecap="round"/><text ${lb(lo, -10)} font-size="9" fill="#2E9E6B">${lo}</text><text ${lb(hi, -2)} font-size="9" fill="#2E9E6B">${hi}</text></svg>
+    <div style="position:absolute;left:0;right:0;top:15mm;text-align:center"><div style="font-size:21pt;font-weight:700;color:var(--navy);line-height:1">%${trn(v)}</div><div style="font-size:7.6pt;color:var(--muted)">LV ejeksiyon fraksiyonu</div></div></div>`;
+}
+function srBar(v, lo, hi, max) { const X = (x) => Math.max(0, Math.min(200, 200 * x / max)); return `<svg viewBox="0 0 200 22" width="100%"><rect x="0" y="8" width="200" height="6" rx="3" fill="#E6ECF2"/><rect x="${X(lo)}" y="8" width="${X(hi) - X(lo)}" height="6" fill="#BFE3CF"/><circle cx="${X(v)}" cy="11" r="5" fill="${v >= lo && v <= hi ? '#2E9E6B' : '#3A7BC8'}" stroke="#fff" stroke-width="1.5"/><text x="${X(lo) - 4}" y="22" font-size="7" fill="#5B6B7C">${lo}</text><text x="${X(hi) - 4}" y="22" font-size="7" fill="#5B6B7C">${hi}</text></svg>`; }
+const SR_LABG = [['Hb / Hct', ['hb', 'hct']], ['Ferritin / B12 vitamini', ['ferritin', 'b12']], ['Kreatinin / eGFR', ['kreat', 'gfr']], ['Na / K / Ca', ['na', 'k', 'ca']], ['Glukoz / HbA1c', ['glu', 'hba1c']], ['İnsülin', ['insulin']], ['TSH / sT4', ['tsh', 'st4']], ['ALT / AST', ['alt', 'ast']], ['CRP', ['crp']], ['Magnezyum', ['mg']], ['CK', ['ck']], ['Demir / TSAT', ['fe', 'tsat']], ['D vitamini', ['vitd']]];
+function sporcuRaporHTML(p, ck, rec) {
+  const d = { ...rec.d }; if (d.spor === 'Diğer') delete d.spor; const ctx = ctxOf(p, ck, rec); const sk = d.skip || {}; const on = (k) => !sk[k]; const has = (k) => d[k] != null && d[k] !== '' && !(Array.isArray(d[k]) && !d[k].length);
+  const age = p.by && d.tarih ? +String(d.tarih).slice(0, 4) - p.by : ageOf(p); const sex = p.sex === 'K' ? 'kadın' : 'erkek'; const no = fileNo(p, ck);
+  const name = p.kimRiza === 'Alındı' && p.kim && p.kim.ad ? p.kim.ad : no; const tarih = fmtDate(d.tarih);
+  const DUZ = { 'Sporcu değil': 'düzenli spor yapan', 'Rekreasyonel': 'rekreasyonel', 'Amatör yarışmacı': 'amatör yarışmacı', 'Profesyonel / milli': 'profesyonel/milli' };
+  const meta = [age != null ? age + ' yaş' : '', sex, `${d.duzey ? (DUZ[d.duzey] || srLow(d.duzey)) + ' ' : ''}${d.tur && d.tur !== 'Karma' ? srLow(d.tur) + ' ' : ''}sporcusu${d.spor ? ' (' + srLow(d.spor) + ')' : ''}`].filter(Boolean).join(', ');
+  const ned = (d.neden || [])[0]; const basv = !ned || ned === 'Kendi isteği / tarama' ? 'Spora katılım muayenesi' : ned;
+  const foot = `<div class="pfoot"><span>${esc(name)}, ${esc(no)}</span><span>${SR_POL}, Atatürk Sanatoryum EAH</span></div>`;
+  const head = (t, leg) => `<div class="head"><div><div class="pg">Değerlendirme tarihi: ${tarih}</div><h1>${t}</h1></div><div class="legend">${leg.map(([c, l]) => `<span><i style="background:${c}"></i>${l}</span>`).join('')}</div></div>`;
+  const kv = (l, v, u) => (v == null || v === '' ? '' : `<div><small>${l}</small><b>${v}${u ? `<em>${u}</em>` : ''}</b></div>`);
+  const N = (k) => (isNum(d[k]) ? trn(d[k]) : null);
+  // kapak
+  const cover = `<section class="page sr-cover"><div class="top"><div class="hosp">T.C. Sağlık Bakanlığı, Atatürk Sanatoryum Eğitim ve Araştırma Hastanesi</div><div class="sr-brand">Sanatoryum<div class="b2">Spor Kardiyolojisi</div></div><div class="doc">Kardiyovasküler Değerlendirme Raporu</div></div>
+    <div class="ecgw"><svg width="794" height="151" viewBox="0 0 800 150" preserveAspectRatio="none" style="display:block;width:794px;height:151px"><polyline fill="none" stroke="#8CC2F2" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" opacity=".9" points="0,90 110,90 125,80 140,90 165,90 175,98 188,20 202,128 214,90 250,90 272,72 300,90 410,90 425,80 440,90 465,90 475,98 488,20 502,128 514,90 550,90 572,72 600,90 800,90"/></svg></div>
+    <div class="ccard"><div class="name">${esc(name)}</div><div class="meta">${esc(meta)}</div><div class="grid"><div><small>Muayene tarihi</small><b>${tarih}</b></div><div><small>Dosya no</small><b>${esc(no)}</b></div><div><small>Başvuru</small><b>${esc(basv)}</b></div></div></div>
+    <div class="sr-foot"><div class="dr">${SR_DR}</div><div class="sub">Kardiyoloji Uzmanı, ${SR_POL}</div></div></section>`;
+  // sayfa 2
+  const P2 = [];
+  const oy = srOyku(d); const cay = has('cay') || has('kahve') ? [has('cay') ? (d.cay === '0' ? 'çay yok' : d.cay + ' bardak çay') : '', has('kahve') ? (d.kahve === '0' ? 'kahve yok' : d.kahve + ' fincan kahve') : ''].filter(Boolean).join(', ') : has('caf') ? 'Günde ' + d.caf : null;
+  const SIG = { 'Hiç': 'Kullanmıyor', 'Bırakmış': 'Bırakmış', 'Sigara': 'İçiyor', 'Elektronik sigara': 'Elektronik sigara', 'Nargile': 'Nargile' };
+  const yar = has('sonyaris') ? [has('sonyariskm') ? d.sonyariskm + ' km' : '', d.sonyarissure || ''].filter(Boolean).join(', ') || 'Katıldı' : null;
+  const card1 = `<div class="card2"><h3><span class="ic">${SR_ICON.oyku}</span>Klinik Öykü</h3>${oy.tag ? `<span class="sr-chip info tag">${esc(oy.tag)}</span>` : ''}<p class="lead">${esc(oy.text || 'Kayıtlı yakınma ve özgeçmiş bilgisi yoktur.')}</p>
+    <div class="kv sm" style="grid-template-columns:repeat(3,1fr);gap:1.6mm;margin-top:2.2mm">${kv('Spor geçmişi', [isNum(d.yil) ? d.yil + ' yıl' : '', d.spor ? srLow(d.spor) : ''].filter(Boolean).join(', ') || null)}${kv('Meslek', p.kim && p.kim.meslek ? esc(p.kim.meslek) : null)}${kv(has('sonyaris') ? esc(d.sonyaris) : 'Son yarış', yar ? esc(yar) : null)}${kv('Sigara', d.nikotin ? SIG[d.nikotin] || esc(d.nikotin) : null)}${kv('Çay ve kahve', cay ? esc(srCap(cay).replace(/\.$/, '')) : null)}${kv('Alkol', d.alkol ? esc(d.alkol) : null)}</div></div>`;
+  const load = isNum(+d.gun) && isNum(+d.sure) && isNum(+d.rpe) && has('gun') && has('sure') && has('rpe') ? +d.gun * +d.sure * +d.rpe : null;
+  const card2 = has('gun') && has('sure') ? `<div class="card2"><h3><span class="ic">${SR_ICON.ant}</span>Antrenman Profili</h3>${srTrainSVG(d)}<div class="kv" style="grid-template-columns:repeat(3,1fr);margin-top:1mm">${kv('Algılanan zorluk', has('rpe') ? d.rpe : null, '/10')}${kv('Haftalık yük', load != null ? load.toLocaleString('tr-TR') : null, 'AU')}${kv('Haftalık süre', (+d.gun * +d.sure).toLocaleString('tr-TR'), 'dk')}</div></div>` : '';
+  P2.push(`<div class="sr-row" style="grid-template-columns:${card2 ? '1.15fr 1fr' : '1fr'}">${card1}${card2}</div>`);
+  // EKG ve TA
+  let cardE = ''; if (on('ekg') && (isNum(d.ekhr) || has('ekgn') || has('ekgab'))) { const r = C_SEKG(ctx); const tg = r ? (r.l === 'ok' ? 'ok' : 'warn') : 'gray';
+    const nb = (d.ekgn || []).filter((x) => x !== 'Yok').map(srLow); const ab = [...(d.ekgab || []), ...(d.ekgbl || [])].filter((x) => x !== 'Yok').map(srLow);
+    const nt = [nb.length ? srCap(`Antrenmana bağlı bulgular: ${nb.join(', ')}`) : '', d.aks ? srCap(`QRS aksı ${srLow(d.aks)}`) : '', r && r.l === 'ok' ? 'Uluslararası sporcu EKG ölçütlerine göre normaldir.' : ab.length ? srCap(`İleri değerlendirme gerektiren bulgu: ${ab.join(', ')}`) : '', String(d.sekgnot || '').trim() ? srCap(d.sekgnot) : ''].filter(Boolean).join(' ');
+    cardE = `<h3><span class="ic">${SR_ICON.ekg}</span>Elektrokardiyografi</h3>${r ? `<span class="sr-chip ${tg} tag">${esc(r.v)}</span>` : ''}<div class="kv">${kv('Kalp hızı', N('ekhr'), '/dk')}${kv('PR', N('pr'), 'ms')}${kv('QRS', N('qrs'), 'ms')}${kv('QTc', N('qtc'), 'ms')}</div>${nt ? `<p class="note">${esc(nt)}</p>` : ''}`; }
+  if (isNum(d.ta_s) && isNum(d.ta_d)) { const s = d.ta_s, di = d.ta_d; const c = s >= 140 || di >= 90 ? ['risk', 'hipertansiyon'] : s >= 120 || di >= 70 ? ['warn', 'yükselmiş kan basıncı'] : ['ok', 'yükselmemiş kan basıncı'];
+    const bmi = bmiOf(d.boy, d.kilo); const col = { ok: 'var(--ok)', warn: '#A86A0C', risk: 'var(--risk)' }[c[0]];
+    cardE += `<div class="bpbox" style="background:var(--${c[0]}-bg)"><div style="display:flex;align-items:center;gap:3mm"><div style="font-size:14pt;font-weight:700;color:${col};white-space:nowrap">${s}/${di} <span style="font-size:8pt;font-weight:400">mmHg</span></div><div style="font-size:8.2pt">ESC 2024 sınıflamasında ${c[1]} aralığındadır.</div></div>${isNum(d.boy) && isNum(d.kilo) ? `<div style="font-size:7.8pt;color:var(--muted);margin-top:1mm">Boy ${trn(d.boy)} cm, kilo ${trn(d.kilo)} kg${bmi ? ', VKİ ' + trn(bmi) + ' kg/m²' : ''}</div>` : ''}</div>`; }
+  if (cardE && !/^<h3/.test(cardE)) cardE = `<h3><span class="ic">${SR_ICON.ekg}</span>Kan Basıncı</h3>` + cardE;
+  // risk
+  let cardR = ''; { const sbp = latest(ctx, 'ta_s'), tc = latest(ctx, 'tk'), hdl = latest(ctx, 'hdl'), sm = smokerOf(ctx); const r0 = C_SCORE2(ctx);
+    if (age >= 40 && age <= 89 && isNum(sbp) && isNum(tc) && isNum(hdl) && sm != null && r0 && /^10 yıllık/.test(r0.v)) { const { r } = score2Risk(age, p.sex, sm, sbp, tc, hdl); const [lo, hi] = age < 50 ? [2.5, 7.5] : age < 70 ? [5, 10] : [7.5, 15];
+      const cl = r < lo ? 'ok' : r < hi ? 'warn' : 'risk'; const cat = r < lo ? 'Düşük-orta risk' : r < hi ? 'Yüksek risk' : 'Çok yüksek risk'; const n = Math.max(1, Math.round(r)); const colr = { ok: '#2E9E6B', warn: '#D98E1F', risk: '#D2483F' }[cl];
+      let dots = ''; for (let i = 0; i < 100; i++) dots += `<circle cx="${5 + (i % 10) * 10}" cy="${5 + Math.floor(i / 10) * 10}" r="3.6" fill="${i >= 100 - n ? colr : '#D5DEE8'}"/>`;
+      cardR = `<h3><span class="ic">${SR_ICON.risk}</span>Kardiyovasküler Risk</h3><div style="display:grid;grid-template-columns:30mm 1fr;gap:3mm;margin-top:2.5mm;align-items:center"><svg viewBox="0 0 100 100" width="30mm" height="30mm">${dots}</svg><div><div style="font-size:19pt;font-weight:700;color:${colr};line-height:1">≈ %${trn(r)}</div><div style="font-size:8.4pt;margin-top:1mm">SCORE2 ile hesaplanan 10 yıllık kalp krizi ya da inme riski. Bu risk düzeyinde <b>100 kişiden yaklaşık ${n}’${n === 1 ? 'inde' : 'sinde'}</b> olay beklenir.</div><span class="sr-chip ${cl}" style="margin-top:1.5mm">${cat} (${age < 50 ? '50 yaş altı' : age < 70 ? '50–69 yaş' : '70 yaş ve üstü'}: &lt;%${trn(lo)})</span></div></div><p class="note rnote" style="margin-top:2mm">Hesaplamada yaş, cinsiyet, sistolik kan basıncı, total ve HDL kolesterol ile sigara durumu kullanılmıştır.</p>`; }
+    else { const it = []; if (d.nikotin) it.push(['Sigara', SIG[d.nikotin] || d.nikotin]); const bmi = bmiOf(d.boy, d.kilo); if (bmi) it.push(['VKİ', trn(bmi) + ' kg/m²']); if (isNum(tc)) it.push(['Total kolesterol', trn(tc) + ' mg/dL']); if (isNum(hdl)) it.push(['HDL kolesterol', trn(hdl) + ' mg/dL']);
+      if (it.length) cardR = `<h3><span class="ic">${SR_ICON.risk}</span>Kardiyovasküler Risk</h3><p class="lead" style="margin-top:2mm">${age != null && age < 40 ? '10 yıllık risk hesabı (SCORE2) 40 yaş ve üzerinde yapılır; aşağıda risk etkenleri gösterilmiştir.' : 'Risk etkenleri aşağıda gösterilmiştir.'}</p><table class="lab">${it.map(([a, b]) => `<tr><td class="d"><i class="gray-d"></i></td><td>${a}</td><td class="v">${esc(b)}</td></tr>`).join('')}</table>`; } }
+  if (cardE || cardR) P2.push(`<div class="sr-row" style="grid-template-columns:${cardE && cardR ? '1fr 1fr' : '1fr'}">${cardE ? `<div class="card2">${cardE}</div>` : ''}${cardR ? `<div class="card2">${cardR}</div>` : ''}</div>`);
+  // EKO
+  if (on('eko') && (isNum(d.lvef) || isNum(d.lvedd) || isNum(d.gls))) { const tg = { 'Sporcu kalbiyle uyumlu': 'ok', 'Gri bölge': 'warn', 'Patolojik': 'risk' }[d.ekos];
+    const [lo, hi] = p.sex === 'K' ? [54, 74] : [52, 72]; const row = (l, v) => (v ? `<tr><td class="d"><i class="gray-d"></i></td><td>${l}</td><td class="v">${v}</td></tr>` : '');
+    const sl = (a, b, u) => (isNum(d[a]) || isNum(d[b]) ? `${isNum(d[a]) ? trn(d[a]) : '—'} / ${isNum(d[b]) ? trn(d[b]) : '—'} ${u}` : null);
+    const bsa = bsaOf(latest(ctx, 'boy'), latest(ctx, 'kilo')); const lavi = isNum(d.lav) && bsa ? Math.round(d.lav / bsa * 10) / 10 : isNum(d.laviw) ? d.laviw : null;
+    const kp = [['ekymv', 'mitral'], ['ekyav', 'aort'], ['ekytv', 'triküspit'], ['ekypv', 'pulmoner']].filter(([k]) => has(k)); const kv2 = kp.filter(([k]) => d[k] !== 'Yok');
+    const kapT = !kp.length ? '' : !kv2.length ? 'Kapak yetersizliği saptanmamıştır.' : srCap(`${srJ(kv2.map(([k, n]) => `${n} kapakta ${srLow(d[k] === 'Eser' ? 'eser' : d[k])}`))} yetersizlik vardır`);
+    const nt = [kapT, String(d.kapnot || '').trim() ? srCap(d.kapnot) : '', String(d.ilekonot || '').trim() ? srCap(d.ilekonot) : ''].filter(Boolean).join(' ');
+    P2.push(`<div class="sr-row"><div class="card2"><h3><span class="ic">${SR_ICON.eko}</span>Ekokardiyografi</h3>${tg ? `<span class="sr-chip ${tg} tag">${esc(d.ekos)}</span>` : ''}<div style="display:grid;grid-template-columns:${isNum(d.lvef) ? '48mm ' : ''}1fr 1.12fr;gap:4.5mm;margin-top:1.5mm;align-items:start">
+      ${isNum(d.lvef) ? `<div style="text-align:center">${srGauge(d.lvef, lo, hi)}<div style="font-size:7pt;color:var(--muted);margin-top:-1mm">Yeşil bant: normal aralık, ${sex} (%${lo}–${hi})</div></div>` : ''}
+      <div><table class="lab" style="margin-top:0">${row('Sol ventrikül GLS', isNum(d.gls) ? '−%' + trn(Math.abs(d.gls)) : '')}${row('Sağ ventrikül FAC', isNum(d.rvfac) ? '%' + trn(d.rvfac) : '')}${row('TAPSE', isNum(d.tapse) ? trn(d.tapse) + ' mm' : '')}${row('Sağ ventrikül bazal çapı', isNum(d.rvd) ? trn(d.rvd) + ' mm' : '')}</table>
+        ${lavi != null ? `<div style="margin-top:2mm;font-size:7.6pt;color:var(--muted)">Sol atriyum hacim indeksi: <b style="color:var(--ink)">${trn(lavi)} mL/m²</b></div>${srBar(lavi, 16, 34, 80)}` : ''}</div>
+      <div><table class="lab" style="margin-top:0">${row('LV diyastol sonu çapı', isNum(d.lvedd) ? trn(d.lvedd) + ' mm' : '')}${row('Septum / arka duvar', sl('ivs', 'pw', 'mm'))}${row('Aort kökü / çıkan aorta', sl('aort', 'ascao', 'mm'))}${row('Sistolik pulmoner arter basıncı', isNum(d.spab) ? trn(d.spab) + ' mmHg' : '')}</table>${nt ? `<p class="note ekonote" style="margin-top:1.6mm;font-size:8pt;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden">${esc(nt)}</p>` : ''}</div></div></div></div>`); }
+  // laboratuvar
+  const LBL = Object.fromEntries(LAB_ALL.map(([k, l, u]) => [k, [l, u]])); const lv = (k) => (isNum(d[k]) ? d[k] : null);
+  const labKeys = LAB_ALL.map((x) => x[0]).filter((k) => lv(k) != null);
+  if (on('lab') && labKeys.length) { const out = labKeys.filter((k) => !['tk', 'hdl', 'ldl', 'tg'].includes(k)).map((k) => ({ k, rs: refState(k, d[k], ctx) })).filter((x) => x.rs && x.rs.s).map((x) => ({ ...x, dev: x.rs.s > 0 ? (d[x.k] - x.rs.r[1]) / Math.abs(x.rs.r[1] || 1) : (x.rs.r[0] - d[x.k]) / Math.abs(x.rs.r[0] || 1) })).sort((a, b) => b.dev - a.dev).slice(0, 2);
+    const lip = isNum(d.tk) || isNum(d.ldl) ? (() => { const nh = isNum(d.tk) && isNum(d.hdl) ? d.tk - d.hdl : null; const L = [['LDL', d.ldl], ['non-HDL', nh], ['Total', d.tk], ['HDL', d.hdl]].filter(([, v]) => isNum(v)); const W = (v) => Math.max(4, Math.min(170, 170 * v / 300));
+      return `<div class="hl" style="background:var(--soft)"><div class="t" style="color:var(--muted)">Lipid profili</div><svg viewBox="0 0 260 ${L.length * 24 + 4}" width="100%" style="margin-top:1.5mm">${L.map(([n, v], i) => `<text x="0" y="${16 + i * 24}" font-size="9" fill="#1C2733">${n}</text><rect x="48" y="${7 + i * 24}" width="170" height="12" rx="3" fill="#fff"/><rect x="48" y="${7 + i * 24}" width="${W(v)}" height="12" rx="3" fill="${n === 'HDL' ? '#B9C6D3' : '#7F93A8'}"/><text x="${52 + W(v)}" y="${17 + i * 24}" font-size="10" font-weight="700" fill="#3E5468">${trn(v)}</text>`).join('')}<text x="260" y="${L.length * 24}" text-anchor="end" font-size="8" fill="#5B6B7C">mg/dL</text></svg>${isNum(d.tg) ? `<div style="font-size:8pt;margin-top:.4mm">Trigliserid ${trn(d.tg)} mg/dL.</div>` : ''}</div>`; })() : '';
+    const hl = out.map((x) => `<div class="hl" style="background:var(--warn-bg)"><div class="t" style="color:#A86A0C">${esc(LBL[x.k][0])}</div><div class="v" style="color:#A86A0C">${trn(d[x.k])} <span>${esc(LBL[x.k][1])}</span></div><div style="font-size:8pt;margin-top:1.4mm">${x.rs.s > 0 ? 'Normalin üstünde' : 'Normalin altında'} (referans ${refTxt(x.rs.r)}).</div></div>`).join('');
+    const grp = SR_LABG.filter(([, ks]) => ks.some((k) => isNum(d[k]))).map(([l, ks]) => { const st = ks.map((k) => (isNum(d[k]) ? refState(k, d[k], ctx) : null)); const any = st.some((x) => x && x.s); const anyRef = st.some((x) => x);
+      return `<tr><td class="d"><i class="${any ? 'warn-d' : anyRef ? 'ok-d' : 'gray-d'}"></i></td><td>${esc(l)}</td><td class="v">${ks.map((k) => (isNum(d[k]) ? trn(d[k]) : '—')).join(' / ')}</td></tr>`; }).slice(0, 9).join('');
+    const cols = [lip ? '1.3fr' : '', out.length ? '.8fr' : '', grp ? '1.15fr' : ''].filter(Boolean).join(' ');
+    P2.push(`<div class="sr-row"><div class="card2"><h3><span class="ic">${SR_ICON.lab}</span>Laboratuvar Bulguları</h3>${has('labtarih') || has('lzaman') ? `<span class="sr-chip gray tag">${[has('labtarih') ? fmtDate(d.labtarih) : '', has('lzaman') ? srLow(d.lzaman) : ''].filter(Boolean).join(', ')}</span>` : ''}<div style="display:grid;grid-template-columns:${cols};gap:3mm;margin-top:2mm">${lip}${out.length ? `<div style="display:grid;gap:2mm;align-content:start">${hl}</div>` : ''}${grp ? `<table class="lab" style="margin-top:0;font-size:7.9pt">${grp}</table>` : ''}</div></div></div>`); }
+  const page2 = `<section class="page"><div class="sr-inner">${head('Değerlendirme Bulguları', [['var(--ok)', 'Normal'], ['var(--warn)', 'İzlem gerekli'], ['var(--risk)', 'Tedavi gerekli'], ['#B9C6D3', 'Bilgi amaçlı']])}${P2.join('')}${foot}</div></section>`;
+  // sayfa 3: öneriler
+  const K = { 'Kısıtlamasız uygun': ['ok', 'Spora katılıma engel bir bulgu saptanmamıştır.'], 'Önerilerle kısıtlamasız uygun': ['ok', 'Spora katılıma engel bir bulgu saptanmamıştır; aşağıdaki önerilere uyulması gerekir.'],
+    'Belirli sporlar için uygun': ['warn', 'Yalnız hekimin belirttiği spor dallarına katılım uygundur.'], 'Değerlendirme sürüyor (şimdilik uygun değil)': ['warn', 'Değerlendirme tamamlanana kadar yarışma ve yoğun antrenmana ara verilmesi önerilir.'], 'Hiçbir spor için uygun değil': ['risk', 'Mevcut bulgularla yarışma sporlarına katılım uygun değildir.'] };
+  const kk = K[d.karar] || null; const KB = { ok: ['var(--ok-bg)', '#EEF6F2', 'var(--ok)'], warn: ['var(--warn-bg)', '#FBF5EA', '#A86A0C'], risk: ['var(--risk-bg)', '#FBF0EF', 'var(--risk)'] };
+  const dec = kk ? `<div class="decision" style="background:linear-gradient(90deg,${KB[kk[0]][0]},${KB[kk[0]][1]})"><div class="big" style="color:${KB[kk[0]][2]}">Spora katılım kararı<b>${esc(d.karar.replace(/ \(.*\)$/, ''))}</b></div><p>${esc(kk[1])}${has('rapor') ? ` Rapor geçerlilik süresi ${esc(d.rapor)}dır.` : ''}</p></div>` : '';
+  const recs = []; const sekg = C_SEKG(ctx);
+  { const t = []; if (sekg) t.push(sekg.l === 'ok' ? 'EKG uluslararası sporcu EKG ölçütlerine göre normaldir.' : 'EKG’de ileri değerlendirme gerektiren bulgu vardır.'); if (d.ekos) t.push({ 'Sporcu kalbiyle uyumlu': 'Ekokardiyografi bulguları sporcu kalbiyle uyumludur.', 'Gri bölge': 'Ekokardiyografi bulguları sporcu kalbi ile hastalık arasındaki gri bölgededir.', 'Patolojik': 'Ekokardiyografide anormal bulgu saptanmıştır.' }[d.ekos]);
+    const tn = (d.tani || []).filter((x) => !['Bulgu saptanmadı'].includes(x)); if (tn.length) t.push(srCap(`Tanı: ${tn.join(', ')}`));
+    if (t.length) recs.push([sekg && sekg.l !== 'ok' || d.ekos === 'Patolojik' ? 'risk' : d.ekos === 'Gri bölge' ? 'warn' : 'ok', 'Kardiyak değerlendirme', `<p>${esc(t.join(' '))}</p>`]); }
+  { const sbp = latest(ctx, 'ta_s'), tc = latest(ctx, 'tk'), hdl = latest(ctx, 'hdl'), sm = smokerOf(ctx);
+    if (age >= 40 && age <= 89 && isNum(sbp) && isNum(tc) && isNum(hdl) && sm != null && /^10 yıllık/.test((C_SCORE2(ctx) || {}).v || '')) { const { r } = score2Risk(age, p.sex, sm, sbp, tc, hdl); const [lo, hi] = age < 50 ? [2.5, 7.5] : age < 70 ? [5, 10] : [7.5, 15];
+      recs.push([r < lo ? 'ok' : 'warn', 'Kardiyovasküler risk', `<p>SCORE2 ≈ %${trn(r)} ile ${r < lo ? 'düşük-orta' : r < hi ? 'yüksek' : 'çok yüksek'} risk grubundadır.</p>`]); } }
+  { const ab = labKeys.map((k) => ({ k, rs: refState(k, d[k], ctx) })).filter((x) => x.rs && x.rs.s); if (ab.length) recs.push(['warn', 'Laboratuvar', `<ul>${ab.slice(0, 5).map((x) => `<li>${esc(LBL[x.k][0])} ${trn(d[x.k])} ${esc(LBL[x.k][1])} ile normalin ${x.rs.s > 0 ? 'üstündedir' : 'altındadır'}.</li>`).join('')}</ul>`]); }
+  { const L = String(d.oneriler || '').split(/\n+/).map((x) => x.replace(/^\s*(\d+\s*[-.)]|[-•*])\s*/, '').trim()).filter(Boolean); if (L.length) recs.push(['info', 'Hekim önerileri', L.length === 1 ? `<p>${esc(srCap(L[0]))}</p>` : `<ul>${L.map((x) => `<li>${esc(srCap(x))}</li>`).join('')}</ul>`]); }
+  const IST = { 'Treadmill efor testi': 'Treadmill efor testi', 'Stres EKO': 'Stres ekokardiyografi', 'Holter': 'Ritim Holter', 'Koroner BT anjiyografi': 'Koroner BT anjiyografi', 'KMR (Ankara EAH)': 'Kardiyak MRG', 'Genetik danışmanlık': 'Genetik danışmanlık', 'Ambulatuvar kan basıncı': 'Ayaktan kan basıncı Holteri' };
+  const ist = (d.istek || []).map((x) => IST[x] || x); const ref = (d.refs || []);
+  if (ist.length || ref.length) recs.push(['info', 'Tetkik ve yönlendirme', `<ul>${ist.map((x) => `<li>${esc(x)} yapılmalıdır.</li>`).join('')}${ref.map((x) => `<li>${esc(x)} değerlendirmesi önerilir.</li>`).join('')}</ul>`]);
+  { const OZEL = { 'Isınma ve soğuma': 'Antrenman öncesinde ısınma, sonrasında soğuma yapılmalıdır.', 'Sıcakta yoğunluğu azaltma': 'Sıcak havada antrenman yoğunluğu azaltılmalıdır.', 'Hastayken egzersiz yok': 'Ateşli ya da enfeksiyonlu hastalık sırasında egzersiz yapılmamalıdır.', 'Yarış öncesi kontrol': 'Yarış öncesinde kardiyoloji kontrolü önerilir.', 'Nabzı saatle izleme': 'Antrenmanda kalp hızı saat ya da göğüs bandıyla izlenmelidir.', 'Evde tansiyon ölçümü': 'Evde düzenli tansiyon ölçümü yapılmalıdır.', 'Takviyeyi danışarak kullanma': 'Besin takviyeleri hekime danışılarak kullanılmalıdır.', 'OED ve temel yaşam desteği': 'Antrenman ve yarış alanında otomatik eksternal defibrilatör bulunmalı, temel yaşam desteği bilinmelidir.' };
+    const t = []; if (on('egz') && has('gunp')) t.push(`Haftada ${d.gunp} gün${has('bolge') ? ', ağırlıklı olarak ' + srLow(d.bolge) + 'de' : ''} antrenman önerilir.`); if (on('egz') && isNum(d.ust)) t.push(`Antrenmanda kalp hızının ${d.ust}/dk üzerine çıkmaması önerilir.`);
+    (on('egz') ? d.ozel || [] : []).forEach((x) => OZEL[x] && t.push(OZEL[x])); if (!t.length && d.karar === 'Kısıtlamasız uygun' && has('spor')) t.push(`Mevcut ${srLow(d.spor)} programı sürdürülebilir.`);
+    if (t.length) recs.push(['ok', 'Antrenman', t.length === 1 ? `<p>${esc(t[0])}</p>` : `<ul>${t.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`]); }
+  const R6 = recs.slice(0, 6);
+  const tl = []; if (ist.length) tl.push(['Tetkik', ist.join(', ')]); if (ref.length) tl.push(['Yönlendirme', ref.join(', ')]); if (d.kontrol && d.kontrol !== 'Gerekmiyor') tl.push(['Kontrol', `${d.kontrol} sonra`]); else if (tl.length) tl.push(['Sonuçlarla kontrol', '']); if (has('rapor')) tl.push(['Rapor yenileme', `${d.rapor} sonra`]);
+  const tlH = tl.length ? `<div class="tl"><h3>İzlem Planı</h3><div class="tlrow" style="grid-template-columns:repeat(${tl.length},1fr)">${tl.map(([a, b], i) => `<div><span class="dot" style="background:${i === tl.length - 1 ? 'var(--navy)' : 'var(--info)'}">${i + 1}</span><b>${esc(a)}</b>${b ? `<small>${esc(srLow(b))}</small>` : ''}</div>`).join('')}</div></div>` : '';
+  const page3 = `<section class="page"><div class="sr-inner">${head('Öneriler', [['var(--risk)', 'Öncelikli'], ['var(--warn)', 'Planlı'], ['var(--info)', 'Tetkik'], ['var(--ok)', 'Sürdürülecek']])}${dec}
+    ${R6.length ? `<div class="recs">${R6.map(([c, t, h], i) => `<div class="rec ${c}"><h4><span class="n">${i + 1}</span>${esc(t)}</h4>${h}</div>`).join('')}</div>` : ''}${tlH}
+    <div class="sr-alert"><svg width="9mm" height="9mm" viewBox="0 0 24 24"><path d="M12 2 1 21h22L12 2z" fill="#D2483F"/><rect x="11" y="8" width="2" height="7" fill="#fff"/><rect x="11" y="17" width="2" height="2" fill="#fff"/></svg><p><b>Egzersiz sırasında veya hemen sonrasında</b> göğüs ağrısı, baskı hissi, çarpıntı, baş dönmesi, bayılma ya da alışılmadık nefes darlığı gelişmesi hâlinde egzersiz sonlandırılmalı ve hekime başvurulmalıdır.</p></div>
+    <div class="sign"><div><div class="dr">${SR_DR}</div><div style="font-size:8.5pt;color:var(--muted)">Kardiyoloji Uzmanı, ${SR_POL}</div></div><div class="line">İmza / kaşe</div></div>
+    <div class="refs">Kaynaklar: Pelliccia A ve ark. 2020 ESC Guidelines on sports cardiology and exercise in patients with cardiovascular disease, Eur Heart J 2021;42:17–96; Sharma S ve ark. International recommendations for electrocardiographic interpretation in athletes, Eur Heart J 2018;39:1466–1480; SCORE2 working group and ESC Cardiovascular risk collaboration. SCORE2 risk prediction algorithms, Eur Heart J 2021;42:2439–2454; McEvoy JW ve ark. 2024 ESC Guidelines for the management of elevated blood pressure and hypertension, Eur Heart J 2024;45:3912–4018; Lang RM ve ark. Recommendations for cardiac chamber quantification by echocardiography in adults, J Am Soc Echocardiogr 2015;28:1–39.</div>
+    ${foot}</div></section>`;
+  return `<div class="srp">${cover}${page2}${page3}</div>`;
+}
+async function sporcuRaporPDF() {
+  if (!S.dl) { toast('Bu görünümde dosya kaydı kullanılamıyor'); return; }
+  const p = S.pts.get(S.cur); const ck = S.clinic; const rec = recsOf(p, ck).find((r) => r.id === S.rv); if (!rec) return; toast('Sporcu raporu hazırlanıyor…');
+  let st = document.getElementById('srCss'); if (!st) { st = document.createElement('style'); st.id = 'srCss'; st.textContent = SR_CSS; document.head.appendChild(st); }
+  const host = document.createElement('div'); host.style.cssText = 'position:absolute;left:-10000px;top:0;width:210mm;background:#fff'; host.innerHTML = sporcuRaporHTML(p, ck, rec); document.body.appendChild(host);
+  try {
+    await Promise.all(['300', '400', '600', '700', '800'].map((w) => document.fonts.load(`${w} 12px "Fira Sans"`, 'ğüşıöçİĞ').catch(() => null))); await document.fonts.ready; await loadPdfLibs();
+    const { jsPDF } = window.jspdf; const pdf = new jsPDF({ unit: 'mm', format: 'a4', compress: true }); const pages = [...host.querySelectorAll('.page')];
+    // sığmayan sayfada metin kısaltılır, punto küçültülmez
+    for (const pg of pages) { const inn = pg.querySelector('.sr-inner'); if (!inn) continue; for (let L = 1; L <= 3 && inn.scrollHeight > inn.clientHeight + 1; L++) pg.classList.add('fit' + L); }
+    for (let i = 0; i < pages.length; i++) { const cv = await html2canvas(pages[i], { scale: 2, backgroundColor: '#ffffff', logging: false }); if (i) pdf.addPage(); pdf.addImage(cv.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, 210, 297); }
+    const nm = (p.kimRiza === 'Alındı' && p.kim && p.kim.ad ? p.kim.ad : fileNo(p, ck)).replace(/[^\p{L}\p{N}]+/gu, '_').replace(/^_|_$/g, '');
+    await S.dl.save({ filename: `${nm}_Sporcu_Raporu_${rec.d.tarih || todayISO()}.pdf`, data: pdf.output('blob') }); toast('Sporcu raporu kaydedildi');
+  } catch (e) { toast(e && (e.code === 'declined' || e.code === 'cancelled') ? 'Kaydetme iptal edildi' : 'Sporcu raporu oluşturulamadı' + errTxt(e)); } finally { host.remove(); }
+}
+
 /* ---------- WORD (.docx) ---------- */
 /* Belgelerin altındaki logo: kalp ve EKG çizgisi, "SANATORYUM KARDİYOLOJİ" */
 let SK_LOGO = null;
@@ -3750,6 +3993,7 @@ document.addEventListener('click', async (e) => {
     case 'obshare': try { await navigator.share({ url: obLink(), title: 'RANKARA ön anket' }); } catch (e) { if (!e || e.name !== 'AbortError') toast('Paylaşılamadı; “Bağlantıyı kopyala”yı kullanın'); } break;
     case 'wizdone': if (!S.wiz.saved) { const ok = await wizSave(); if (!ok) return; } S.wiz = null; go('patient'); break;
     case 'pdf': await makePDF(); break;
+    case 'sprpdf': await sporcuRaporPDF(); break;
   }
 });
 document.addEventListener('input', (e) => { if (e.target.dataset && e.target.dataset.nk) { numInput(e.target, false); return; } if (e.target.id === 'cq') { S.cq = e.target.value; const l = $('#clist'); if (l && CL[S.clinic]) l.innerHTML = clinicRows(CL[S.clinic]); return; } const k = e.target.dataset && e.target.dataset.tk; if (k && S.wiz) S.wiz.rec.d[k] = e.target.value; const nk = e.target.dataset && e.target.dataset.npk; if (nk && S.np) { S.np.kim = S.np.kim || {}; S.np.kim[nk] = e.target.value.slice(0, 300); } });

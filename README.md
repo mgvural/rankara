@@ -198,3 +198,8 @@
 - Bütün sayısal alanlar klavyeyle girilir (artı/eksi düğmeleri kaldırıldı). Virgül ya da nokta kabul edilir; Enter sonraki alana geçer; beklenen aralık dışındaki değer kırmızı uyarıyla gösterilir. Strain gibi eksi değerlerde eksi işareti kendiliğinden eklenir.
 - Sporcu EKO'suna Kapaklar sayfası: mitral, aort, triküspit ve pulmoner yetersizliği (yok, eser, hafif, orta, ciddi) ve not. Word formundaki KAPAKMY/AY/TY aktarılır. Özet cümlesine ve kalp görseline geçer.
 - Kalp görseline pulmoner yetersizliği eklendi (diyastolde, pulmoner kapaktan sağ ventrikül çıkış yoluna).
+
+## 5.7
+- Rapor ekranında "Sporcu raporu (PDF)": sporcuya elden verilen üç sayfalık, grafikli rapor (kapak; Değerlendirme Bulguları; Öneriler ve İzlem Planı). Yalnız kayıttaki veriden üretilir; boş bölümler rapora girmez. Sığmayan sayfada metin kısaltılır, punto küçültülmez.
+- Renkler yalnız doğrulanmış eşiklerde: laboratuvarın kendi referans aralıkları, LVEF (ASE/EACVI 2015), LAVi 16–34 mL/m², ESC 2024 kan basıncı sınıfları, SCORE2 yaş eşikleri, uluslararası sporcu EKG ölçütleri.
+- Yazı karakteri Fira Sans (OFL-1.1), vendor/fonts.
