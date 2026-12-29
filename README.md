@@ -216,3 +216,11 @@
 - Koroner anjiyografi modülü: MI öyküsü (tarih, tip, sorumlu damar), damar bazında darlık, PCI/stent (damar, sayı, tarih, tip), CABG (tarih, greft), ikili antiplatelet tedavi.
 - Geçmiş tetkik: her tetkik (EKG, EKO, efor, KPET, Holter, TA Holter, MR, BT, koroner anjiyografi, laboratuvar) kendi tarihiyle ayrı kayıt olarak girilir. Sporcu ekranındaki "Geçmiş tetkik" kartından ya da sihirbazda bölüm başındaki "Geçmiş sonuç ekle" düğmesinden açılır.
 - Laboratuvara hs-CRP, lipoprotein(a) (mg/dL ya da nmol/L), apolipoprotein B ve nötrofil/lenfosit oranı eklendi.
+
+## 6.1
+- Birincil ve diğer spor dallarına Hyrox. "Diğer" seçilen her seçimde (ayrı açıklama alanı olmayanlarda) yazma kutusu açılır; yazılan metin özet ve raporlarda "Diğer" yerine geçer. Word'deki diğer spor dalı metni bu alana aktarılır.
+- EKO: sağ ventrikül diyastol ve sistol sonu alanı, alanlardan RV FAC; şant/yapısal defekt (ASD, PFO, VSD, PDA).
+- EKG: QRS aksı ve P aksı derece olarak (eksi değer girilebilir).
+- Kadın sporcularda menopoz durumu (premenopoz, perimenopoz, postmenopoz, cerrahi menopoz) ve hormon replasman tedavisi.
+- Tanılara venöz yetersizlik; tanılar iki sütunda, yapısal hastalıklardan koroner, ritim ve damar hastalıklarına doğru sıralı.
+- Kalp görseline ASD, PFO, VSD ve PDA işaretleri.
