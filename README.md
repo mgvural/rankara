@@ -180,3 +180,10 @@
 - Sistolde sol ventrikül ejeksiyon fraksiyonuna göre daralır, taban apekse doğru iner, duvarlar duvar alanı korunarak kalınlaşır. Sağ ventrikülde triküspit halkası TAPSE kadar iner, serbest duvar FAC'a göre içe hareket eder. Girilmeyen değer yerine Lang 2015 ortalaması kullanılır (ejeksiyon fraksiyonu erkekte %62, kadında %64; TAPSE 24 mm; FAC %49) ve bu, görselin altında yazılır.
 - Mitral ve triküspit yetersizlik jetleri sistolde, aort yetersizliği jeti diyastolde görünür. Referans üst sınırı çizgisi ve sol ventrikül diyastol sonu çapı kaliperi diyastol sonunda görünür.
 - Cihazda hareketi azaltma ayarı açıksa görsel diyastol sonunda durur.
+
+## 5.4
+- Kayıt düzenleme: sporcu ekranında her kaydın yanında Düzenle; tamamlanmış ilk değerlendirme kartına dokununca kayıt düzenlemeye açılır. Düzenlerken her sayfada Kaydet.
+- Çay (bardak) ve kahve (fincan) ayrı soruldu; eski kayıtlardaki birleşik değer korunur.
+- Takviyeye Diğer ve metin alanı; performans artırıcı madde Evet ise maddenin adı. Word'deki TAKVIYEDIGER ve PEDNE bu alanlara aktarılır.
+- Gece HRV girilince yaş ve cinsiyete göre RMSSD literatür değeri (Voss 2015, PLoS One, doi:10.1371/journal.pone.0118308; Tablo 5 ve 7). Yalnız hekim ekranında.
+- Vücut yüzey alanı (Mosteller) muayenede ve EKO'da otomatik; LA hacim indeksi LA hacmi / VYA, ASE/EACVI 2015 sınırlarıyla. Word'deki LAVI ayrı alana aktarılır.
