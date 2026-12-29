@@ -224,3 +224,9 @@
 - Kadın sporcularda menopoz durumu (premenopoz, perimenopoz, postmenopoz, cerrahi menopoz) ve hormon replasman tedavisi.
 - Tanılara venöz yetersizlik; tanılar iki sütunda, yapısal hastalıklardan koroner, ritim ve damar hastalıklarına doğru sıralı.
 - Kalp görseline ASD, PFO, VSD ve PDA işaretleri.
+
+## 6.2
+- Lipoprotein(a) birimi g/L (nmol/L alanı kaldırıldı); apolipoprotein B mg/dL.
+- Geçmiş sonuç girişi modülden çıkmadan: bölüm başındaki "Geçmiş sonuç ekle" ana kaydı kaydetmeden geçmiş sonucu açar; kaydedince ya da kapatınca aynı sayfaya dönülür. Bölüm başında o tetkikin geçmiş sonuçları tarihleriyle listelenir, dokununca açılır. Geçmiş sonuçta tarih zorunludur.
+- Raporlarda önceki tetkikler: hekim özeti ve rapor sonunda "Önceki tetkikler"; sporcu raporunda "Önceki Tetkikler" bölümü, değerler bu muayeneyle yan yana.
+- Kalp görselinde ASD, PFO, VSD ve PDA kan akımı (şant) olarak çizilir.
