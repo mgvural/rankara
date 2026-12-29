@@ -210,3 +210,9 @@
 
 ## 5.9
 - Kullandığı ilaçlara ASA, klopidogrel, prasugrel ve tikagrelor eklendi (Antiplatelet seçeneğinin yerine). Word formunda Antiplatelet işaretliyse Diğer ilaç alanına yazılır.
+
+## 6.0
+- Sporcu EKO'suna LVESD, LA çapı, LAVi (cihazın hesapladığı, elle), sağ atriyum alanı, TR velositesi ile ESC/ERS 2022'ye göre ekokardiyografik PH olasılığı (ek bulgu grupları A/B/C), aort ve pulmoner kapak velositesi eklendi. Word formundaki LVESD, LA çapı, RA alanı ve LAVI bu alanlara aktarılır.
+- Koroner anjiyografi modülü: MI öyküsü (tarih, tip, sorumlu damar), damar bazında darlık, PCI/stent (damar, sayı, tarih, tip), CABG (tarih, greft), ikili antiplatelet tedavi.
+- Geçmiş tetkik: her tetkik (EKG, EKO, efor, KPET, Holter, TA Holter, MR, BT, koroner anjiyografi, laboratuvar) kendi tarihiyle ayrı kayıt olarak girilir. Sporcu ekranındaki "Geçmiş tetkik" kartından ya da sihirbazda bölüm başındaki "Geçmiş sonuç ekle" düğmesinden açılır.
+- Laboratuvara hs-CRP, lipoprotein(a) (mg/dL ya da nmol/L), apolipoprotein B ve nötrofil/lenfosit oranı eklendi.
