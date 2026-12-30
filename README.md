@@ -230,3 +230,7 @@
 - Geçmiş sonuç girişi modülden çıkmadan: bölüm başındaki "Geçmiş sonuç ekle" ana kaydı kaydetmeden geçmiş sonucu açar; kaydedince ya da kapatınca aynı sayfaya dönülür. Bölüm başında o tetkikin geçmiş sonuçları tarihleriyle listelenir, dokununca açılır. Geçmiş sonuçta tarih zorunludur.
 - Raporlarda önceki tetkikler: hekim özeti ve rapor sonunda "Önceki tetkikler"; sporcu raporunda "Önceki Tetkikler" bölümü, değerler bu muayeneyle yan yana.
 - Kalp görselinde ASD, PFO, VSD ve PDA kan akımı (şant) olarak çizilir.
+
+## 6.3
+- Kullandığı ilaçlara amlodipin.
+- Otomatik kilit 20 dakika işlem yapılmadığında. Kilitlenmeden, güvenli çıkıştan ya da uygulama arka plana geçmeden önce açık formdaki bilgiler (ana kayıt ve açık geçmiş sonuç) şifreli olarak kaydedilir; kayda Düzenle ile dönülür.

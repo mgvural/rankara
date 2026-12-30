@@ -371,7 +371,7 @@ const hasSp = (d, ...names) => sportsOf(d || {}).some((x) => names.includes(x));
 const isRun = (d) => hasSp(d, 'Koşu', 'Triatlon'), isBike = (d) => hasSp(d, 'Bisiklet', 'Triatlon'), isSwim = (d) => hasSp(d, 'Yüzme', 'Triatlon');
 const isRes = (d) => hasSp(d, 'Fitness / ağırlık', 'Crossfit');
 const C_PKYIL = (ctx) => { const d = ctx.d; if (!['Sigara', 'Bırakmış'].includes(d.nikotin) || !isNum(d.sigyil) || !isNum(d.sigpak)) return null; const v = Math.round(d.sigpak * d.sigyil * 10) / 10; return { v: trn(v) + ' paket-yıl', t: 'günlük paket × içilen yıl', l: 'ok' }; };
-const KILAC_SPOR = ['ACEi', 'ARB', 'ARNI', 'MRA', 'SGLT2i', 'Beta bloker', 'Statin', 'Apiksaban', 'Rivaroksaban', 'Edoksaban', 'Dabigatran', 'Varfarin', 'ASA', 'Klopidogrel', 'Prasugrel', 'Tikagrelor', 'Amiodaron', 'Digoksin', 'Diltiazem / verapamil', 'Diğer'];
+const KILAC_SPOR = ['ACEi', 'ARB', 'ARNI', 'MRA', 'SGLT2i', 'Beta bloker', 'Amlodipin', 'Statin', 'Apiksaban', 'Rivaroksaban', 'Edoksaban', 'Dabigatran', 'Varfarin', 'ASA', 'Klopidogrel', 'Prasugrel', 'Tikagrelor', 'Amiodaron', 'Digoksin', 'Diltiazem / verapamil', 'Diğer'];
 const GC_ON = (d) => !!d.gccihaz && d.gccihaz !== 'Kullanmıyor'; const GC_AT = (d) => GC_ON(d) && d.gcatak === 'Var';
 const C_GCAT = (ctx) => { const d = ctx.d; const a = ctx.age; if (a == null) return null; const hm = 220 - a; return { v: `220 − yaş = ${hm}/dk`, t: isNum(d.gcatnb) ? `Atakta tepe nabız / beklenen maksimal nabız: %${Math.round(100 * d.gcatnb / hm)}` : '', l: 'ok' }; };
 const OZ_SPOR = ['Koroner arter hastalığı', 'Kalp yetersizliği', 'Kardiyomiyopati', 'Kapak hastalığı', 'Doğuştan kalp hastalığı', 'Aritmi (AF, SVT, VT)', 'Senkop öyküsü', 'Miyokardit / perikardit', 'Geçirilmiş viral enfeksiyon (son 3 ay)', 'Kalp girişimi / cerrahi', 'Pil / ICD', 'Hipertansiyon', 'Hiperlipidemi', 'Diyabet', 'Kronik böbrek hastalığı', 'Astım', 'KOAH', 'Tiroid hastalığı', 'Anemi', 'İnme / TİA', 'Diğer'];
@@ -499,7 +499,7 @@ const C_ZONES = (ctx) => { const z = zones(ctx.d); if (!z) return null; return {
    ===================================================================== */
 
 /* ---------- 3b. BİRİNCİ AŞAMA HESAPLARI VE KIRMIZI UYARILAR ---------- */
-const KILAC = ['ACEi', 'ARB', 'ARNI', 'MRA', 'SGLT2i', 'Beta bloker', 'Apiksaban', 'Rivaroksaban', 'Edoksaban', 'Dabigatran', 'Varfarin', 'ASA', 'Klopidogrel', 'Prasugrel', 'Tikagrelor', 'Anti-HER2 (trastuzumab, pertuzumab, T-DM1, T-DXd)', 'Amiodaron', 'Digoksin', 'Diltiazem / verapamil'];
+const KILAC = ['ACEi', 'ARB', 'ARNI', 'MRA', 'SGLT2i', 'Beta bloker', 'Amlodipin', 'Apiksaban', 'Rivaroksaban', 'Edoksaban', 'Dabigatran', 'Varfarin', 'ASA', 'Klopidogrel', 'Prasugrel', 'Tikagrelor', 'Anti-HER2 (trastuzumab, pertuzumab, T-DM1, T-DXd)', 'Amiodaron', 'Digoksin', 'Diltiazem / verapamil'];
 const has = (arr, list) => (arr || []).some((x) => list.includes(x));
 function egfrOf(cr, age, sex) { if (!isNum(cr) || !age || cr <= 0) return null; const F = sex === 'K'; const k = F ? 0.7 : 0.9, a = F ? -0.241 : -0.302; const r = cr / k; return Math.round(142 * Math.pow(Math.min(r, 1), a) * Math.pow(Math.max(r, 1), -1.2) * Math.pow(0.9938, age) * (F ? 1.012 : 1)); }
 function crclOf(cr, age, kg, sex) { if (!isNum(cr) || !age || !isNum(kg) || cr <= 0) return null; return Math.round((140 - age) * kg * (sex === 'K' ? 0.85 : 1) / (72 * cr)); }
@@ -2457,10 +2457,21 @@ function obCard(p, c) {
 }
 
 /* otomatik kilit */
-const LOCK_MS = 5 * 60 * 1000; let lockT = null;
-function armLock() { clearTimeout(lockT); if (S.key) lockT = setTimeout(() => lock('Uzun süre işlem yapılmadığı için kilitlendi.'), LOCK_MS); }
+const LOCK_MS = 20 * 60 * 1000; let lockT = null;
+/* kilitlenmeden ya da çıkıştan önce açık formdaki bilgiler kaydedilir (ana kayıt ve açık geçmiş sonuç) */
+async function wizAutoSave() {
+  if (!S.key || !S.wiz || !S.cur) return 0; const p0 = S.pts.get(S.cur); if (!p0) return 0; const ck = S.clinic; let n = 0;
+  const all = [...(S.wizStack || []).map((x) => x.wiz), S.wiz].filter(Boolean);
+  const copy = JSON.parse(JSON.stringify(p0)); copy.mod = copy.mod || {}; copy.mod[ck] = copy.mod[ck] || { recs: [] };
+  for (const w of all) { const rec = JSON.parse(JSON.stringify(w.rec)); const keys = Object.keys(rec.d || {}).filter((k) => !['tarih', 'gtur', 'skip'].includes(k) && rec.d[k] != null && rec.d[k] !== '');
+    if (!keys.length) continue; if (rec.f === 'gecmis' && !/^\d{4}-\d{2}-\d{2}$/.test(rec.d.tarih || '')) continue; const j = JSON.stringify(rec); if (w.lastJ === j) continue;
+    copy.mod[ck].recs = [...copy.mod[ck].recs.filter((r) => r.id !== rec.id), rec]; w.lastJ = j; n++; }
+  if (n) await saveP(copy); return n; }
+async function lockSafe(msg) { let n = 0; try { n = await wizAutoSave(); } catch (_) { } lock(msg + (n ? ' Açık formdaki bilgiler kaydedildi; kayda Düzenle ile dönebilirsiniz.' : '')); }
+function armLock() { clearTimeout(lockT); if (S.key) lockT = setTimeout(() => lockSafe('20 dakika işlem yapılmadığı için kilitlendi.'), LOCK_MS); }
 ['pointerdown', 'keydown'].forEach((e) => document.addEventListener(e, armLock, { passive: true }));
-document.addEventListener('visibilitychange', () => { if (document.hidden && S.key) S.hidAt = Date.now(); else if (S.hidAt && S.key && Date.now() - S.hidAt > LOCK_MS) lock('Uzun süre işlem yapılmadığı için kilitlendi.'); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && S.key) { S.hidAt = Date.now(); wizAutoSave().catch(() => null); } else if (S.hidAt && S.key && Date.now() - S.hidAt > LOCK_MS) lockSafe('20 dakika işlem yapılmadığı için kilitlendi.'); });
+window.addEventListener('pagehide', () => { if (S.key) wizAutoSave().catch(() => null); });
 function lock(msg) { stopCam(); S.key = null; S.obk = null; S.obx = null; obBox(''); S.pts = new Map(); S.photos = new Map(); S.cur = null; S.wiz = null; S.pin = ''; S.err = msg || ''; go('lock'); }
 
 async function boot() {
@@ -2547,13 +2558,13 @@ function pinPad(title, sub) {
 }
 function vSetup() { return `${topbar()}${pinPad(S.pin1 == null ? 'PIN belirleyin' : 'PIN\'i tekrar girin', S.pin1 == null ? 'En az 6, tercihen 8 haneli. Tüm kayıtlar bu PIN ile şifrelenir. <b>PIN unutulursa kayıtlar açılamaz.</b>' : 'Doğrulamak için aynı PIN\'i girin.')}<div class="center" style="margin-top:16px"><button class="btn ghost" data-a="restoreSetup">Yedekten geri yükle</button></div>`; }
 /* Güvenli çıkış: şifresi çözülmüş tüm sporcu verileri ekrandan ve bellekten silinir, anahtar unutulur; yeniden girişte PIN gerekir */
-function secureExit(force) {
-  if (!force && S.wiz && !S.wiz.saved) { confirmBox('Kaydedilmemiş form bilgileri silinecek. Güvenli çıkış yapılsın mı?', 'Çıkış yap', async () => secureExit(true)); return; }
+async function secureExit(force) {
+  let n = 0; try { n = await wizAutoSave(); } catch (_) { }
   clearTimeout(lockT); document.querySelectorAll('.confirm, .toast').forEach((x) => x.remove()); S.rv = null; S.np = null; S.q = ''; S.qp = ''; const a = $('#app'); if (a) a.innerHTML = ''; window.scrollTo(0, 0);
-  lock('Güvenli çıkış yapıldı. Sporcu verileri ekrandan ve bellekten silindi.');
+  lock('Güvenli çıkış yapıldı. Sporcu verileri ekrandan ve bellekten silindi.' + (n ? ' Açık formdaki bilgiler kaydedildi.' : ''));
 }
 /* Güncelle: sunucudaki sürümü denetler; yeni sürüm varsa eski önbelleği silip yeni sürümle yeniden açar (kayıtlar etkilenmez) */
-const APP_VER = '6.2';
+const APP_VER = '6.3';
 async function appUpdate() {
   if (S.wiz && !S.wiz.saved) { toast('Önce açık formu kaydedin ya da vazgeçin'); return; }
   if (!navigator.onLine) { toast('Güncelleme için internet bağlantısı gerekir'); return; }
@@ -3827,7 +3838,7 @@ function vForms() {
 function vSettings() {
   return `${topbar()}<div class="stack">
     <div class="card stack"><div class="small muted">SPORIUM EKOSİSTEMİ sürüm ${APP_VER} · 21.12.2026</div><h2>Veri güvenliği</h2><p>Kayıtlar ve fotoğraflar bu iPad’de, PIN’inizden türetilen anahtarla <b>AES-256</b> ile şifrelenir (PBKDF2, ${ITER.toLocaleString('tr-TR')} tur). Kayıtlar yalnızca bu iPad’de saklanır; uygulama internete ya da başka bir sisteme veri göndermez. Dışarıdan alabildiği tek şey sporcunun ön anket dosyasıdır; bu dosya yalnızca bu iPad’deki özel anahtarla açılır, sporcu eşleştirmesi yapılır ve siz önizleyip onaylamadan kaydedilmez. Cihaz dışına çıkabilen tek dosya, sizin aldığınız şifreli yedektir.</p>
-      <p>Ad soyad, T.C. kimlik no, telefon ve adres yalnız kimlik bilgileri için açık rızası işaretlenmiş sporcuda tutulur ve şifreli saklanır. Raporda yalnız ad soyad ve meslek yer alır; T.C. kimlik no, telefon ve adres hiçbir rapora, listeye ya da dışa aktarılan dosyaya yazılmaz. Fotoğraf yalnızca açık rıza işaretlenmiş sporcuda çekilir. 5 dakika işlem yapılmazsa uygulama kilitlenir.</p><p class="muted small">PIN unutulursa kayıtlar açılamaz. Düzenli yedek alın.</p></div>
+      <p>Ad soyad, T.C. kimlik no, telefon ve adres yalnız kimlik bilgileri için açık rızası işaretlenmiş sporcuda tutulur ve şifreli saklanır. Raporda yalnız ad soyad ve meslek yer alır; T.C. kimlik no, telefon ve adres hiçbir rapora, listeye ya da dışa aktarılan dosyaya yazılmaz. Fotoğraf yalnızca açık rıza işaretlenmiş sporcuda çekilir. 20 dakika işlem yapılmazsa uygulama kilitlenir; açık formdaki bilgiler kilitlenmeden önce kaydedilir.</p><p class="muted small">PIN unutulursa kayıtlar açılamaz. Düzenli yedek alın.</p></div>
     ${wordCard()}
     <div class="card stack"><h3>Dosya numaraları</h3><p class="muted small" style="margin:0">Dosya numarasını yalnız bu uygulama verir; Word formu bu numarayı kullanır. Word formunda daha önce verilmiş numaralar ayrılmıştır ve yeniden verilmez: <b>${esc([...resNos()].sort().join(', '))}</b>. Sıradaki numara: <b>${esc(peekNo('spor'))}</b>.</p><div class="row"><input id="resin" placeholder="Ayrılacak numara, örn. SK-0021" autocomplete="off" autocapitalize="characters" style="flex:1;min-width:220px;font:inherit;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)"><button class="btn" data-a="resadd">Ayır</button></div></div>
     ${hiddenCount() ? `<div class="card stack"><h3>Diğer poliklinik kayıtları</h3><p class="muted small" style="margin:0">Bu sürüm yalnız spor kardiyolojisi içindir. Daha önce diğer polikliniklerde açılmış <b>${hiddenCount()}</b> sporcu kaydı ekranlarda gösterilmez; silinmedi, bu iPad’de ve şifreli yedeklerde duruyor.</p></div>` : ''}
@@ -3962,7 +3973,7 @@ document.addEventListener('click', async (e) => {
     case 'pin': if (S.busy) return; if (S.pin.length < 12) S.pin += v; S.err = ''; render(); break;
     case 'pindel': S.pin = S.pin.slice(0, -1); render(); break;
     case 'pinok': pinOk(); break;
-    case 'lock': lock(''); break;
+    case 'lock': await lockSafe(''); break;
     case 'exit': secureExit(); break;
     case 'appupd': await appUpdate(); break;
     case 'home': go('home'); break;
