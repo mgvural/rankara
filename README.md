@@ -234,3 +234,7 @@
 ## 6.3
 - Kullandığı ilaçlara amlodipin.
 - Otomatik kilit 20 dakika işlem yapılmadığında. Kilitlenmeden, güvenli çıkıştan ya da uygulama arka plana geçmeden önce açık formdaki bilgiler (ana kayıt ve açık geçmiş sonuç) şifreli olarak kaydedilir; kayda Düzenle ile dönülür.
+
+## 6.4
+- Uygulama kendiliğinden kilitlenmez; yalnız Kilitle ya da Güvenli çıkış ile kilitlenir. Ekran açık tutulur (Screen Wake Lock, destekleyen tarayıcılarda).
+- Açık form her 3 dakikada bir ve uygulama arka plana geçerken otomatik kaydedilir; sihirbaz başlığında son otomatik kayıt saati görünür.
