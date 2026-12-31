@@ -238,3 +238,6 @@
 ## 6.4
 - Uygulama kendiliğinden kilitlenmez; yalnız Kilitle ya da Güvenli çıkış ile kilitlenir. Ekran açık tutulur (Screen Wake Lock, destekleyen tarayıcılarda).
 - Açık form her 3 dakikada bir ve uygulama arka plana geçerken otomatik kaydedilir; sihirbaz başlığında son otomatik kayıt saati görünür.
+
+## 6.5
+- Rapor ekranında "Kimliksiz kopyala": kaydın özeti, bütün bulguları ve önceki tetkikleri dosya no, yaş ve cinsiyetle panoya kopyalanır. Ad soyad, T.C. kimlik no, telefon, adres ve meslek yazılmaz; serbest metinde geçerlerse silinir.

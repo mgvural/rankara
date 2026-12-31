@@ -2568,7 +2568,7 @@ async function secureExit(force) {
   lock('Güvenli çıkış yapıldı. Sporcu verileri ekrandan ve bellekten silindi.' + (n ? ' Açık formdaki bilgiler kaydedildi.' : ''));
 }
 /* Güncelle: sunucudaki sürümü denetler; yeni sürüm varsa eski önbelleği silip yeni sürümle yeniden açar (kayıtlar etkilenmez) */
-const APP_VER = '6.4';
+const APP_VER = '6.5';
 async function appUpdate() {
   if (S.wiz && !S.wiz.saved) { toast('Önce açık formu kaydedin ya da vazgeçin'); return; }
   if (!navigator.onLine) { toast('Güncelleme için internet bağlantısı gerekir'); return; }
@@ -3007,7 +3007,7 @@ function reportHTML(p, ck, rec) {
 }
 function vReport() {
   const p = S.pts.get(S.cur); const c = CL[S.clinic]; const rec = recsOf(p, c.k).find((r) => r.id === S.rv); if (!rec) return vPatient(); const f = formOf(c.k, rec.f);
-  return `${topbar('', c.ad)}<div class="card row between"><h2>${fmtDate(rec.d.tarih)} · ${f.ad}</h2><div class="row">${Object.keys(kalpOlc(rec.d)).length ? '<button class="btn" data-a="kalp">Kalp görseli</button>' : ''}<button class="btn" data-a="editrec">Düzenle</button><button class="btn" data-a="docx" ${S.dl ? '' : 'hidden'}>Word</button><button class="btn pri" data-a="pdf" ${S.dl ? '' : 'hidden'}>PDF</button>${c.k === 'spor' && rec.f === 'ilk' ? `<button class="btn pri" data-a="sprpdf" ${S.dl ? '' : 'hidden'}>Sporcu raporu (PDF)</button>` : ''}<button class="btn" data-a="ozetdocx" ${S.dl ? '' : 'hidden'}>Özet (Word)</button><button class="btn" data-a="ozetpdf" ${S.dl ? '' : 'hidden'}>Özet (PDF)</button><button class="btn danger" data-a="delrec">Sil</button></div></div>
+  return `${topbar('', c.ad)}<div class="card row between"><h2>${fmtDate(rec.d.tarih)} · ${f.ad}</h2><div class="row">${Object.keys(kalpOlc(rec.d)).length ? '<button class="btn" data-a="kalp">Kalp görseli</button>' : ''}<button class="btn" data-a="editrec">Düzenle</button><button class="btn" data-a="docx" ${S.dl ? '' : 'hidden'}>Word</button><button class="btn pri" data-a="pdf" ${S.dl ? '' : 'hidden'}>PDF</button>${c.k === 'spor' && rec.f === 'ilk' ? `<button class="btn pri" data-a="sprpdf" ${S.dl ? '' : 'hidden'}>Sporcu raporu (PDF)</button>` : ''}<button class="btn" data-a="anoncp">Kimliksiz kopyala</button><button class="btn" data-a="ozetdocx" ${S.dl ? '' : 'hidden'}>Özet (Word)</button><button class="btn" data-a="ozetpdf" ${S.dl ? '' : 'hidden'}>Özet (PDF)</button><button class="btn danger" data-a="delrec">Sil</button></div></div>
     <div class="row" style="margin:10px 0"><button class="chip sm" data-a="phrep" aria-pressed="${S.photoInReport}">Raporda fotoğraf</button>${p.kimRiza === 'Alındı' && p.kim && Object.keys(p.kim).length ? `<button class="chip sm" data-a="idrep" aria-pressed="${S.idInReport}">Raporda kimlik bilgileri</button>` : ''}</div><details class="card" style="margin:0 0 12px"><summary style="cursor:pointer;font-weight:700">Hekime özet (tek paragraf)</summary><p style="margin:10px 0 0;line-height:1.6">${esc(summaryText(p, c.k, rec))}</p>${(() => { const o = ozOneriler(p, c.k, rec); return o.length ? `<p style="margin:10px 0 4px"><b>ÖNERİLER</b></p>${o.map((x, i) => `<div>${i + 1}- ${esc(x)}</div>`).join('')}` : ''; })()}</details><div class="sheetwrap">${reportHTML(p, c.k, rec)}</div>`;
 }
 let PDFLIB = null;
@@ -3454,6 +3454,18 @@ function ozPhrase(fl, d, ctx) {
 /* geçmiş tetkik kayıtları: bu kaydın tarihine kadar olanlar, yeniden eskiye */
 const gecOf = (p, ck, rec) => (ck === 'spor' && rec.f !== 'gecmis' ? recsOf(p, ck).filter((r) => r.f === 'gecmis' && (r.d.tarih || '') <= (rec.d.tarih || '9999')).reverse() : []);
 const gecOzet = (p, ck, r) => summaryText(p, ck, r).replace(/^\d{2}\.\d{2}\.\d{4} tarihli [^.]*\(geçmiş kayıt\)\.\s*/, '');
+/* kimliksiz kopya: dosya no, yaş ve cinsiyetle; ad soyad, T.C. kimlik no, telefon ve adres yazılmaz, serbest metinde geçerse silinir */
+function anonText(p, ck, rec) {
+  const c = CL[ck]; const f = formOf(ck, rec.f); const ctx = ctxOf(p, ck, rec); const d = rec.d; const age = p.by && d.tarih ? +String(d.tarih).slice(0, 4) - p.by : ageOf(p);
+  const L = [`${c.ad} · ${fileNo(p, ck)}`, `${f.ad} · ${fmtDate(d.tarih)}`, `${age != null ? age + ' yaş, ' : ''}${p.sex === 'K' ? 'kadın' : 'erkek'}`, '', 'ÖZET', summaryText(p, ck, rec), '', 'BULGULAR'];
+  for (const st of f.steps) { if (st.when && !st.when(d, ctx)) continue; if (st.seg && (d.skip || {})[st.seg]) continue; const rows = [];
+    for (const fl of st.f.flatMap((x) => (x.t === 'view' ? x.f : [x]))) { if (!fl.k && fl.t !== 'calc') continue; if (!vis(fl, ctx) || fl.t === 'head' || fl.t === 'labocr') continue;
+      if (fl.t === 'calc') { const r = fl.fn(ctx); if (r && r.v) rows.push(`${fl.label}: ${trn(r.v)}`); continue; } const v = fmtVal(fl, withDig(fl, d[fl.k], d)); if (v != null && v !== '') rows.push(`${fl.label}: ${v}`); }
+    if (rows.length) L.push('', (st.segAd ? st.segAd + ' · ' : '') + st.ad, ...rows); }
+  const g = gecOf(p, ck, rec); if (g.length) L.push('', 'ÖNCEKİ TETKİKLER', ...g.map((r) => `${fmtDate(r.d.tarih)} ${r.d.gtur || ''}: ${gecOzet(p, ck, r)}`));
+  let t = L.join('\n'); const k = p.kim || {}; const bad = [k.ad, ...(String(k.ad || '').split(/\s+/).filter((x) => x.length > 2)), k.tc, k.tel, k.adres, k.meslek].filter(Boolean).map((x) => String(x).trim()).filter((x) => x.length > 2).sort((a, b) => b.length - a.length);
+  for (const x of bad) t = t.split(x).join('[…]'); t = t.replace(/\b[1-9]\d{10}\b/g, '[…]').replace(/(\+?90[\s-]?)?0?5\d{2}[\s-]?\d{3}[\s-]?\d{2}[\s-]?\d{2}/g, '[…]'); return t; }
+async function copyText(t) { try { await navigator.clipboard.writeText(t); return true; } catch (_) { const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;left:-9999px'; document.body.appendChild(a); a.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (__) { } a.remove(); return ok; } }
 function summaryText(p, ck, rec) {
   if (ck === 'spor' && (rec.f === 'ilk' || rec.f === 'izlem')) { const g = gecOf(p, ck, rec); return ozetSporIlk(p, ck, rec) + (g.length ? ' Önceki tetkikler: ' + g.map((r) => `${fmtDate(r.d.tarih)} ${String(r.d.gtur || '').toLocaleLowerCase('tr-TR')}: ${gecOzet(p, ck, r)}`).join(' ') : ''); }
   if (ck === 'spor' && rec.f === 'gecmis') { const o = ozetSporIlk(p, ck, { ...rec, f: 'izlem' }); return `${fmtDate(rec.d.tarih)} tarihli ${String(rec.d.gtur || 'tetkik').toLocaleLowerCase('tr-TR')} sonucu (geçmiş kayıt). ` + o.replace(/^\d{2}\.\d{2}\.\d{4} tarihli [^.]*vizitinde değerlendirildi\.\s*/, ''); }
@@ -4116,6 +4128,7 @@ document.addEventListener('click', async (e) => {
     case 'wizdone': if (!S.wiz.saved) { const ok = await wizSave(); if (!ok) return; } S.wiz = null; go('patient'); break;
     case 'pdf': await makePDF(); break;
     case 'sprpdf': await sporcuRaporPDF(); break;
+    case 'anoncp': { const p = S.pts.get(S.cur); const rec = recsOf(p, S.clinic).find((r) => r.id === S.rv); if (!rec) break; toast(await copyText(anonText(p, S.clinic, rec)) ? 'Kimlik bilgileri olmadan panoya kopyalandı' : 'Kopyalanamadı'); break; }
   }
 });
 document.addEventListener('input', (e) => { if (e.target.dataset && e.target.dataset.nk) { numInput(e.target, false); return; } if (e.target.id === 'cq') { S.cq = e.target.value; const l = $('#clist'); if (l && CL[S.clinic]) l.innerHTML = clinicRows(CL[S.clinic]); return; } const k = e.target.dataset && e.target.dataset.tk; if (k && S.wiz) S.wiz.rec.d[k] = e.target.value; const nk = e.target.dataset && e.target.dataset.npk; if (nk && S.np) { S.np.kim = S.np.kim || {}; S.np.kim[nk] = e.target.value.slice(0, 300); } });
