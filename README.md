@@ -241,3 +241,6 @@
 
 ## 6.5
 - Rapor ekranında "Kimliksiz kopyala": kaydın özeti, bütün bulguları ve önceki tetkikleri dosya no, yaş ve cinsiyetle panoya kopyalanır. Ad soyad, T.C. kimlik no, telefon, adres ve meslek yazılmaz; serbest metinde geçerlerse silinir.
+
+## 6.6
+- Tanı ve karar sayfasından önce "Toplu bakış": o ana kadar girilenlerden normal aralık dışı ya da patolojik işaretlenmiş bulgular bölüm bölüm, özgeçmiş ve tedavi (ilaçlar, takviye, aile öyküsü, koroner işlemler, menopoz, geçmiş tetkikler) ve şimdiye kadarki özet. Yalnız hekim ekranında; rapora girmez.

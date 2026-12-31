@@ -1855,8 +1855,9 @@ const GEC_TUR = [['ekg', 'EKG'], ['eko', 'Ekokardiyografi'], ['stres', 'Treadmil
     ...seg('vk', 'Vücut kompozisyonu', [drop(F.vk.steps[0], izlem ? ['boy', 'kilo', 'bmi'] : ['boy', 'kilo', 'bmi', 'yag', 'yagsiz'])]),
     ...seg('mikro', 'Bağırsak mikrobiyotası', F.mikro.steps), ...seg('egz', 'Egzersiz önerisi', egz)];
   const ilk = F.ilk.steps; const izl = F.izlem.steps;
-  const ilkNew = { ...F.ilk, steps: [...ilk.filter((x) => !['EKG ve EKO', 'Laboratuvar ve ilaçlar', 'Laboratuvar', 'Tanı ve karar'].includes(x.ad)), ...segs(false), by(F.ilk, 'Tanı ve karar')] };
-  const izlNew = { ...F.izlem, steps: [...izl.filter((x) => !['Klinik', 'Karar', 'Laboratuvar'].includes(x.ad)), drop(by(F.izlem, 'Klinik'), ['ekgs', 'ekos', 'lvef', 'gls']), ...segs(true), by(F.izlem, 'Karar')] };
+  const REV = { ad: 'Toplu bakış', f: [{ t: 'review' }] };
+  const ilkNew = { ...F.ilk, steps: [...ilk.filter((x) => !['EKG ve EKO', 'Laboratuvar ve ilaçlar', 'Laboratuvar', 'Tanı ve karar'].includes(x.ad)), ...segs(false), REV, by(F.ilk, 'Tanı ve karar')] };
+  const izlNew = { ...F.izlem, steps: [...izl.filter((x) => !['Klinik', 'Karar', 'Laboratuvar'].includes(x.ad)), drop(by(F.izlem, 'Klinik'), ['ekgs', 'ekos', 'lvef', 'gls']), ...segs(true), REV, by(F.izlem, 'Karar')] };
   const GS = { ekg: F.sekg.steps, eko, stres: F.stres.steps, kpet: F.kpet.steps, holter: F.holter.steps, tah: F.tah.steps, mr: F.skmr.steps, bt: F.kbt.steps, kag: KAG_STEPS, lab: labSteps() };
   const gec = { k: 'gecmis', ad: 'Geçmiş tetkik', tur: 'Tetkik', steps: [{ ad: 'Tetkik ve tarih', f: [single('gtur', 'Tetkik', GEC_TUR.map((x) => x[1])), date('tarih', 'Tetkik tarihi')] },
     ...GEC_TUR.flatMap(([k, ad]) => GS[k].map((st) => ({ ...st, ad: GS[k].length > 1 ? `${ad} · ${st.ad}` : ad, when: (d, c) => d.gtur === ad && (!st.when || st.when(d, c)) })))], sum: (d) => d.gtur || '' };
@@ -2506,6 +2507,34 @@ function ctxOf(p, ck, rec) {
   return { p, ck, rec, d: rec.d, prev, first, allRecs: [...every, rec], age: ageOf(p) };
 }
 const lastRec = (p, ck) => recsOf(p, ck).slice(-1)[0];
+/* karar öncesi toplu bakış: girilen bilgilerden dikkat gerektirenler, özgeçmiş/tedavi ve özet (yalnız hekim ekranında) */
+const REV_PAT = { ekgab: (v) => v !== 'Yok', ekgbl: (v) => v !== 'Yok', fm: (v) => v !== 'Normal', aile: (v) => v !== 'Yok', ekos: (v) => v !== 'Sporcu kalbiyle uyumlu', sant: (v) => v !== 'Yok', mivar: (v) => v === 'Var', ped: (v) => v === 'Evet', gcatak: (v) => v === 'Var',
+  ekymv: (v) => !['Yok', 'Eser'].includes(v), ekyav: (v) => !['Yok', 'Eser'].includes(v), ekytv: (v) => !['Yok', 'Eser'].includes(v), ekypv: (v) => !['Yok', 'Eser'].includes(v), kaglm: (v) => v !== 'Normal', kaglad: (v) => v !== 'Normal', kagcx: (v) => v !== 'Normal', kagrca: (v) => v !== 'Normal', nikotin: (v) => !['Hiç', 'Bırakmış'].includes(v) };
+const REV_SKIP = new Set(['ekgn', 'direnc', 'sezon', 'duzey', 'tur', 'spor', 'spordiger', 'neden', 'lisans', 'yaris', 'gccihaz', 'gchrvd', 'lzaman', 'kagend', 'kagdom', 'dapt', 'stenttip', 'kagtx', 'menop', 'hrt', 'takviye', 'kilac', 'oz']);
+const REV_WORD = /pozitif|anormal|patolojik|iskemi|aritmi|ciddi|tıkalı|^var$|yetersiz|darlık|blok|taşikardi|fibrilasyon|ventriküler|hipertansif/i, REV_OK = /^(yok|normal|negatif|hayır|yapılmadı|bilinmiyor|kullanmıyor|hiçbiri)$/i;
+function reviewHTML(ctx) {
+  const W = S.wiz; if (!W) return ''; const p = S.pts.get(S.cur); const ck = S.clinic; const rec = W.rec; const d = rec.d; const f = formOf(ck, rec.f); const groups = new Map(); const add = (g, t, lv) => { if (!groups.has(g)) groups.set(g, []); groups.get(g).push([t, lv]); };
+  const yes = Object.entries(d.ek1 || {}).filter(([, v]) => v === true).map(([k]) => (((fieldByKey('ek1') || {}).items || []).find((q) => q[0] === k) || [k, k])[1].replace(/^\d+\.\s*/, '')); if (yes.length) add('Yakınma ve öykü', 'EK-1: ' + yes.join('; '), 'bad');
+  if (String(d.yaknot || '').trim()) add('Yakınma ve öykü', 'Yakınma: ' + d.yaknot.trim(), 'warn');
+  for (const st of f.steps) { if (st.f.some((x) => x.t === 'review')) break; if (st.when && !st.when(d, ctx)) continue; if (st.seg && (d.skip || {})[st.seg]) continue; const g = st.segAd || st.ad;
+    for (const fl of st.f.flatMap((x) => (x.t === 'view' ? x.f : [x]))) { if (!fl.k || !vis(fl, ctx)) continue; const v = d[fl.k];
+      if (fl.t === 'num' && isNum(v)) { const rs = refState(fl.k, v, ctx); const gr = fl.grade ? fl.grade(v, ctx) : null; if (rs && rs.s) add(g, `${fl.label}: ${trn(v)} ${fl.unit || ''} ${rs.s > 0 ? '↑' : '↓'} (referans ${refTxt(rs.r)})`, 'warn'); else if (gr && gr[0] !== 'ok') add(g, `${fl.label}: ${trn(v)} ${fl.unit || ''} · ${gr[1]}`, gr[0] === '1' ? 'warn' : 'bad'); }
+      else if (fl.t === 'calc') { const r = fl.fn(ctx); if (r && (r.l === 'warn' || r.l === 'bad')) add(g, `${fl.label}: ${trn(r.v)}`, r.l); }
+      else if ((fl.t === 'single' || fl.t === 'multi') && v != null && v !== '') { const arr = (Array.isArray(v) ? v : [v]).map((x) => withDig(fl, x, d)); const pat = REV_PAT[fl.k] ? arr.filter((x) => REV_PAT[fl.k](x)) : REV_SKIP.has(fl.k) ? [] : arr.filter((x) => REV_WORD.test(String(x)) && !REV_OK.test(String(x)));
+        if (pat.length) add(g, `${fl.label}: ${pat.join(', ')}`, /ciddi|tıkalı|patolojik|anormal|^var$/i.test(pat.join(' ')) ? 'bad' : 'warn'); } } }
+  const oz = []; const L = (k) => (Array.isArray(d[k]) ? d[k] : []);
+  const ozl = L('oz').filter((x) => x !== 'Yok' && x !== 'Diğer'); if (String(d.ozdig || '').trim()) ozl.push(d.ozdig.trim()); if (ozl.length) oz.push(['Özgeçmiş', ozl.join(', ')]);
+  const il = L('kilac').filter((x) => x !== 'Hiçbiri' && x !== 'Diğer'); if (String(d.kilacdig || '').trim()) il.push(d.kilacdig.trim()); oz.push(['Kullandığı ilaçlar', il.length ? il.join(', ') : L('kilac').includes('Hiçbiri') ? 'Yok' : 'Girilmedi']);
+  const tk = L('takviye').filter((x) => x !== 'Kullanmıyor').map((x) => (x === 'Diğer' ? d.takdig || 'Diğer' : x)); if (tk.length) oz.push(['Takviye', tk.join(', ')]); if (d.ped === 'Evet') oz.push(['Performans artırıcı madde', d.pedne || 'Evet']);
+  const ai = L('aile').filter((x) => x !== 'Yok'); oz.push(['Aile öyküsü', ai.length ? ai.join(', ') : L('aile').includes('Yok') ? 'Yok' : 'Girilmedi']);
+  if (d.mivar === 'Var' || d.kagtx) oz.push(['Koroner', [d.mivar === 'Var' ? `MI${d.mitar ? ' ' + fmtDate(d.mitar) : ''}${d.mitip ? ' (' + d.mitip + ')' : ''}` : '', d.kagtx ? d.kagtx + (d.stenttar ? ' ' + fmtDate(d.stenttar) : '') + (L('stentdamar').length ? ' · ' + L('stentdamar').join(', ') : '') : ''].filter(Boolean).join(' · ')]);
+  if (p.sex === 'K' && d.menop) oz.push(['Menopoz', d.menop + (d.hrt ? ' · HRT ' + d.hrt.toLocaleLowerCase('tr-TR') : '')]);
+  const gec = recsOf(p, ck).filter((r) => r.f === 'gecmis'); if (gec.length) oz.push(['Geçmiş tetkikler', gec.map((r) => `${fmtDate(r.d.tarih)} ${r.d.gtur || ''}`).join(' · ')]);
+  let oz2 = ''; try { oz2 = summaryText(p, ck, rec); } catch (_) { oz2 = ''; }
+  const nAll = [...groups.values()].reduce((a, x) => a + x.length, 0);
+  return `<div class="fld"><h3 style="margin:0 0 8px">Dikkat gerektiren bulgular${nAll ? ` <span class="pill warn">${nAll}</span>` : ''}</h3>${nAll ? [...groups.entries()].map(([g, it]) => `<div class="card" style="margin:0 0 8px;padding:10px 14px"><div class="small muted" style="font-weight:700;margin-bottom:4px">${esc(g)}</div>${it.map(([t, lv]) => `<div style="display:flex;gap:8px;align-items:baseline;margin:3px 0"><span class="pill ${lv === 'bad' ? 'bad' : 'warn'}" style="flex:none">${lv === 'bad' ? '!' : '•'}</span><span>${esc(t)}</span></div>`).join('')}</div>`).join('') : '<p class="muted">Girilen bilgilerde normal aralık dışında ya da patolojik olarak işaretlenmiş bulgu yok.</p>'}</div>
+    <div class="fld"><h3 style="margin:0 0 8px">Özgeçmiş ve tedavi</h3><table class="kimgrid" style="width:100%">${oz.map(([a, b]) => `<tr><th style="text-align:left;width:190px;vertical-align:top;padding:4px 8px 4px 0">${esc(a)}</th><td style="padding:4px 0">${esc(b)}</td></tr>`).join('')}</table></div>
+    <div class="fld"><h3 style="margin:0 0 8px">Şimdiye kadar girilenlerin özeti</h3><p style="line-height:1.55;margin:0">${esc(oz2)}</p></div>`; }
 function flagsOf(p, ck, rec) {
   if (!rec) return [];
   const d = rec.d; const out = [];
@@ -2568,7 +2597,7 @@ async function secureExit(force) {
   lock('Güvenli çıkış yapıldı. Sporcu verileri ekrandan ve bellekten silindi.' + (n ? ' Açık formdaki bilgiler kaydedildi.' : ''));
 }
 /* Güncelle: sunucudaki sürümü denetler; yeni sürüm varsa eski önbelleği silip yeni sürümle yeniden açar (kayıtlar etkilenmez) */
-const APP_VER = '6.5';
+const APP_VER = '6.6';
 async function appUpdate() {
   if (S.wiz && !S.wiz.saved) { toast('Önce açık formu kaydedin ya da vazgeçin'); return; }
   if (!navigator.onLine) { toast('Güncelleme için internet bağlantısı gerekir'); return; }
@@ -2860,6 +2889,7 @@ function fieldHTML(f, ctx) {
       return `<div class="fld">${lb}${f.items.map(([ik, il, lo, hi]) => `<div class="stack" style="gap:6px;padding:8px 0"><div class="row between"><b>${il}</b>${o[ik] >= 6 ? '<span class="pill warn">Yüksek</span>' : ''}</div><div class="seg">${[1, 2, 3, 4, 5, 6, 7].map((n) => `<button class="chip" data-a="fl" data-k="${f.k}" data-i="${ik}" data-v="${n}" aria-pressed="${o[ik] === n}">${n}</button>`).join('')}</div><div class="ends"><span>1 = ${lo}</span><span>7 = ${hi}</span></div></div>`).join('')}</div>`; }
     case 'num': { const v = d[f.k];
       return `<div class="fld ${numCls(f, v, ctx)}" data-nf="${f.k}">${lb}<div class="numin"><input type="text" inputmode="${f.min < 0 && f.max > 0 ? 'text' : 'decimal'}" enterkeyhint="next" data-nk="${f.k}" value="${isNum(v) ? trn(v) : ''}" placeholder="${f.max <= 0 ? 'eksi işareti kendiliğinden' : ''}" autocomplete="off" spellcheck="false"><span class="numu">${esc(f.unit || '')}</span></div><div class="row numnote">${numNote(f, v, ctx)}</div></div>`; }
+    case 'review': return reviewHTML(ctx);
     case 'text': return f.line ? `<div class="fld">${lb}<input type="text" data-tk="${f.k}" value="${esc(d[f.k] || '')}" placeholder="${esc(f.ph || '')}" autocomplete="off" ${f.im ? `inputmode="${f.im}"` : ''} style="max-width:${f.w || 520}px"></div>` : `<div class="fld">${lb}<textarea data-tk="${f.k}" placeholder="${esc(f.ph || 'Kısa not')}">${esc(d[f.k] || '')}</textarea></div>`;
     case 'date': return `<div class="fld">${lb}<div class="row"><button class="chip" data-a="fdt" data-k="${f.k}" aria-pressed="${d[f.k] === todayISO()}">Bugün</button><input type="date" data-dk="${f.k}" value="${esc(d[f.k] || '')}" style="max-width:240px" aria-label="${esc(f.label)}">${f.opt && d[f.k] ? `<button class="btn sm ghost" data-a="fdclr" data-k="${f.k}">Temizle</button>` : ''}</div></div>`;
     case 'calc': { const r = f.fn(ctx); if (!r) return `<div class="fld"><div class="calc"><span class="small muted">${esc(f.label)}</span><span class="muted small">Gerekli değerler girildiğinde hesaplanır.</span></div></div>`;
