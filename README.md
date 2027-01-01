@@ -1,4 +1,14 @@
 # rankara
+## Sürüm 7.0
+- Karar seçeneği: "Değerlendirme sürüyor" (eski kayıtlar otomatik dönüştürülür).
+- EKG sonucu ve EKO sonucu için "Normal" seçeneği; sporcu EKG'si / sporcu kalbi yalnız hekim seçerse yazılır.
+- Hekim özetinde laboratuvar gruplara göre yazılır (tam kan, biyokimya, metabolik, tiroid, inflamasyon, kardiyak belirteçler, lipid profili, tam idrar tetkiki); yalnız normal dışı değerler tek tek belirtilir. Tam idrar tetkiki alanı eklendi.
+- Tanı ve karar / Karar sayfasına "Klinik değerlendirme notu" ve 1–6 numaralı plan satırları (Madde ekle ile 12'ye kadar).
+- İleri tetkikler modülü: Koroner BTA, Doppler USG, karotis/vertebral dupleks, tomografi, KPET, kardiyak MRG, TEE, koroner anjiyografi, mikrobiyota yalnız seçilince açılır. Sık kullanılanlar öne alındı (EKG, EKO, laboratuvar, efor, Holter).
+- Tekrarlar azaltıldı: EKO'daki ikinci VYA kaldırıldı; QRS aksı yalnız derece; RV FAC alanlardan hesaplanınca elle alan gizlenir; öneriler tek yerde.
+- Ayarlar'da Kullanım analizi (bu cihazdaki sporcu ve kayıt sayısı, bölüm bölüm doluluk).
+- Sporcu sayfasında "Tüm verileri kimliksiz kopyala".
+
 ## Hasta ön anketi (sürüm 1.3)
 
 - `onanket.html`: hastanın telefonda doldurduğu, sunucusuz ve çevrimdışı çalışan anket sayfası. Bağlantıyı iPad'deki **Ayarlar > Hasta ön anketi bağlantısı** verir.
