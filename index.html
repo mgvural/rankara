@@ -39,7 +39,7 @@
   --c-genel: #BFD3DA; --c-ph: #B48CE8; --c-ko: #EE86A9; --c-spor: #5FB3B3; --c-kmp: #E59866; --c-lab: #9DB0E0; --org: #F4A27F; --rk: #4A2A1C; --rkline: #B23A1A; color-scheme: dark; }
 html, body { height: 100%; }
 body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 18px; line-height: 1.45; -webkit-tap-highlight-color: transparent; }
-.wrap { max-width: min(1280px, 94vw); margin: 0 auto; padding-block: 18px 130px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: min(1680px, 96vw); margin: 0 auto; padding-block: 18px 130px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 h1, h2, h3 { font-family: var(--f-head); text-wrap: balance; margin: 0; }
 h1 { font-size: 26px; } h2 { font-size: 23px; } h3 { font-size: 19px; }
 .muted { color: var(--muted); } .small { font-size: 15px; }
@@ -108,7 +108,15 @@ body.wizwide .wrap, body.wizwide .navbar .inner { max-width: 1320px; }
 body[data-view="wiz"] .wizhead { position: sticky; top: 0; z-index: 20; background: var(--bg); padding-top: 14px; }
 body[data-view="wiz"] .wrap { padding-top: 0; }
 body[data-view="wiz"] .wizhead .topbar { margin-bottom: 6px; }
-body[data-view="wiz"] .wrap, body[data-view="plist"] .wrap { max-width: min(1680px, 96vw); }
+body[data-view="wiz"] .wrap, body[data-view="plist"] .wrap, body[data-view="home"] .wrap { max-width: min(1680px, 96vw); }
+.pgrid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 14px; align-items: stretch; } .pgrid2:empty { display: none; } .pgrid2 > .card { margin: 0; }
+.homegrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 16px; align-items: start; }
+@media (max-width: 1000px) { .homegrid { grid-template-columns: 1fr; } }
+.statgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.stat { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow); cursor: pointer; font: inherit; color: var(--ink); text-align: left; }
+.stat:disabled { cursor: default; } .stat:not(:disabled):hover { border-color: var(--acc); }
+.stat b { font-family: var(--f-head); font-size: 28px; line-height: 1.1; } .stat span { font-size: 13px; color: var(--muted); font-weight: 600; }
+.stat.warn b { color: var(--warn); } .stat.bad b { color: var(--bad); }
 @media (max-width: 900px) { .wizlay { display: block; } .wizlay > .stepnav { flex-direction: row; position: static; max-height: none; overflow-x: auto; overflow-y: hidden; background: none; border: 0; padding: 2px 2px 10px; margin: 4px 0 6px; } .wizlay > .stepnav button { white-space: nowrap; border: 1.5px solid var(--line); border-radius: 999px; } }
 .pgsub { font-size: 18px; margin: 18px 0 8px; color: var(--muted); }
 @media (min-width: 1000px) { .wizcols { column-count: 2; column-gap: 36px; } .wizcols > * { break-inside: avoid; -webkit-column-break-inside: avoid; } .wizcols > .fld { border-bottom: 1px solid var(--line); } }
@@ -260,7 +268,8 @@ textarea { min-height: 100px; resize: vertical; }
 /* Sporcu listesi */
 .ptab { width: 100%; border-collapse: collapse; font-size: 15px; }
 .ptab th, .ptab td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; white-space: nowrap; }
-.ptab td.wr { white-space: normal; min-width: 150px; max-width: 280px; line-height: 1.35; }
+.ptab td.wr { white-space: normal; min-width: 90px; line-height: 1.35; }
+.ptab { table-layout: auto; }
 .ptab .pill { font-size: 12px; padding: 2px 8px; }
 .ptab th { font-size: 13px; color: var(--muted); font-weight: 700; position: sticky; top: 0; background: var(--surface); }
 .ptab tr.prow { cursor: pointer; } .ptab tr.prow:hover td { background: var(--surface2); } .ptab tr.rk td:first-child b { color: var(--org); }
@@ -1582,7 +1591,7 @@ const CLINICS = [
           multi('aile', 'Aile öyküsü', ['<35 yaş ani ölüm', 'HKMP', 'DKMP', 'ARVK', 'Uzun QT / Brugada / KPVT', 'Marfan / aortopati', 'Erken koroner hastalık', '<35 yaş pil / ICD'], { none: 'Yok' }),
           single('menop', 'Menopoz durumu', ['Premenopoz', 'Perimenopoz', 'Postmenopoz', 'Cerrahi menopoz', 'Bilinmiyor'], { opt: true, when: (d, c) => c && c.p && c.p.sex === 'K' }),
           single('hrt', 'Hormon replasman tedavisi', ['Kullanmıyor', 'Kullanıyor'], { opt: true, when: (d, c) => c && c.p && c.p.sex === 'K' && ['Perimenopoz', 'Postmenopoz', 'Cerrahi menopoz'].includes(d.menop) })] },
-        { ad: 'Spor öyküsü', pg: 'a2', f: [single('spor', 'Birincil spor dalı', SPORTS), multi('spordiger', 'Diğer spor dalları', SPORTS, { none: 'Yok' }), single('duzey', 'Düzey', ['Sporcu değil', 'Rekreasyonel', 'Amatör yarışmacı', 'Profesyonel / milli']), single('lisvar', 'Lisans', ['Lisans yok', 'Lisansı var']), text('federasyon', 'Federasyon', { line: true, ph: 'ör. Türkiye Yüzme Federasyonu', when: (d) => d.lisvar === 'Lisansı var', opt: true }),
+        { ad: 'Spor öyküsü', pg: 'a2', f: [single('spor', 'Birincil spor dalı', SPORTS), multi('spordiger', 'Diğer spor dalları', SPORTS, { none: 'Yok' }), single('duzey', 'Düzey', ['Sporcu değil', 'Rekreasyonel', 'Amatör yarışmacı', 'Profesyonel / milli']), single('lisvar', 'Lisans', ['Lisans yok', 'Lisansı var']), text('federasyon', 'Federasyon', { line: true, ph: 'ör. Türkiye Yüzme Federasyonu', when: (d) => d.lisvar === 'Lisansı var', opt: true }), text('spkulup', 'Spor kulübü / topluluğu', { line: true, ph: 'ör. Adım Adım', opt: true }),
           single('lisans', 'Risk grubu (yönetmelik)', ['A grubu', 'B grubu', 'C grubu'], { hint: LISANS_HINT, opt: true }),
           single('tur', 'Spor türü', ['Beceri', 'Güç', 'Karma', 'Dayanıklılık']), num('yil', 'Kaç yıldır spor yapıyor', { unit: 'yıl', min: 0, max: 60, start: 3, steps: [1, 5], opt: true }),
           single('yaris', 'Yarışmaya katılım', ['Yok', 'Ulusal', 'Uluslararası']),
@@ -2178,7 +2187,7 @@ async function readWordForm(file) {
     const ph = [...pr.children].some((c) => c.localName === 'showingPlcHdr'); const ct = [...sdt.children].find((c) => c.localName === 'sdtContent');
     tx[tag] = ph || !ct ? '' : [...ct.getElementsByTagNameNS(W, 't')].map((t) => t.textContent).join('').trim();
   }
-  return { tx, cb };
+  return { tx, cb, all: doc.documentElement.textContent || '' };
 }
 function wordToRec(tx, cb) {
   const v = (t) => (tx[t] || '').trim(); const num = (t) => { const x = v(t).replace(/\s/g, '').replace(',', '.'); if (!x || !/^-?\d*\.?\d+$/.test(x)) return null; return parseFloat(x); };
@@ -2219,7 +2228,7 @@ function wordToRec(tx, cb) {
   return { no: v('DOSYANO').toUpperCase(), ad: v('AD'), meslek: v('MESLEK'), tel: v('TELEFON'), tc: v('TCNO').replace(/\D/g, ''), adres: v('ADRES'), by: parseInt(v('DOGUMYILI'), 10) || null, sex: cins === 'Kadın' ? 'K' : cins === 'Erkek' ? 'E' : null, rankara: rk === 'Dahil' ? 'Evet' : rk === 'Dahil değil' ? 'Hayır' : null, d };
 }
 async function wordPick(files) {
-  const out = []; for (const f of files) { try { const { tx, cb } = await readWordForm(f); const r = wordToRec(tx, cb); if (!/^SK-\d{4}$/.test(r.no)) { out.push({ file: f.name, err: 'Dosya numarası yok ya da SK-0000 biçiminde değil' }); continue; } r.file = f.name; if (!r.ad) { const m = f.name.normalize('NFC').match(/SK-\d{4}_(.+?)_\d{4}-\d{2}-\d{2}\.docx$/i); if (m) r.ad = m[1].replace(/_/g, ' '); } r.n = Object.keys(r.d).length; out.push(r); } catch (e) { out.push({ file: f.name, err: 'Okunamadı (' + (e.message || e) + ')' }); } }
+  const out = []; for (const f of files) { try { const { tx, cb, all } = await readWordForm(f); const r = wordToRec(tx, cb); if (!/^SK-\d{4}$/.test(r.no)) { out.push({ file: f.name, err: 'Dosya numarası yok ya da SK-0000 biçiminde değil' }); continue; } r.file = f.name; if (!r.ad) { const m = f.name.normalize('NFC').match(/SK-\d{4}_(.+?)_\d{4}-\d{2}-\d{2}\.docx$/i); if (m) { let ad = m[1].replace(/_/g, ' '); try { const rx = new RegExp(m[1].split('_').map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.'), 'u'); const hit = String(all || '').normalize('NFC').match(rx); if (hit) ad = hit[0]; } catch (e) { } r.ad = ad; } } r.n = Object.keys(r.d).length; out.push(r); } catch (e) { out.push({ file: f.name, err: 'Okunamadı (' + (e.message || e) + ')' }); } }
   S.wimp = out; render();
 }
 async function wordImport() {
@@ -2704,6 +2713,7 @@ function reviewHTML(ctx) {
   return `<div class="fld"><h3 style="margin:0 0 8px">Dikkat gerektiren bulgular${nAll ? ` <span class="pill warn">${nAll}</span>` : ''}</h3>${nAll ? [...groups.entries()].map(([g, it]) => `<div class="card" style="margin:0 0 8px;padding:10px 14px"><div class="small muted" style="font-weight:700;margin-bottom:4px">${esc(g)}</div>${it.map(([t, lv]) => `<div style="display:flex;gap:8px;align-items:baseline;margin:3px 0"><span class="pill ${lv === 'bad' ? 'bad' : 'warn'}" style="flex:none">${lv === 'bad' ? '!' : '•'}</span><span>${esc(t)}</span></div>`).join('')}</div>`).join('') : '<p class="muted">Girilen bilgilerde normal aralık dışında ya da patolojik olarak işaretlenmiş bulgu yok.</p>'}</div>
     <div class="fld"><h3 style="margin:0 0 8px">Özgeçmiş ve tedavi</h3><table class="kimgrid" style="width:100%">${oz.map(([a, b]) => `<tr><th style="text-align:left;width:190px;vertical-align:top;padding:4px 8px 4px 0">${esc(a)}</th><td style="padding:4px 0">${esc(b)}</td></tr>`).join('')}</table></div>
     ${ck === 'spor' ? olcekHTML(p) + istemHTML(p, d) : ''}
+    ${(() => { const L = mnList(f, d); return L.length ? `<div class="fld"><h3 style="margin:0 0 8px">Bölüm notlarım</h3>${L.map(([a, b]) => `<p style="margin:4px 0"><b>${esc(a)}:</b> ${esc(b)}</p>`).join('')}</div>` : ''; })()}
     <div class="fld"><h3 style="margin:0 0 8px">Şimdiye kadar girilenlerin özeti</h3><p style="line-height:1.55;margin:0">${esc(oz2)}</p></div>`; }
 function flagsOf(p, ck, rec) {
   if (!rec) return [];
@@ -2771,7 +2781,7 @@ async function secureExit(force) {
   lock('Güvenli çıkış yapıldı. Sporcu verileri ekrandan ve bellekten silindi.' + (n ? ' Açık formdaki bilgiler kaydedildi.' : ''));
 }
 /* Güncelle: sunucudaki sürümü denetler; yeni sürüm varsa eski önbelleği silip yeni sürümle yeniden açar (kayıtlar etkilenmez) */
-const APP_VER = '8.7';
+const APP_VER = '8.8';
 async function appUpdate() {
   if (S.wiz && !S.wiz.saved) { toast('Önce açık formu kaydedin ya da vazgeçin'); return; }
   if (!navigator.onLine) { toast('Güncelleme için internet bağlantısı gerekir'); return; }
@@ -2792,13 +2802,25 @@ function vHome() {
   return `${topbar(`<input id="gq" type="search" placeholder="Ara" value="${esc(S.gq || '')}" autocomplete="off" aria-label="Sporcu ara" class="gq"><button class="btn pri" data-a="plist">Sporcu listesi</button><button class="btn" data-a="data">Veri ve istatistik</button><button class="btn" data-a="forms">Formlar</button><button class="btn" data-a="settings">Yedek, güvenlik ve aktarma</button><button class="btn" data-a="appupd">Güncelle</button><button class="btn" data-a="exit">Güvenli çıkış</button>`)}
   <div class="stack">
     <div class="list" id="gqres">${gqRows()}</div>
+    <div class="homegrid"><div class="stack">
     <div class="tiles">${[...CLINICS.filter((c) => !c.grp && isAct(c.k))].map((c) => { if (c.isGrp) { const mods = CLINICS.filter((x) => x.grp === c.k); const n = all.filter((p) => mods.some((m) => (p.clinics || []).includes(m.k))).length;
       return `<button class="tile" style="--cc:var(${c.cv})" data-a="grp" data-v="${c.k}"><div class="ic">${ICONSVG(c)}</div><h2>${c.ad}</h2><div class="s">${c.s}</div><div class="row between"><span class="pill neu">${n} sporcu</span><span class="small muted">${mods.length} modül</span></div></button>`; } const n = all.filter((p) => (p.clinics || []).includes(c.k)).length; return `<button class="tile" style="--cc:var(${c.cv})" data-a="clinic" data-v="${c.k}"><div class="ic">${ICONSVG(c)}</div><h2>${c.ad}</h2><div class="s">${c.s}</div><div class="row between"><span class="pill neu">${n} sporcu</span><span class="small muted">${c.forms.length} form</span></div></button>`; }).join('')}</div>
     ${(() => { const dn = [...dupNos()]; return dn.length ? `<div class="alert bad">Kritik: aynı dosya numarası birden fazla kayıtta: <b>${esc(dn.join(', '))}</b>. Sporcu listesinden kontrol edin.</div>` : ''; })()}
     ${(() => { const rs = resNos(); const cl = [...S.pts.values()].filter((p) => !p.word).flatMap((p) => allNos(p)).filter((no) => rs.has(no)); return cl.length ? `<div class="alert warn">Dikkat: <b>${esc([...new Set(cl)].join(', '))}</b> numarası Word formunda da verilmiş. Aynı sporcu değilse Word dosyasının numarasını düzeltin.</div>` : ''; })()}
     ${bkDue() ? `<div class="alert warn row between" style="align-items:center"><span>Dikkat: ${bkLast() ? 'son yedek ' + fmtDate(bkLast()) + ' tarihinde alındı' : 'bu cihazda henüz yedek alınmadı'}. Gün sonunda şifreli yedeği hastane paylaşım klasörüne ya da USB belleğe kaydedin.</span><button class="btn pri" data-a="backup" ${S.dl ? '' : 'disabled'}>Şimdi yedek al</button></div>` : ''}
+    </div>${homeOzet()}</div>
   </div>`;
 }
+/* Açılış ekranı özeti: sayılar ve son görülen sporcular (kimlik olarak yalnız ad soyad) */
+function homeOzet() { let R = []; try { R = pRows(); } catch (e) { R = []; } if (!R.length) return '<div></div>';
+  const ay = todayISO().slice(0, 7); const nAy = R.filter((r) => recsOf(r.p, r.ck).some((x) => String(x.d.tarih || '').slice(0, 7) === ay)).length;
+  const olc = R.filter((r) => r.ck === 'spor' && olcekR(r.p).some((x) => x.durum === 'bad' || x.durum === 'warn')).length;
+  const st = [['Sporcu', new Set(R.map((r) => r.p.id)).size, '', 'all'], ['Bu ay görülen', nAy, '', ''], ['30 gün içinde kontrol', R.filter((r) => r.st === 'warn').length, 'warn', 'yak'], ['Kontrolü geçen', R.filter((r) => r.st === 'bad').length, 'bad', 'gec'],
+    ['Kararı verilmemiş', R.filter((r) => r.ck === 'spor' && r.lr && !r.karar).length, 'warn', 'kb'], ['Bekleyen tetkik', R.filter((r) => r.bek.length).length, 'warn', 'bek'], ['Tarama ölçeği uyarısı', olc, olc ? 'bad' : '', 'olc']];
+  const son = [...R].filter((r) => r.lr).sort((a, b) => String(b.lr.d.tarih || '').localeCompare(String(a.lr.d.tarih || ''))).slice(0, 10);
+  const nm = (p) => (p.kimRiza === 'Alındı' && p.kim && p.kim.ad ? p.kim.ad : '');
+  return `<div class="stack"><div class="statgrid">${st.map(([l, n, lv, f]) => `<button class="stat ${n && lv ? lv : ''}" ${f ? `data-a="plgo" data-v="${f}"` : 'disabled'}><b>${n}</b><span>${esc(l)}</span></button>`).join('')}</div>
+    <div class="card" style="padding:0"><div class="row between" style="padding:12px 14px 4px"><h3 style="margin:0">Son görülen sporcular</h3><button class="btn sm" data-a="plist">Tüm liste</button></div><table class="ptab"><tbody>${son.map((r) => `<tr class="prow" data-a="openp" data-v="${r.p.id}" data-c="${r.ck}"><td><b>${esc(r.no)}</b></td><td class="wr">${esc(nm(r.p)) || '<span class="muted">—</span>'}</td><td>${fmtDate(r.lr.d.tarih)}</td><td class="wr">${esc(r.karar) || '<span class="muted">—</span>'}</td></tr>`).join('')}</tbody></table></div></div>`; }
 const kimAd = (p) => (p.kimRiza === 'Alındı' && p.kim && p.kim.ad ? p.kim.ad : '');
 function patItem(p, ck) {
   const lr = ck ? lastRec(p, ck) : null; const fl = ck ? flagsOf(p, ck, lr) : [];
@@ -2822,37 +2844,47 @@ function pRows() {
     const due = kr && CTRL_AY[kr.d.kontrol] && kr.d.tarih ? addMonths(kr.d.tarih, CTRL_AY[kr.d.kontrol]) : null;
     const ir = [...rs].reverse().find((r) => (r.d.istek || []).length) || null; const bek = ir ? ir.d.istek.filter((x) => { const fs = ISTEK_FORM[x]; if (!fs) return !rs.some((r) => (r.d.tarih || '') > (ir.d.tarih || '') && r.f === 'izlem'); return !rs.some((r) => fs.includes(r.f) && (r.d.tarih || '') >= (ir.d.tarih || '') && r.id !== ir.id); }) : [];
     const kar = [...rs].reverse().find((r) => r.d.karar); const ilk = rs.find((r) => r.f === 'ilk');
-    out.push({ p, ck, no: fileNo(p, ck), lr, due, st: due ? (due < today ? 'bad' : due <= soon ? 'warn' : 'ok') : null, bek, karar: kar ? kar.d.karar : '', spor: ck === 'spor' && ilk ? ilk.d.spor || '' : '', dup: dup.has(fileNo(p, ck)) });
+    const kl = [...rs].reverse().find((r) => String(r.d.spkulup || '').trim());
+    out.push({ p, ck, no: fileNo(p, ck), kulup: kl ? String(kl.d.spkulup).trim() : '', lr, due, st: due ? (due < today ? 'bad' : due <= soon ? 'warn' : 'ok') : null, bek, karar: kar ? kar.d.karar : '', spor: ck === 'spor' && ilk ? ilk.d.spor || '' : '', dup: dup.has(fileNo(p, ck)) });
   }
   return out;
 }
+/* Listede adresten yalnız il gösterilir: adreste il adı geçiyorsa o il, geçmiyorsa Ankara ilçesi ise Ankara */
+const ILLER = ['Adana', 'Adıyaman', 'Afyonkarahisar', 'Ağrı', 'Aksaray', 'Amasya', 'Ankara', 'Antalya', 'Ardahan', 'Artvin', 'Aydın', 'Balıkesir', 'Bartın', 'Batman', 'Bayburt', 'Bilecik', 'Bingöl', 'Bitlis', 'Bolu', 'Burdur', 'Bursa', 'Çanakkale', 'Çankırı', 'Çorum', 'Denizli', 'Diyarbakır', 'Düzce', 'Edirne', 'Elazığ', 'Erzincan', 'Erzurum', 'Eskişehir', 'Gaziantep', 'Giresun', 'Gümüşhane', 'Hakkari', 'Hatay', 'Iğdır', 'Isparta', 'İstanbul', 'İzmir', 'Kahramanmaraş', 'Karabük', 'Karaman', 'Kars', 'Kastamonu', 'Kayseri', 'Kırıkkale', 'Kırklareli', 'Kırşehir', 'Kilis', 'Kocaeli', 'Konya', 'Kütahya', 'Malatya', 'Manisa', 'Mardin', 'Mersin', 'Muğla', 'Muş', 'Nevşehir', 'Niğde', 'Ordu', 'Osmaniye', 'Rize', 'Sakarya', 'Samsun', 'Siirt', 'Sinop', 'Sivas', 'Şanlıurfa', 'Şırnak', 'Tekirdağ', 'Tokat', 'Trabzon', 'Tunceli', 'Uşak', 'Van', 'Yalova', 'Yozgat', 'Zonguldak'];
+const IL_ESKI = { 'Afyon': 'Afyonkarahisar', 'Maraş': 'Kahramanmaraş', 'İzmit': 'Kocaeli', 'İçel': 'Mersin', 'Adapazarı': 'Sakarya', 'Urfa': 'Şanlıurfa', 'Antep': 'Gaziantep' };
+const ANK_ILCE = ['Akyurt', 'Altındağ', 'Ayaş', 'Bala', 'Beypazarı', 'Çamlıdere', 'Çankaya', 'Çubuk', 'Elmadağ', 'Etimesgut', 'Evren', 'Gölbaşı', 'Güdül', 'Haymana', 'Kahramankazan', 'Kazan', 'Kalecik', 'Keçiören', 'Kızılcahamam', 'Mamak', 'Nallıhan', 'Polatlı', 'Pursaklar', 'Sincan', 'Şereflikoçhisar', 'Yenimahalle',
+  'Çayyolu', 'Ümitköy', 'İncek', 'Bilkent', 'Beytepe', 'Batıkent', 'Eryaman', 'Elvankent', 'Dikmen', 'Kızılay', 'Bahçelievler', 'Emek', 'Balgat', 'Oran', 'Kavaklıdere', 'Gaziosmanpaşa', 'Çukurambar', 'Beysukent', 'Yaşamkent', 'Etlik', 'Demetevler', 'Esat', 'Ayrancı', 'Aydınlıkevler', 'Cebeci', 'Maltepe', 'Sıhhiye', 'Konutkent', 'Mutlukent', 'Ahlatlıbel', 'Alacaatlı', 'Bağlıca', 'Dodurga', 'Ostim', 'İvedik', 'Kolej', 'Keklikpınarı', 'Çiğdem', 'Sokullu', 'Şentepe', 'Karşıyaka', 'Subayevleri', 'Ufuktepe', 'Tuzluçayır', 'Natoyolu', 'Abidinpaşa'];
+function ilOf(p) { const a = p && p.kimRiza === 'Alındı' && p.kim ? String(p.kim.adres || '') : ''; if (!a.trim()) return ''; const t = ' ' + a.toLocaleLowerCase('tr').normalize('NFC').replace(/[^\p{L}]+/gu, ' ') + ' ';
+  const has = (w) => t.includes(' ' + w.toLocaleLowerCase('tr') + ' '); let best = '', pos = -1;
+  for (const il of ILLER) { const k = t.lastIndexOf(' ' + il.toLocaleLowerCase('tr') + ' '); if (k > pos) { pos = k; best = il; } }
+  for (const [e, il] of Object.entries(IL_ESKI)) { const k = t.lastIndexOf(' ' + e.toLocaleLowerCase('tr') + ' '); if (k > pos) { pos = k; best = il; } }
+  if (best) return best; return ANK_ILCE.some(has) ? 'Ankara' : ''; }
+function taniOf(p, ck) { const rs = recsOf(p, ck); const t = [...rs].reverse().find((x) => Array.isArray(x.d.tani) && x.d.tani.length); return t ? t.d.tani.filter((x) => !/^(Yok|Normal|Diğer)$/.test(x)).concat(String(t.d.tanidig || '').trim() ? [t.d.tanidig.trim()] : []) : []; }
 function vPList() {
   const pl = S.pl || (S.pl = { ck: 'all', f: 'all', names: false }); const all = pRows(); const cks = [...new Set(all.map((r) => r.ck))];
   let rows = all.filter((r) => pl.ck === 'all' || r.ck === pl.ck);
-  rows = rows.filter((r) => pl.f === 'all' || (pl.f === 'gec' && r.st === 'bad') || (pl.f === 'yak' && r.st === 'warn') || (pl.f === 'bek' && r.bek.length) || (pl.f === 'kb' && r.ck === 'spor' && r.lr && !r.karar) || (pl.f === 'rk' && r.p.rankara === 'Evet'));
+  rows = rows.filter((r) => pl.f === 'all' || (pl.f === 'gec' && r.st === 'bad') || (pl.f === 'yak' && r.st === 'warn') || (pl.f === 'bek' && r.bek.length) || (pl.f === 'kb' && r.ck === 'spor' && r.lr && !r.karar) || (pl.f === 'rk' && r.p.rankara === 'Evet') || (pl.f === 'olc' && r.ck === 'spor' && olcekR(r.p).some((x) => x.durum === 'bad' || x.durum === 'warn')));
   rows.sort((a, b) => a.no.localeCompare(b.no, 'tr', { numeric: true }));
-  const dups = [...dupNos()]; const nm = (p) => (pl.names && p.kimRiza === 'Alındı' && p.kim && p.kim.ad ? p.kim.ad : '');
+  const dups = [...dupNos()]; const nm = (p) => (p.kimRiza === 'Alındı' && p.kim && p.kim.ad ? p.kim.ad : '');
   const cnt = (f) => all.filter((r) => (pl.ck === 'all' || r.ck === pl.ck) && (f === 'gec' ? r.st === 'bad' : f === 'yak' ? r.st === 'warn' : f === 'bek' ? r.bek.length : f === 'kb' ? r.ck === 'spor' && r.lr && !r.karar : r.p.rankara === 'Evet')).length;
   return `${topbar(`<button class="btn" data-a="plword" ${S.dl ? '' : 'hidden'}>Word olarak kaydet</button>`, 'Sporcu listesi')}<div class="stack">
     ${dups.length ? `<div class="alert bad"><b>Aynı dosya numarası birden fazla kayıtta:</b> ${esc(dups.join(', '))}. Bu kayıtlar listede kırmızı zeminle gösterilir.</div>` : ''}
     <div class="card stack"><div class="chips"><button class="chip sm" data-a="plck" data-v="all" aria-pressed="${pl.ck === 'all'}">Tüm poliklinikler</button>${cks.map((k) => `<button class="chip sm" data-a="plck" data-v="${k}" aria-pressed="${pl.ck === k}">${esc(CL[k].ad)}</button>`).join('')}</div>
-      <div class="chips"><button class="chip sm" data-a="plf" data-v="all" aria-pressed="${pl.f === 'all'}">Tümü</button><button class="chip sm" data-a="plf" data-v="gec" aria-pressed="${pl.f === 'gec'}">Kontrolü geçenler (${cnt('gec')})</button><button class="chip sm" data-a="plf" data-v="yak" aria-pressed="${pl.f === 'yak'}">30 gün içinde kontrol (${cnt('yak')})</button><button class="chip sm" data-a="plf" data-v="bek" aria-pressed="${pl.f === 'bek'}">Bekleyen tetkik (${cnt('bek')})</button><button class="chip sm" data-a="plf" data-v="kb" aria-pressed="${pl.f === 'kb'}">Kararı verilmemiş (${cnt('kb')})</button><button class="chip sm" data-a="plf" data-v="rk" aria-pressed="${pl.f === 'rk'}">RANKARA çalışması (${cnt('rk')})</button><button class="chip sm" data-a="plnames" aria-pressed="${pl.names}">Adları göster</button></div></div>
-    ${(() => { const showCl = pl.ck === 'all' && cks.length > 1; const kisa = (t) => String(t || '').replace('İlk değerlendirme', 'İlk').replace(' değerlendirme', '');
-      const taniOf = (r) => { const rs = recsOf(r.p, r.ck); const t = [...rs].reverse().find((x) => Array.isArray(x.d.tani) && x.d.tani.length); return t ? t.d.tani.filter((x) => !/^(Yok|Normal|Diğer)$/.test(x)).concat(String(t.d.tanidig || '').trim() ? [t.d.tanidig.trim()] : []) : []; };
+      <div class="chips"><button class="chip sm" data-a="plf" data-v="all" aria-pressed="${pl.f === 'all'}">Tümü</button><button class="chip sm" data-a="plf" data-v="gec" aria-pressed="${pl.f === 'gec'}">Kontrolü geçenler (${cnt('gec')})</button><button class="chip sm" data-a="plf" data-v="yak" aria-pressed="${pl.f === 'yak'}">30 gün içinde kontrol (${cnt('yak')})</button><button class="chip sm" data-a="plf" data-v="bek" aria-pressed="${pl.f === 'bek'}">Bekleyen tetkik (${cnt('bek')})</button><button class="chip sm" data-a="plf" data-v="kb" aria-pressed="${pl.f === 'kb'}">Kararı verilmemiş (${cnt('kb')})</button><button class="chip sm" data-a="plf" data-v="rk" aria-pressed="${pl.f === 'rk'}">RANKARA çalışması (${cnt('rk')})</button><button class="chip sm" data-a="plf" data-v="olc" aria-pressed="${pl.f === 'olc'}">Tarama ölçeği uyarısı (${all.filter((r) => (pl.ck === 'all' || r.ck === pl.ck) && r.ck === 'spor' && olcekR(r.p).some((x) => x.durum === 'bad' || x.durum === 'warn')).length})</button></div></div>
+    ${(() => { const showCl = pl.ck === 'all' && cks.length > 1;
       const uyari = (r) => { let f = []; try { f = flagsOf(r.p, r.ck, r.lr); } catch (e) { f = []; } const R = r.ck === 'spor' ? olcekR(r.p) : []; if (R.some((x) => x.durum === 'bad')) f.push(['bad', 'Ölçek: acil']); else { const n = R.filter((x) => x.durum === 'warn').length; if (n) f.push(['warn', `Ölçek: ${n}`]); } return f; };
-      return `<div class="card" style="overflow-x:auto;padding:0"><table class="ptab"><thead><tr><th>Dosya no</th>${showCl ? '<th>Poliklinik</th>' : ''}<th>Sporcu</th><th>Spor</th><th>Son kayıt</th><th>Kayıt</th><th>Tanı</th><th>Karar</th><th>Uyarı</th><th>Ön anket</th><th>Sonraki kontrol</th><th>Bekleyen tetkik</th></tr></thead><tbody>
-    ${rows.length ? rows.map((r) => { const tn = taniOf(r); const uy = uyari(r); const nrec = recsOf(r.p, r.ck).filter((x) => x.f !== 'gecmis').length;
-      return `<tr class="prow ${r.p.rankara === 'Evet' ? 'rk' : ''} ${r.dup ? 'dup' : ''}" data-a="openp" data-v="${r.p.id}" data-c="${r.ck}"><td><b>${esc(r.no)}</b></td>${showCl ? `<td>${esc(CL[r.ck].ad)}</td>` : ''}<td>${nm(r.p) ? '<b>' + esc(nm(r.p)) + '</b> · ' : ''}${r.p.sex === 'K' ? 'K' : 'E'} · ${ageOf(r.p) ?? '?'}</td><td>${esc(r.spor || '—')}</td>
-      <td>${r.lr ? esc(kisa(formOf(r.ck, r.lr.f).ad)) + ' · ' + fmtDate(r.lr.d.tarih) : '<span class="muted">Kayıt yok</span>'}</td><td style="text-align:center">${nrec || '—'}</td>
-      <td class="wr" title="${esc(tn.join(', '))}">${esc(tn.join(', ')) || '<span class="muted">—</span>'}</td><td class="wr">${esc(r.karar) || '<span class="muted">—</span>'}</td>
-      <td>${uy.length ? uy.map(([lv, t]) => `<span class="pill ${lv === 'bad' ? 'bad' : 'warn'}">${esc(t)}</span>`).join(' ') : '<span class="muted">—</span>'}</td>
-      <td>${r.p.ob ? fmtDate(isoOf(r.p.ob.ts)) : '<span class="muted">—</span>'}</td><td>${r.due ? `<span class="pill ${r.st}">${fmtDate(r.due)}</span>` : '<span class="muted">—</span>'}</td><td class="wr">${esc(r.bek.join(', ')) || '<span class="muted">—</span>'}</td></tr>`; }).join('') : `<tr><td colspan="${showCl ? 12 : 11}" class="muted">Bu seçimde sporcu yok.</td></tr>`}</tbody></table></div></div>`; })()}`;
+      const D = '<span class="muted">—</span>';
+      return `<div class="card" style="padding:0"><table class="ptab"><thead><tr><th>Dosya no</th><th>Ad soyad</th><th>Cinsiyet</th><th>Yaş</th>${showCl ? '<th>Poliklinik</th>' : ''}<th>Spor</th><th>Kulüp</th><th>Kayıt tarihi</th><th>İl</th><th>Tanı</th><th>Karar</th><th>Uyarı</th></tr></thead><tbody>
+    ${rows.length ? rows.map((r) => { const uy = uyari(r); const tn = taniOf(r.p, r.ck);
+      return `<tr class="prow ${r.p.rankara === 'Evet' ? 'rk' : ''} ${r.dup ? 'dup' : ''}" data-a="openp" data-v="${r.p.id}" data-c="${r.ck}"><td><b>${esc(r.no)}</b></td><td class="wr"><b>${esc(nm(r.p)) || D}</b></td><td>${r.p.sex === 'K' ? 'Kadın' : 'Erkek'}</td><td>${ageOf(r.p) ?? '—'}</td>${showCl ? `<td>${esc(CL[r.ck].ad)}</td>` : ''}<td>${esc(r.spor) || D}</td><td class="wr">${esc(r.kulup) || D}</td>
+      <td>${r.lr ? fmtDate(r.lr.d.tarih) : D}</td><td>${esc(ilOf(r.p)) || D}</td><td class="wr">${esc(tn.join(', ')) || D}</td><td class="wr">${esc(r.karar) || D}</td>
+      <td class="wr">${uy.length ? uy.map(([lv, t]) => `<span class="pill ${lv === 'bad' ? 'bad' : 'warn'}">${esc(t)}</span>`).join(' ') : D}</td></tr>`; }).join('') : `<tr><td colspan="${showCl ? 12 : 11}" class="muted">Bu seçimde sporcu yok.</td></tr>`}</tbody></table></div></div>`; })()}`;
 }
 async function savePListDOCX() {
   if (!S.dl) { toast('Bu görünümde dosya kaydı kullanılamıyor'); return; } const pl = S.pl || {};
   const rows = pRows().filter((r) => pl.ck === 'all' || !pl.ck || r.ck === pl.ck).sort((a, b) => a.no.localeCompare(b.no, 'tr'));
   const host = document.createElement('div'); host.style.cssText = 'position:absolute;left:-9999px;top:0;width:794px';
-  host.innerHTML = `<div data-sz="26" data-b="1" data-col="0F2A3A" data-ppr="line">Sporcu listesi · ${fmtDate(todayISO())}</div><table><tr><th>Dosya no</th><th>Sporcu</th><th>Son kayıt</th><th>Karar</th><th>Sonraki kontrol</th><th>Bekleyen tetkik</th></tr>${rows.map((r) => `<tr><td>${esc(r.no)}</td><td>${pl.names && r.p.kimRiza === 'Alındı' && r.p.kim && r.p.kim.ad ? esc(r.p.kim.ad) + ', ' : ''}${r.p.sex === 'K' ? 'K' : 'E'}, ${ageOf(r.p) ?? '?'} yaş</td><td>${r.lr ? esc(formOf(r.ck, r.lr.f).ad) + ' ' + fmtDate(r.lr.d.tarih) : ''}</td><td>${esc(r.karar)}</td><td>${r.due ? fmtDate(r.due) : ''}</td><td>${esc(r.bek.join(', '))}</td></tr>`).join('')}</table>`;
+  host.innerHTML = `<div data-sz="26" data-b="1" data-col="0F2A3A" data-ppr="line">Sporcu listesi · ${fmtDate(todayISO())}</div><table><tr><th>Dosya no</th><th>Ad soyad</th><th>Cinsiyet</th><th>Yaş</th><th>Spor</th><th>Kulüp</th><th>Kayıt tarihi</th><th>İl</th><th>Tanı</th><th>Karar</th></tr>${rows.map((r) => `<tr><td>${esc(r.no)}</td><td>${r.p.kimRiza === 'Alındı' && r.p.kim && r.p.kim.ad ? esc(r.p.kim.ad) : ''}</td><td>${r.p.sex === 'K' ? 'Kadın' : 'Erkek'}</td><td>${ageOf(r.p) ?? ''}</td><td>${esc(r.spor)}</td><td>${esc(r.kulup)}</td><td>${r.lr ? fmtDate(r.lr.d.tarih) : ''}</td><td>${esc(ilOf(r.p))}</td><td>${esc(taniOf(r.p, r.ck).join(', '))}</td><td>${esc(r.karar)}</td></tr>`).join('')}</table>`;
   document.body.appendChild(host);
   try { await S.dl.save({ filename: `SPORIUM_sporcu_listesi_${todayISO()}.docx`, data: await docxBlob(host, { narrow: true }) }); toast('Liste kaydedildi'); } catch (e) { toast(e && (e.code === 'declined' || e.code === 'cancelled') ? 'Kaydetme iptal edildi' : 'Liste oluşturulamadı' + errTxt(e)); } finally { host.remove(); }
 }
@@ -2941,8 +2973,7 @@ function vPatient() {
       ${others.length ? `<div class="row small">Diğer poliklinikler: ${others.map((x) => `<button class="pill neu" data-a="openp" data-v="${p.id}" data-c="${x.k}" style="border:0">${x.ad} · ${esc(fileNo(p, x.k))}</button>`).join(' ')}</div>` : ''}</div></div></div>
     <div class="card stack"><h3>Yeni kayıt</h3><div class="formbtns">${c.forms.map((f) => { const done = f.once && recs.some((r) => r.f === f.k);
       return done ? `<button class="formbtn done" data-a="editform" data-v="${f.k}"><b>${f.ad}</b><span>${f.tur} · tamamlandı · eksikleri tamamlamak için dokunun</span></button>` : `<button class="formbtn" data-a="newrec" data-v="${f.k}"><b>${f.ad}</b><span>${f.tur}</span></button>`; }).join('')}</div></div>
-    ${['spor', 'ileko'].includes(c.k) ? kalpKart(p) : ''}
-    ${obCard(p, c)}
+    <div class="pgrid2">${['spor', 'ileko'].includes(c.k) ? kalpKart(p) : ''}${obCard(p, c)}</div>
     ${(() => { const lr = lastRec(p, c.k); return lr ? alertsHTML(ctxOf(p, c.k, lr)) : ''; })()}
     ${trendsHTML(p)}
     <div class="card"><div class="row between" style="margin-bottom:10px"><h3 style="margin:0">Kayıtlar</h3>${recs.length ? '<div class="row">' + (c.k === 'spor' && recs.some((r) => r.f === 'ilk') ? '<button class="btn sm pri" data-a="sprlast">Sporcu raporu (PDF)</button>' : '') + '<button class="btn sm" data-a="anonall">Tüm verileri kimliksiz kopyala</button><button class="btn sm" data-a="kursozet">Tüm süreç özeti (Word)</button></div>' : ''}</div><div class="list">${recs.length ? recs.slice().reverse().map((r) => { const f = formOf(c.k, r.f); const ctx = ctxOf(p, c.k, r); const fl = flagsOf(p, c.k, r);
@@ -3138,8 +3169,12 @@ function vWiz() {
     const oaN = W.rec.oa && st.f.flatMap((x) => (x.t === 'view' ? x.f : [x])).some((x) => W.rec.oa.keys.includes(x.k)) ? `<div class="alert warn" style="margin-bottom:12px">Bu bölümdeki bazı yanıtlar sporcunun ön anketinden dolduruldu (${fmtDate(isoOf(W.rec.oa.ts))}). Sporcuyla birlikte gözden geçirin, gerekirse düzeltin.</div>` : '';
     const sub = page.length > 1 ? `<h3 class="pgsub">${esc(st.seg ? st.ad.replace(st.segAd + ' · ', '') : st.ad)}</h3>` : '';
     return sub + oaN + viewSummary(st, ctx) + `<div class="card wizcols">${st.f.map((fl) => fieldHTML(fl, ctx)).join('')}</div>` + (gate ? `<div class="alert ${gate.l || 'warn'}" style="margin-top:12px">${esc(gate.t)}</div>` : ''); }).join('');
-  return hdr + segbar + body + END;
+  const mk = mnKey(st0); const mnote = mk && !page.some((j) => f.steps[j].f.some((x) => x.t === 'review') || /^Tanı ve karar|^Karar$/.test(f.steps[j].ad)) ? `<div class="card" style="margin-top:12px">${fieldHTML(text(mk, 'Notlarım', { opt: true, rows: 3, ph: 'Bu bölümle ilgili notunuz' }), ctx)}</div>` : '';
+  return hdr + segbar + body + mnote + END;
 }
+/* Her bölümün sonunda hekimin serbest notu: anahtar bölümün kimliğinden üretilir (mn_…) */
+function mnKey(st) { if (!st) return ''; const b = st.seg || st.pg || st.ad || ''; const k = String(b).toLocaleLowerCase('tr').replace(/ç/g, 'c').replace(/ğ/g, 'g').replace(/ı/g, 'i').replace(/ö/g, 'o').replace(/ş/g, 's').replace(/ü/g, 'u').replace(/[^a-z0-9]+/g, '').slice(0, 24); return k ? 'mn_' + k : ''; }
+function mnList(f, d) { const out = []; const seen = new Set(); for (const st of f.steps) { const k = mnKey(st); if (!k || seen.has(k)) continue; seen.add(k); const v = String(d[k] || '').trim(); if (v) out.push([st.segAd || st.ad, v]); } return out; }
 function wizPages(f, d, ctx) {
   const pages = []; let cur = null, key = null;
   f.steps.forEach((st, i) => { if (st.when && !st.when(d, ctx)) return; const g = st.gate ? 'g' + i : st.seg ? 's:' + st.seg : st.pg ? 'p:' + st.pg : 'n' + i;
@@ -4314,9 +4349,10 @@ document.addEventListener('click', async (e) => {
     case 'camflip': S.camFace = (S.camFace || 'environment') === 'environment' ? 'user' : 'environment'; startCam(); break;
     case 'camfile': $('#camInput').value = ''; $('#camInput').click(); break;
     case 'camskip': go('patient'); break;
-    case 'plist': S.pl = S.pl || { ck: 'all', f: 'all', names: false }; S.pl.ck = v || 'all'; S.plFrom = S.view; go('plist'); break;
+    case 'plist': S.pl = S.pl || { ck: 'all', f: 'all', names: false }; S.pl.ck = v || 'all'; S.pl.f = 'all'; S.plFrom = S.view; go('plist'); break;
     case 'plck': S.pl.ck = v; render(); break;
     case 'plf': S.pl.f = v; render(); break;
+    case 'plgo': S.pl = { ck: 'all', f: v || 'all', names: false }; S.plFrom = S.view; go('plist'); break;
     case 'plnames': S.pl.names = !S.pl.names; render(); break;
     case 'plword': await savePListDOCX(); break;
     case 'delp': confirmBox('Sporcu bu poliklinikten çıkarılsın mı? Bu polikliniğe ait kayıtları da silinir. Başka poliklinikte kaydı varsa orada kalır.', 'Çıkar', async () => {

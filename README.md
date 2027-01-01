@@ -1,4 +1,12 @@
 # rankara
+## Sürüm 8.8
+- Bütün ekranlar (açılış, liste, sporcu sayfası, kayıt ve rapor ekranları) tam genişlikte açılır.
+- Açılış ekranında sayılar (sporcu, bu ay görülen, kontrolü yaklaşan/geçen, kararı verilmemiş, bekleyen tetkik, tarama ölçeği uyarısı) ve son görülen sporcular yer alır; sayıya tıklanınca liste o filtreyle açılır.
+- Sporcu listesi sütunları: Dosya no, Ad soyad, Cinsiyet, Yaş, Spor, Kulüp, Kayıt tarihi, İl, Tanı, Karar, Uyarı. Adres listede yalnız il olarak görünür.
+- İlk değerlendirmenin spor öyküsüne "Spor kulübü / topluluğu" alanı eklendi; listede Kulüp sütununda görünür.
+- Kayıt formunun her bölümünün sonunda hekimin serbest notu için "Notlarım" alanı var; notlar Toplu bakışta "Bölüm notlarım" başlığı altında toplanır, sporcu raporuna girmez.
+- Sporcu sayfasında Kalp görseli ile Sporcu ön anketi yan yana.
+
 ## Sürüm 8.7
 - Uygulama her zaman açık (beyaz) temada; bilgisayar karanlık moddayken de koyu mavi görünmüyor. Zemin yumuşak kırık beyaz (#F4F6F9), kartlar beyaz.
 - Tüm ekranlar daha geniş (en çok 1280 px; kayıt ekranı ve sporcu listesi 1680 px).
