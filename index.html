@@ -268,6 +268,7 @@ textarea { min-height: 100px; resize: vertical; }
 <input id="obFile" type="file" accept=".json,application/json,.txt,text/plain" hidden>
 <input id="wordFile" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple hidden>
 
+<script src="olcek.js"></script>
 <script>
 /* RANKARA çevrimdışı çalışma katmanı: kayıtlar yalnız bu cihazda (IndexedDB) tutulur, hiçbir sunucuya gönderilmez */
 (function () {
@@ -1813,7 +1814,8 @@ const LAB_GRUP = [
   ['Hormon, kardiyak belirteç, koagülasyon ve HbA1c', [['ferritin', 'Ferritin', 'µg/L', 1, 5000, 80, 2], ['folat', 'Folat', 'µg/L', 0.5, 50, 8, 1], ['insulin', 'İnsülin (açlık)', 'mU/L', 0.5, 300, 8, 1],
     ['st4', 'Serbest T4', 'ng/dL', 0.1, 8, 1.1, 2], ['tsh', 'TSH', 'mU/L', 0.005, 100, 2, 4], ['b12', 'B12 vitamini', 'ng/L', 50, 3000, 400, 0], ['trop', 'hs-Troponin I', 'ng/L', 0, 50000, 3, 1],
     ['bnp', 'BNP', 'ng/L', 0, 5000, 20, 1], ['ddimer', 'D-dimer', 'ng/mL FEU', 0, 20000, 200, 0], ['hba1c', 'HbA1c', '%', 3, 18, 5.4, 1], ['hba1cifcc', 'HbA1c (IFCC)', 'mmol/mol', 10, 170, 36, 0]]],
-  ['Ek tetkikler', [['hscrp', 'hs-CRP', 'mg/L', 0, 200, 1, 2], ['lpa', 'Lipoprotein(a)', 'g/L', 0, 5, 0.2, 2], ['apob', 'Apolipoprotein B', 'mg/dL', 10, 300, 90, 0]]],
+  ['Ek tetkikler', [['hscrp', 'hs-CRP', 'mg/L', 0, 200, 1, 2], ['lpa', 'Lipoprotein(a)', 'g/L', 0, 5, 0.2, 2], ['apob', 'Apolipoprotein B', 'mg/dL', 10, 300, 90, 0],
+    ['ft3', 'Serbest T3', 'pg/mL', 0.5, 20, 3, 2], ['kortizol', 'Kortizol (sabah)', 'µg/dL', 0.5, 80, 12, 1], ['ttesto', 'Total testosteron', 'ng/dL', 1, 2000, 500, 0], ['stesto', 'Serbest testosteron', 'pg/mL', 0.1, 300, 10, 1]]],
   ['Hemogram', [['wbc', 'WBC (lökosit)', '×10³/µL', 0.5, 100, 6, 1], ['neu', 'Nötrofil #', '×10³/µL', 0, 80, 3.5, 2], ['lym', 'Lenfosit #', '×10³/µL', 0, 50, 2, 2], ['mono', 'Monosit #', '×10³/µL', 0, 10, 0.5, 2],
     ['eos', 'Eozinofil #', '×10³/µL', 0, 10, 0.15, 2], ['baso', 'Bazofil #', '×10³/µL', 0, 5, 0.03, 2], ['neup', 'Nötrofil %', '%', 0, 100, 58, 1], ['lymp', 'Lenfosit %', '%', 0, 100, 32, 1], ['monop', 'Monosit %', '%', 0, 100, 7, 1],
     ['eosp', 'Eozinofil %', '%', 0, 100, 2, 1], ['basop', 'Bazofil %', '%', 0, 100, 0.5, 1], ['igr', 'İmmatür granülosit #', '×10³/µL', 0, 5, 0.01, 2], ['igrp', 'İmmatür granülosit %', '%', 0, 20, 0.2, 1],
@@ -2524,6 +2526,7 @@ function obPreviewHTML() {
     ${old ? '<div class="alert warn">Bu anket 60 günden eski; kayda ön doldurmada kullanılmaz, yalnızca görüntülenir.</div>' : ''}
     ${p.ob ? '<div class="small muted">Bu hastada daha önce alınmış bir ön anket var; yenisi onun yerine geçer.</div>' : ''}
     ${sym ? '<div class="alert bad">Eforla ilişkili kalp yakınması bildirilmiş.</div>' : ''}
+    ${(() => { try { return OLCEK.sonuc(P.a).some((r) => r.id === 'phq9i9') ? '<div class="alert bad">PHQ-9 9. madde olumlu: sporcunun güvenliğini sağlamak için hemen harekete geçin.</div>' : ''; } catch (e) { return ''; } })()}
     <div class="small muted">Bu cevaplar sporcunun kendi beyanıdır. Dosyayı herkes üretebileceği için, sporcuyla birlikte doğrulayın.</div>
     <details><summary><b>Cevapları göster (${P.lines.length})</b></summary>${Object.entries(g).map(([sec, ls]) => `<h4 style="margin:12px 0 4px">${esc(sec)}</h4>${ls.map((x) => `<div class="small"><span class="muted">${esc(x.l)}:</span> ${esc(x.v)}</div>`).join('')}`).join('') || '<p class="muted small">Hiçbir bölüm doldurulmamış.</p>'}</details>
     ${P.skippedSections.length ? `<div class="small"><b>Vizitte konuşulacak bölümler:</b> ${P.skippedSections.map(esc).join(', ')}</div>` : ''}
@@ -2551,6 +2554,33 @@ function obMsg() {
     'Prof. Dr. Mustafa Gökhan Vural', 'Sanatoryum Spor Kardiyolojisi Polikliniği'].join('\n');
 }
 function obTel(p) { const t = p.kimRiza === 'Alındı' && p.kim ? String(p.kim.tel || '').replace(/\D/g, '') : ''; if (!t) return ''; if (t.length === 11 && t[0] === '0') return '9' + t; if (t.length === 10 && t[0] === '5') return '90' + t; return t; }
+/* Tarama ölçekleri: sonuçlar ve yorumlar yalnız hekim ekranında gösterilir; rapora ve dışa aktarıma girmez. */
+function olcekR(p) { try { return p && p.ob && p.ob.a && window.OLCEK ? OLCEK.sonuc(p.ob.a, { sex: p.sex }) : []; } catch (e) { return []; } }
+function olcekHTML(p) { const R = olcekR(p); if (!R.length) return '';
+  return `<div class="fld"><h3 style="margin:0 0 8px">Tarama ölçekleri · ön anket ${fmtDate(isoOf(p.ob.ts))}</h3>${R.map((r) => `<div style="display:flex;gap:10px;align-items:baseline;margin:8px 0"><span class="pill ${r.durum === 'bad' ? 'bad' : r.durum === 'warn' ? 'warn' : r.durum === 'ok' ? 'ok' : 'neu'}" style="flex:none;min-width:26px;justify-content:center">${r.durum === 'bad' ? '!' : r.durum === 'warn' ? '•' : r.durum === 'ok' ? '✓' : '–'}</span><div><b>${esc(r.ad)}</b>${r.puan != null ? ` · <b>${esc(String(r.puan))}</b>${r.aralik ? ` <span class="muted small">(${esc(r.aralik)})</span>` : ''}` : ''}<div class="small" style="line-height:1.5">${esc(r.yorum)}</div></div></div>`).join('')}
+    <p class="small muted" style="margin:6px 0 0">Ölçek puanları tanı koymaz. APSQ, PHQ-9, ASSQ, madde kullanımı, BEDA-Q, LEAF-Q, LEAM-Q ve OSTRC-H2 için kliniğin kendi Türkçe çevirisi kullanıldı; geçerliği sınanmış Türkçe sürüm değildir.</p></div>`; }
+/* İstenecek tetkikler: IOC 2009 PHE, AIS demir çerçevesi, IOC REDs 2023 Kutu 2, EVH literatürü */
+function istemler(p, d) { d = d || {}; const R = olcekR(p); const reds = R.some((r) => r.redsRisk); const A = (p.ob && p.ob.a) || {};
+  const oz = [...(Array.isArray(d.oz) ? d.oz : []), ...(Array.isArray(A.oz) ? A.oz : [])]; const ek = { ...(A.ek1 || {}), ...(d.ek1 || {}) };
+  const solunum = oz.includes('Astım') || oz.includes('KOAH') || ek.s10 === true;
+  const has = (...k) => k.every((x) => isNum(d[x]));
+  const L = [['Her sporcu', 'Tam idrar tetkiki', 'Biyokimya laboratuvarı', 'IOC 2009; belirti ve risk öyküsü yoksa gerekliliği tartışmalı', Array.isArray(d.tit) && d.tit.length > 0],
+    ['Her sporcu', 'Ferritin, hemoglobin, transferrin satürasyonu (sabah, hastalık yokken; öykü yoksa yılda bir)', 'Hematoloji ve biyokimya laboratuvarı', 'AIS demir taraması çerçevesi', has('ferritin', 'hb', 'tsat')],
+    ['Her sporcu', '12 derivasyonlu EKG (antrenman olmayan bir günde, istirahatte)', 'Spor kardiyolojisi polikliniği', 'IOC 2009', false],
+    ['Her sporcu', 'Diş muayenesi, görme keskinliği, aşı durumunun sorgulanması', 'Diş ve göz polikliniği; anamnez', 'IOC 2009', false]];
+  if (p.sex === 'K') L.push(['Kadın sporcu', 'Tam kan sayımı; dayanıklılık sporu yapıyorsa serum ferritin', 'Hematoloji laboratuvarı', 'IOC 2009', has('hb')]);
+  if (reds) { L.push(['REDs şüphesi', 'Formüllü tam kan ve demir paneli (demir, ferritin, transferrin, demir bağlama kapasitesi)', 'Hematoloji ve biyokimya laboratuvarı', 'IOC REDs 2023, Kutu 2', has('hb', 'ferritin')],
+      ['REDs şüphesi', 'TSH, serbest T4, serbest T3', 'Hormon laboratuvarı', 'IOC REDs 2023, Kutu 2', has('tsh', 'st4', 'ft3')],
+      ['REDs şüphesi', 'Açlık glukozu, açlık insülini, lipid paneli (HDL, LDL, total kolesterol, trigliserid)', 'Biyokimya laboratuvarı', 'IOC REDs 2023, Kutu 2', has('glu', 'insulin', 'tk', 'ldl', 'hdl', 'tg')],
+      ['REDs şüphesi', 'Sabah serum kortizolü', 'Hormon laboratuvarı', 'IOC REDs 2023, Kutu 2', has('kortizol')]);
+    if (p.sex === 'E') L.push(['REDs şüphesi', 'Sabah total ve serbest testosteron', 'Hormon laboratuvarı', 'IOC REDs 2023, Kutu 2', has('ttesto', 'stesto')]);
+    L.push(['REDs şüphesi', 'DXA (yaşa ve cinsiyete uygun bölgeler; genç sporcuda Z skoru)', 'Nükleer tıp ya da radyoloji', 'IOC REDs 2023, Kutu 2', false],
+      ['REDs şüphesi', 'Dinlenme metabolizma hızı (indirekt kalorimetri)', 'Metabolik ölçüm cihazı olan laboratuvar', 'IOC REDs 2023, Kutu 2', false]); }
+  if (solunum) L.push(['Solunum yakınması ya da astım', 'Bronş provokasyon testi: tercihen EVH, provokasyon öncesi ve sonrası FEV1', 'Göğüs hastalıkları, SFT laboratuvarı', 'Dickinson 2006; Hull 2016', false]);
+  return L; }
+function istemHTML(p, d) { const L = istemler(p, d); const g = {}; L.forEach((x) => (g[x[0]] = g[x[0]] || []).push(x));
+  return `<div class="fld"><h3 style="margin:0 0 8px">İstenecek tetkikler</h3>${Object.entries(g).map(([k, xs]) => `<div class="small muted" style="font-weight:700;margin:8px 0 4px">${esc(k)}</div>${xs.map(([, t, n, src, ok]) => `<div style="display:flex;gap:8px;align-items:baseline;margin:3px 0"><span class="pill ${ok ? 'ok' : 'neu'}" style="flex:none">${ok ? '✓' : '○'}</span><span>${esc(t)} <span class="muted small">· ${esc(n)} · ${esc(src)}</span></span></div>`).join('')}`).join('')}
+    <p class="small muted" style="margin:6px 0 0">Rutin akciğer filmi, rutin D vitamini ve sakatlık tahmin testleri listede yer almaz. ✓ işaretli tetkiklerin sonucu kayda girilmiştir.</p></div>`; }
 function obCard(p, c) {
   if (c.k !== 'spor') return '';
   const ob = p.ob;
@@ -2560,6 +2590,8 @@ function obCard(p, c) {
     ${sym ? '<div class="alert bad">Eforla ilişkili kalp yakınması bildirilmiş.</div>' : ''}
     <details><summary><b>Cevapları göster (${ob.lines.length})</b></summary>${Object.entries(g).map(([sec, ls]) => `<h4 style="margin:12px 0 4px">${esc(sec)}</h4>${ls.map((x) => `<div class="small"><span class="muted">${esc(x.l)}:</span> ${esc(x.v)}</div>`).join('')}`).join('') || '<p class="muted small">Hiçbir bölüm doldurulmamış.</p>'}</details>
     ${ob.skippedSections && ob.skippedSections.length ? `<div class="small"><b>Vizitte konuşulacak bölümler:</b> ${ob.skippedSections.map(esc).join(', ')}</div>` : ''}
+    ${olcekR(p).some((r) => r.id === 'phq9i9') ? '<div class="alert bad">PHQ-9 9. madde olumlu: sporcunun güvenliğini sağlamak için hemen harekete geçin.</div>' : ''}
+    ${olcekHTML(p)}
     <div class="small muted">Yeni kayıt açtığınızda bu cevaplar formlara ön doldurulur; sporcuyla birlikte gözden geçirin.</div>
     <div class="row"><button class="btn sm" data-a="obqr">Yeni QR okut</button><button class="btn sm" data-a="obopen">Dosyadan al</button><button class="btn sm danger" data-a="obdel">Ön anketi sil</button></div></div>`;
 }
@@ -2625,6 +2657,7 @@ function reviewHTML(ctx) {
   { const PIN = d.pin || {}; const seen = new Set(); if (Object.keys(PIN).length) for (const st of f.steps) { if (st.f.some((x) => x.t === 'review')) break; for (const fl of st.f.flatMap((x) => (x.t === 'view' ? x.f : [x]))) { if (!fl.k || !PIN[fl.k] || seen.has(fl.k)) continue; seen.add(fl.k);
       let v = null; if (fl.t === 'calc') { const r = fl.fn(ctx); v = r ? trn(r.v) : null; } else v = fmtVal(fl, withDig(fl, d[fl.k], d)); add('İşaretlenen bulgular', `${st.segAd || st.ad} · ${fl.label}: ${v != null && v !== '' ? v : 'değer girilmedi'}`, 'warn'); } } }
   if (String(d.yaknot || '').trim()) add('Yakınma ve öykü', 'Yakınma: ' + d.yaknot.trim(), 'warn');
+  if (ck === 'spor') olcekR(p).filter((r) => r.durum === 'warn' || r.durum === 'bad').forEach((r) => add('Tarama ölçekleri', `${r.ad}${r.puan != null ? ': ' + r.puan : ''} · ${r.yorum}`, r.durum));
   if (ck === 'spor' && (rec.f === 'ilk' || rec.f === 'izlem')) { const sk = d.skip || {}; const E = [];
     if (!sk.lab && LAB_ALL.some(([k]) => isNum(d[k])) && !d.labtarih) E.push('Laboratuvar sonuç tarihi girilmedi');
     E.forEach((t) => add('Eksik kalanlar', t, 'warn')); }
@@ -2646,6 +2679,7 @@ function reviewHTML(ctx) {
   const nAll = [...groups.values()].reduce((a, x) => a + x.length, 0);
   return `<div class="fld"><h3 style="margin:0 0 8px">Dikkat gerektiren bulgular${nAll ? ` <span class="pill warn">${nAll}</span>` : ''}</h3>${nAll ? [...groups.entries()].map(([g, it]) => `<div class="card" style="margin:0 0 8px;padding:10px 14px"><div class="small muted" style="font-weight:700;margin-bottom:4px">${esc(g)}</div>${it.map(([t, lv]) => `<div style="display:flex;gap:8px;align-items:baseline;margin:3px 0"><span class="pill ${lv === 'bad' ? 'bad' : 'warn'}" style="flex:none">${lv === 'bad' ? '!' : '•'}</span><span>${esc(t)}</span></div>`).join('')}</div>`).join('') : '<p class="muted">Girilen bilgilerde normal aralık dışında ya da patolojik olarak işaretlenmiş bulgu yok.</p>'}</div>
     <div class="fld"><h3 style="margin:0 0 8px">Özgeçmiş ve tedavi</h3><table class="kimgrid" style="width:100%">${oz.map(([a, b]) => `<tr><th style="text-align:left;width:190px;vertical-align:top;padding:4px 8px 4px 0">${esc(a)}</th><td style="padding:4px 0">${esc(b)}</td></tr>`).join('')}</table></div>
+    ${ck === 'spor' ? olcekHTML(p) + istemHTML(p, d) : ''}
     <div class="fld"><h3 style="margin:0 0 8px">Şimdiye kadar girilenlerin özeti</h3><p style="line-height:1.55;margin:0">${esc(oz2)}</p></div>`; }
 function flagsOf(p, ck, rec) {
   if (!rec) return [];
@@ -2709,7 +2743,7 @@ async function secureExit(force) {
   lock('Güvenli çıkış yapıldı. Sporcu verileri ekrandan ve bellekten silindi.' + (n ? ' Açık formdaki bilgiler kaydedildi.' : ''));
 }
 /* Güncelle: sunucudaki sürümü denetler; yeni sürüm varsa eski önbelleği silip yeni sürümle yeniden açar (kayıtlar etkilenmez) */
-const APP_VER = '8.1';
+const APP_VER = '8.2';
 async function appUpdate() {
   if (S.wiz && !S.wiz.saved) { toast('Önce açık formu kaydedin ya da vazgeçin'); return; }
   if (!navigator.onLine) { toast('Güncelleme için internet bağlantısı gerekir'); return; }
@@ -3986,8 +4020,8 @@ function ozetSporIlk(p, ck, rec) {
   if (on('lab')) { const LBL = Object.fromEntries([...LAB_ALL.map(([k, l, u]) => [k, [l, u]]), ['ntpro', ['NT-proBNP', 'ng/L']], ['vitd', ['25-OH D vitamini', 'ng/mL']]]);
     const lw = (l) => (/^[A-ZÇĞİÖŞÜ][A-ZÇĞİÖŞÜ0-9]/.test(l) || /^(HbA1c|hs-)/.test(l) ? l : l.charAt(0).toLocaleLowerCase('tr') + l.slice(1)); const V = (k) => `${lw(LBL[k][0])} ${trn(d[k])}${LBL[k][1] ? ' ' + LBL[k][1] : ''}`;
     const G = [['tam kan parametreleri', ['wbc', 'neu', 'lym', 'mono', 'eos', 'baso', 'neup', 'lymp', 'monop', 'eosp', 'basop', 'igr', 'igrp', 'rbc', 'hb', 'hct', 'mcv', 'mch', 'mchc', 'rdw', 'plt', 'mpv', 'pct', 'pdw', 'fe', 'uibc', 'tdbk', 'tsat', 'ferritin', 'b12', 'folat']],
-      ['biyokimya parametreleri', ['ure', 'kreat', 'gfr', 'urik', 'tprot', 'alb', 'tbil', 'dbil', 'ibil', 'alt', 'ast', 'ldh', 'ck', 'na', 'k', 'ca', 'mg', 'fosfor']], ['metabolik parametreler', ['glu', 'hba1c', 'hba1cifcc', 'insulin']], ['tiroid fonksiyon testleri', ['tsh', 'st4']],
-      ['inflamasyon belirteçleri', ['crp', 'hscrp']], ['kardiyak belirteçler', ['trop', 'bnp', 'ntpro', 'ddimer']], ['vitamin D düzeyi', ['vitd']]];
+      ['biyokimya parametreleri', ['ure', 'kreat', 'gfr', 'urik', 'tprot', 'alb', 'tbil', 'dbil', 'ibil', 'alt', 'ast', 'ldh', 'ck', 'na', 'k', 'ca', 'mg', 'fosfor']], ['metabolik parametreler', ['glu', 'hba1c', 'hba1cifcc', 'insulin']], ['tiroid fonksiyon testleri', ['tsh', 'st4', 'ft3']],
+      ['inflamasyon belirteçleri', ['crp', 'hscrp']], ['hormon düzeyleri', ['kortizol', 'ttesto', 'stesto']], ['kardiyak belirteçler', ['trop', 'bnp', 'ntpro', 'ddimer']], ['vitamin D düzeyi', ['vitd']]];
     const parts = []; let any = false;
     for (const [g, ks] of G) { const has1 = ks.filter((k) => isNum(d[k])); if (!has1.length) continue; any = true; const ab = has1.filter((k) => { const r = refState(k, d[k], ctx); return r && r.s; }); const nr = has1.filter((k) => !refState(k, d[k], ctx)); const rest = has1.length - ab.length - nr.length;
       const nrT = nr.length ? '; ' + J(nr.map(V)) + ' olarak ölçüldü' : '';

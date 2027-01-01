@@ -70,6 +70,7 @@ dl { margin:0; } dt { font-weight:600; font-size:15px; color:var(--muted); margi
 <div class="wrap" id="app"></div>
 <div class="nav" id="nav" hidden><div class="in" id="navin"></div></div>
 <script src="vendor/qr/qrcode.min.js"></script>
+<script src="olcek.js"></script>
 <script>
 'use strict';
 /* =====================================================================
@@ -123,6 +124,7 @@ const SECTIONS = [
     { t: 'single', k: 'degisim', l: 'Son 12 haftada antrenman yükünüz nasıl değişti?', o: ['Belirgin arttı', 'Biraz arttı', 'Değişmedi', 'Azaldı'] },
     { t: 'single', k: 'ara', l: 'Son 3 ayda hastalık, ateş ya da sakatlık yüzünden antrenmana ara verdiniz mi?', o: ['Hayır', 'Evet, 1 haftadan kısa', 'Evet, 1 hafta ya da daha uzun'] }
   ] },
+  { id: 'ostrc', ad: 'Son 7 günde sağlık durumunuz', ne: 'Sakatlık, hastalık ya da başka bir sağlık sorununun son bir haftada antrenmanınızı etkileyip etkilemediğini bilmek, değerlendirmeyi ve izlemi kolaylaştırır.', q: OLCEK.Q.ostrc },
   { id: 'kalp', ad: 'Kalple ilgili yakınmalar', ne: 'Bu bölüm, spor sırasında kalp kaynaklı bir sorun olup olmadığını anlamak için en önemli bölümdür.', uyari: 'Egzersiz sırasında bayılma, göğüs ağrısı ya da şiddetli çarpıntı şu anda da sürüyorsa randevuyu beklemeyin; en yakın acile başvurun ya da 112’yi arayın.', q: [
     { t: 'yn', k: 'ek1', l: 'Aşağıdakilerden hangileri sizde oldu?', items: [
       ['s5', 'Egzersiz sırasında ya da hemen sonrasında bayıldınız ya da bayılacak gibi oldunuz'],
@@ -174,6 +176,20 @@ const SECTIONS = [
     { t: 'single', k: 'menop', l: 'Menopoz durumunuz', o: ['Premenopoz', 'Perimenopoz', 'Postmenopoz', 'Cerrahi menopoz', 'Bilinmiyor'], when: () => S.kim.sex === 'K', help: 'Premenopoz: adetleriniz düzenli; perimenopoz: adetleriniz düzensizleşti; postmenopoz: 12 aydır adet görmüyorsunuz.' },
     { t: 'single', k: 'hrt', l: 'Menopoz için hormon tedavisi kullanıyor musunuz?', o: ['Kullanmıyor', 'Kullanıyor'], when: (a) => S.kim.sex === 'K' && ['Perimenopoz', 'Postmenopoz', 'Cerrahi menopoz'].includes(a.menop) }
   ] },
+  { id: 'ruh', ad: 'Ruh sağlığı, uyku ve alışkanlıklar', ne: 'Sporcularda ruh sağlığıyla ilgili yakınmalar sık görülür ve hem sağlığı hem performansı etkileyebilir. Bu sorular Uluslararası Olimpiyat Komitesi’nin sporcu ruh sağlığı değerlendirme aracına dayanır ve tanı koymaz.', uyari: 'Kendinizi çok kötü hissediyor ve güvende olmadığınızı düşünüyorsanız randevuyu beklemeyin; 112’yi arayın ya da en yakın acil servise başvurun.', when: () => yas() >= 16, q: [
+    OLCEK.Q.apsq,
+    { ...OLCEK.Q.gad7, when: STEP2, help: 'Verdiğiniz cevaplara göre birkaç soru daha soruyoruz.' },
+    { ...OLCEK.Q.phq9, when: STEP2 },
+    ...OLCEK.Q.assq.map((q) => ({ ...q, when: STEP2 })),
+    { ...OLCEK.Q.madde, when: STEP2 },
+    { ...OLCEK.Q.maddeler, when: STEP2 },
+    ...OLCEK.Q.beda.map((q) => ({ ...q, when: (a) => STEP2(a) && (!q.when || q.when(a)) })),
+    ...OLCEK.Q.audit.map((q, i) => ({ ...q, when: DRINK, help: i === 0 ? 'Bu sorular alkol kullanan sporculara sorulur.' : undefined }))
+  ] },
+  { id: 'enerji', ad: 'Enerji dengesi', ne: 'Yetersiz enerji alımı sakatlık, sindirim yakınmaları ve hormon dengesindeki değişikliklerle kendini gösterebilir. Bu sorular bu belirtileri taramak için uluslararası kullanılan anketlerden alınmıştır.', when: () => yas() >= 18 && (S.kim.sex === 'E' || (S.kim.sex === 'K' && !['Postmenopoz', 'Cerrahi menopoz'].includes(S.ans.menop))), q: [
+    ...OLCEK.Q.leafq.map((q) => ({ ...q, when: (a) => S.kim.sex === 'K' && (!q.when || q.when(a)) })),
+    { ...OLCEK.Q.leamq, when: () => S.kim.sex === 'E' }
+  ] },
   { id: 'saat', ad: 'Akıllı saat ve antrenman programı', ne: 'Akıllı saatiniz ya da antrenmanlarınızı kaydettiğiniz bir program varsa, aşağıdaki değerleri oradan bakarak yazın. Bilmediğiniz değeri boş bırakın.', q: [
     { t: 'single', k: 'gccihaz', l: 'Akıllı saat ya da bileklik kullanıyor musunuz?', o: ['Kullanmıyor', 'Garmin', 'Apple Watch', 'Polar', 'Suunto', 'Coros', 'Diğer'] },
     { t: 'text', k: 'gcmodel', l: 'Modeli', when: GCON },
@@ -196,10 +212,16 @@ const SECTIONS = [
     { t: 'text', k: 'stpr', l: 'En iyi dereceleriniz (ör. 5 km 24:30, 10 km 51:10, yarı maraton 1:55)', when: STON }
   ] }
 ];
+function yas() { const b = +S.kim.by; return b ? new Date().getFullYear() - b : 0; }
+function APSQ_SUM(a) { const v = a.apsq; if (!v || typeof v !== 'object') return null; const ks = OLCEK.Q.apsq.items.map(([k]) => k); if (!ks.every((k) => Number.isInteger(v[k]))) return null; return ks.reduce((s, k) => s + v[k] + 1, 0); }
+function STEP2(a) { const s = APSQ_SUM(a); return s != null && s >= 17; }
+function DRINK(a) { return a.alkol !== 'Hiç' && a.alkol !== NEG; }
 function GCON(a) { return !!a.gccihaz && a.gccihaz !== 'Kullanmıyor'; }
 function STON(a) { return a.stvar === 'Evet'; }
 const SECID = Object.fromEntries(SECTIONS.map((s) => [s.id, s]));
-const FLOW = ['intro', 'kim', ...SECTIONS.map((s) => s.id), 'review', 'out'];
+const secOn = (sec) => !sec.when || sec.when();
+const FLOWALL = ['intro', 'kim', ...SECTIONS.map((s) => s.id), 'review', 'out'];
+const FLOW = new Proxy([], { get(t, p) { const f = ['intro', 'kim', ...SECTIONS.filter(secOn).map((s) => s.id), 'review', 'out']; const v = f[p]; return typeof v === 'function' ? v.bind(f) : v; } });
 
 function sportsOf(a) { return [a.spor, ...((Array.isArray(a.spordiger) ? a.spordiger : []).filter((x) => x !== 'Yok'))].filter(Boolean); }
 const hasSp = (a, ...n) => sportsOf(a).some((x) => n.includes(x));
@@ -276,6 +298,7 @@ function packAns() {
     else if (q.t === 'multi') { if (!Array.isArray(v) || !v.length) return; e = v.map((x) => (x === q.none ? -2 : x === q.extra ? -3 : q.o.indexOf(x) >= 0 ? q.o.indexOf(x) : String(x))); }
     else if (q.t === 'yn') { e = q.items.map(([k]) => ({ e: 'e', h: 'h', b: 'b' }[v[k]] || '-')).join(''); if (/^-+$/.test(e)) return; }
     else if (q.t === 'likert') { e = q.items.map(([k]) => (typeof v[k] === 'number' ? String(v[k]) : '0')).join(''); if (/^0+$/.test(e)) return; }
+    else if (q.t === 'mat') { if (typeof v !== 'object') return; e = q.items.map(([k]) => (Number.isInteger(v[k]) ? String(v[k]) : '-')).join(''); if (/^-+$/.test(e)) return; }
     else e = v;
     a.push([i, e]); });
   return { v: 3, h: QH, t: Math.round(Date.now() / 1000), b: +S.kim.by, s: S.kim.sex, p: pick, a };
@@ -289,6 +312,7 @@ function unpackAns(r) {
     else if (q.t === 'multi') v = e.map((j) => (j === -2 ? q.none : j === -3 ? q.extra : typeof j === 'number' ? q.o[j] : j));
     else if (q.t === 'yn') { v = {}; q.items.forEach(([k], j) => { const ch = e[j]; if (ch && ch !== '-') v[k] = ch; }); }
     else if (q.t === 'likert') { v = {}; q.items.forEach(([k], j) => { const n = +e[j]; if (n) v[k] = n; }); }
+    else if (q.t === 'mat') { v = {}; q.items.forEach(([k], j) => { const ch = e[j]; if (ch && ch !== '-') v[k] = +ch; }); }
     else v = e;
     ans[q.k] = v; }
   return { ts: new Date(r.t * 1000).toISOString(), kim: { by: r.b, sex: r.s }, ans, pick };
@@ -303,6 +327,7 @@ function answered(q, a) {
   const v = a[q.k];
   if (q.t === 'yn') return v && Object.values(v).some((x) => x === 'e' || x === 'h' || x === 'b');
   if (q.t === 'likert') return v && Object.values(v).some((x) => typeof x === 'number');
+  if (q.t === 'mat') return v === NEG || (v && typeof v === 'object' && Object.values(v).some((x) => Number.isInteger(x)));
   if (q.t === 'multi') return Array.isArray(v) && v.length > 0;
   return v !== undefined && v !== null && v !== '';
 }
@@ -312,6 +337,7 @@ function valText(q, v) {
   if (q.t === 'multi') return v.join(', ');
   if (q.t === 'yn') return q.items.filter(([k]) => v[k]).map(([k, l]) => `${l}: ${v[k] === 'e' ? 'Evet' : v[k] === 'h' ? 'Hayır' : 'Emin değilim'}`).join(' | ');
   if (q.t === 'likert') return q.items.filter(([k]) => typeof v[k] === 'number').map(([k, l]) => `${l} ${v[k]}`).join(', ');
+  if (q.t === 'mat') return q.items.filter(([k]) => Number.isInteger(v[k])).map(([k, l, o]) => `${l}: ${(o || q.o)[v[k]]}`).join(' | ');
   if (q.t === 'num') return v + ' ' + (q.unit || '');
   return String(v);
 }
@@ -322,6 +348,7 @@ function buildPayload() {
   const a = S.ans, A = {}, lines = [], skipped = [], skippedQ = [];
   const kim = { dosya: normDosya(S.kim.dosya) || '', by: +S.kim.by, sex: S.kim.sex };
   for (const sec of SECTIONS) {
+    if (!secOn(sec)) continue;
     if (!secDone(sec.id)) { skipped.push(sec.ad); continue; }
     for (const q of visibleQs(sec, a)) {
       const v = a[q.k];
@@ -333,6 +360,8 @@ function buildPayload() {
         if (q.k === 'ek1') A.ek1 = { ...(A.ek1 || {}), ...o }; else A['ek_' + q.k] = o;
       } else if (q.t === 'likert') {
         const o = {}; for (const [k] of q.items) if (typeof v[k] === 'number') o[k] = v[k]; A[q.k] = o;
+      } else if (q.t === 'mat') {
+        const o = {}; for (const [k] of q.items) if (Number.isInteger(v[k])) o[k] = v[k]; A[q.k] = o;
       } else if (q.t === 'num') A[q.k] = +v;
       else A[q.k] = v;
     }
@@ -393,13 +422,15 @@ function qHTML(q) {
     body = `<div class="yn">${q.items.map(([k, l]) => `<div class="it"><p class="t">${esc(l)}</p><div class="chips">${[['e', 'Evet'], ['h', 'Hayır'], ['b', 'Emin değilim']].map(([c, t]) => `<button class="chip" data-a="yn" data-k="${q.k}" data-i="${k}" data-v="${c}" aria-pressed="${o[k] === c}">${t}</button>`).join('')}</div></div>`).join('')}</div>`; }
   else if (q.t === 'likert') { const o = (v && typeof v === 'object') ? v : {};
     body = `<div class="lk">${q.items.map(([k, l, lo, hi]) => `<div class="it"><p class="t">${esc(l)}</p><div class="row7">${[1, 2, 3, 4, 5, 6, 7].map((n) => `<button class="chip" data-a="lk" data-k="${q.k}" data-i="${k}" data-v="${n}" aria-pressed="${o[k] === n}">${n}</button>`).join('')}</div><div class="ends"><span>${esc(lo)}</span><span>${esc(hi)}</span></div></div>`).join('')}</div>`; }
+  else if (q.t === 'mat') { const o = (v && typeof v === 'object') ? v : {};
+    body = `<div class="yn">${q.items.map(([k, l, io]) => `<div class="it"><p class="t">${esc(l)}</p><div class="chips">${(io || q.o).map((t, j) => `<button class="chip" data-a="mat" data-k="${q.k}" data-i="${k}" data-v="${j}" aria-pressed="${o[k] === j}">${esc(t)}</button>`).join('')}</div></div>`).join('')}${negChip ? `<div class="chips">${negChip}</div>` : ''}</div>${q.uyari && q.uyari(o) ? `<div class="alert bad">${esc(q.uyari(o))}</div>` : ''}`; }
   else if (q.t === 'num') body = `<div class="num"><input type="number" inputmode="${q.dec ? 'decimal' : 'numeric'}" step="${q.dec ? '0.5' : '1'}" min="${q.min}" max="${q.max}" data-a="num" data-k="${q.k}" value="${v ?? ''}"><span>${esc(q.unit || '')}</span></div>`;
   else if (q.t === 'text') body = `<textarea data-a="text" data-k="${q.k}" maxlength="300" placeholder="İsteğe bağlı">${esc(v ?? '')}</textarea>`;
   return `<div class="q"><p class="ql">${esc(q.l)}</p>${q.help ? `<p class="help">${esc(q.help)}</p>` : ''}${body}</div>`;
 }
 function vSec(sec) {
   const p = S.pick[sec.id];
-  const head = `${hdrBar()}${prog()}<div class="steplabel">Bölüm ${SECTIONS.indexOf(sec) + 1} / ${SECTIONS.length}</div><h1>${esc(sec.ad)}</h1><div class="card purpose"><p class="small" style="margin:0"><b>Neden soruyoruz?</b> ${esc(sec.ne)}</p></div>${sec.uyari ? `<div class="alert bad">${esc(sec.uyari)}</div>` : ''}`;
+  const head = `${hdrBar()}${prog()}<div class="steplabel">Bölüm ${SECTIONS.filter(secOn).indexOf(sec) + 1} / ${SECTIONS.filter(secOn).length}</div><h1>${esc(sec.ad)}</h1><div class="card purpose"><p class="small" style="margin:0"><b>Neden soruyoruz?</b> ${esc(sec.ne)}</p></div>${sec.uyari ? `<div class="alert bad">${esc(sec.uyari)}</div>` : ''}`;
   if (!p) return `${head}<div class="card"><h2>Bu bölümü şimdi doldurmak ister misiniz?</h2><p class="muted">İstemezseniz bu sorular randevuda yüz yüze sorulur.</p><div class="row"><button class="btn pri" data-a="pick" data-id="${sec.id}" data-v="fill">Dolduracağım</button><button class="btn" data-a="pick" data-id="${sec.id}" data-v="skip">Vizitte konuşalım</button></div></div>`;
   if (p === 'skip') return `${head}<div class="card"><p>Bu bölümü atladınız; sorular randevuda sorulacak.</p><button class="btn sm" data-a="pick" data-id="${sec.id}" data-v="fill">Yine de doldurmak istiyorum</button></div>`;
   return `${head}<p class="small muted">Cevaplamak istemediğiniz soruyu boş bırakabilirsiniz.</p>${visibleQs(sec, S.ans).map(qHTML).join('')}<div class="row" style="margin-top:6px"><button class="btn sm" data-a="pick" data-id="${sec.id}" data-v="skip">Bu bölümü vizitte konuşalım</button></div>`;
@@ -476,6 +507,7 @@ document.addEventListener('click', async (e) => {
       else arr = [...arr.filter((x) => x !== q.none && x !== q.extra), v];
       A[k] = arr.length ? arr : undefined; break; }
     case 'yn': { const o = { ...(A[k] && typeof A[k] === 'object' ? A[k] : {}) }; const i = b.dataset.i; o[i] = o[i] === v ? undefined : v; A[k] = o; break; }
+    case 'mat': { const o = { ...(A[k] && typeof A[k] === 'object' ? A[k] : {}) }; const i = b.dataset.i, n = +v; o[i] = o[i] === n ? undefined : n; A[k] = o; break; }
     case 'lk': { const o = { ...(A[k] && typeof A[k] === 'object' ? A[k] : {}) }; const i = b.dataset.i, n = +v; o[i] = o[i] === n ? undefined : n; A[k] = o; break; }
     case 'make': {
       try { const P = buildPayload(); const box = await sealFor(KEY, P); const text = JSON.stringify(box); qrStore.set({ q: await makeQR(KEY), ts: Date.now() });
@@ -511,7 +543,7 @@ document.addEventListener('input', (e) => { if (e.target.id === 'dosya') { S.kim
 
 (async function boot() {
   KEY = await loadClinicKey();
-  if (S.cur && !FLOW.includes(S.cur)) S.cur = 'intro';
+  if (S.cur && !FLOWALL.includes(S.cur)) S.cur = 'intro';
   if (S.cur === 'out') S.cur = qrStore.get() ? 'kod' : 'review';
   render();
 })();

@@ -1,4 +1,12 @@
 # rankara
+## Sürüm 8.2
+- Ön ankete tarama ölçekleri eklendi: son 7 gün sağlık durumu (OSTRC-H2), APSQ; APSQ ≥17 ise GAD-7, PHQ-9, ASSQ, madde kullanımı ve BEDA-Q (SMHAT-1 akışı); alkol kullananlara AUDIT (Türkçe form); 18 yaş üstü kadınlara LEAF-Q, erkeklere LEAM-Q cinsel istek bölümü. Ruh sağlığı bölümü 16 yaş ve üstüne sorulur.
+- Ölçek metinleri, puanlama ve yorum kuralları tek dosyada: olcek.js.
+- Puanlar ve yorumlar yalnız hekim ekranında (sporcu sayfasındaki ön anket kartı ve Toplu bakış); rapora ve dışa aktarıma girmez. PHQ-9 9. madde olumluysa kırmızı uyarı.
+- Toplu bakışa "İstenecek tetkikler" eklendi (IOC 2009, AIS, IOC REDs 2023, EVH); sonucu girilmiş tetkik işaretlenir.
+- Laboratuvara serbest T3, sabah kortizolü, total ve serbest testosteron alanları eklendi (referans aralığı laboratuvar çıktısı gelince girilecek).
+- Anket sürümü değiştiği için 8.2 öncesi oluşturulan QR kodlar okunmaz.
+
 ## Sürüm 8.0–8.1
 - Sporcu raporunda kalp görseli diyastol sonu ve sistol sonu olarak yan yana, tek sayfada. Görselde aort kökü, çıkan aorta, septum, arka duvar ve sağ ventrikül duvarı ölçüm çizgileri oklu etiketlerle gösterilir (uygulamadaki kalp görselinde de).
 - Ön anket QR koduyla: sporcu anketi bitirince telefonunda şifreli bir QR kod oluşur (telefonda saklanır, bağlantı yeniden açılınca görünür, resim olarak kaydedilebilir). Ankette dosya numarası sorulmaz; doğum yılı ve cinsiyet eşleştirmeyi doğrulamak için sorulur. Vizitte sporcunun dosyası açılıp "QR kodu okut" ile kamera üzerinden okunur. Dosya yolu yedek olarak durur.
