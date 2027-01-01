@@ -1,4 +1,7 @@
 # rankara
+## Sürüm 7.9
+- Sporcu sayfasındaki "Sporcu ön anketi" kartında "WhatsApp ile gönder" ve "Mesajı kopyala": bağlantı, dosya numarası, amaç, veri güvenliği önlemleri ve onay metniyle hazır mesaj. Kayıtta telefon varsa WhatsApp doğrudan o kişiyle açılır.
+
 ## Sürüm 7.8
 - Formdaki her alanın başında bayrak düğmesi: işaretlenen alan, değeriyle birlikte Toplu bakış sayfasında "İşaretlenen bulgular" başlığında listelenir; tekrar basınca çıkar.
 

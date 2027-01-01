@@ -2501,10 +2501,27 @@ async function obSave() {
   copy.ob = { ts: P.ts, imp: Date.now(), a: P.a, lines: P.lines, skippedSections: P.skippedSections, skippedQuestions: P.skippedQuestions };
   try { await saveP(copy); obBox(''); S.obx = null; toast('Ön anket şifrelenerek kaydedildi'); render(); } catch (e) { toast('Kaydedilemedi'); }
 }
+/* Sporcuya gönderilecek ön anket mesajı: bağlantı, dosya numarası, amaç, veri güvenliği ve onay */
+function obMsg(p) {
+  return ['Sayın Sporcumuz,', '',
+    'Atatürk Sanatoryum Eğitim ve Araştırma Hastanesi Spor Kardiyolojisi Polikliniği’ndeki değerlendirmenizden önce aşağıdaki bağlantıda yer alan ön değerlendirme formunu doldurmanızı rica ederiz. Formun doldurulması yaklaşık 10–15 dakika sürmektedir.', '',
+    'Bu uygulamanın amacı spor öykünüz, antrenman yükünüz, yakınmalarınız, geçirdiğiniz hastalıklar ve kullandığınız ilaçlarla ilgili bilgileri önceden alarak muayene süresini daha verimli kullanmak; bu süreyi EKG, ekokardiyografi ve sizinle yapılacak görüşmeye ayırabilmektir.', '',
+    'Veri güvenliği için alınan önlemler:',
+    '• Formda ad, soyad, T.C. kimlik numarası, telefon ve adres bilgisi sorulmaz; eşleştirme yalnızca dosya numaranız, doğum yılınız ve cinsiyetinizle yapılır.',
+    '• Cevaplarınız herhangi bir sunucuda toplanmaz. Form tamamlandığında cevaplarınız telefonunuzda şifrelenerek bir dosyaya dönüştürülür.',
+    '• Bu dosya yalnızca polikliniğimizdeki bilgisayarda bulunan anahtarla açılabilir; iletildiği yolda içeriği okunamaz.',
+    '• Bilgileriniz yalnızca sağlık değerlendirmeniz amacıyla kullanılır; yazılı izniniz olmadan kulübünüz, antrenörünüz ya da federasyonla paylaşılmaz.', '',
+    'Formun doldurulması isteğe bağlıdır. Doldurmamanız muayenenizi etkilemez; bu durumda sorular randevuda yüz yüze sorulur. Formun ilk sayfasında kişisel verilerin işlenmesine ilişkin bilgilendirme ve onay metni yer almaktadır. Formu doldurup oluşan dosyayı bize iletmeniz, bilgilerinizin bu amaçla işlenmesine onay verdiğiniz anlamına gelir.', '',
+    'Oluşan dosyayı bu yazışma üzerinden gönderebilir ya da randevuya gelirken telefonunuzda getirebilirsiniz.', '',
+    `Dosya numaranız: ${fileNo(p, 'spor')}`, `Form bağlantısı: ${obLink()}`, '',
+    'Prof. Dr. Mustafa Gökhan Vural', 'Sanatoryum Spor Kardiyolojisi Polikliniği'].join('\n');
+}
+function obTel(p) { const t = p.kimRiza === 'Alındı' && p.kim ? String(p.kim.tel || '').replace(/\D/g, '') : ''; if (!t) return ''; if (t.length === 11 && t[0] === '0') return '9' + t; if (t.length === 10 && t[0] === '5') return '90' + t; return t; }
+const obSendHTML = (p) => (S.obk ? `<div class="row"><button class="btn pri" data-a="obwa">WhatsApp ile gönder</button><button class="btn" data-a="obmsg">Mesajı kopyala</button></div><div class="small muted">Mesajda form bağlantısı, dosya numarası, amaç, veri güvenliği önlemleri ve onay metni yer alır.${obTel(p) ? '' : ' Kayıtta telefon numarası olmadığı için WhatsApp’ta kişiyi siz seçersiniz.'}</div>` : '<div class="small muted">Ön anket anahtarı henüz oluşturulmadı; Yedek, güvenlik ve aktarma sayfasını bir kez açın.</div>');
 function obCard(p, c) {
   if (c.k !== 'spor') return '';
   const ob = p.ob;
-  if (!ob) return `<div class="card stack"><h3>Sporcu ön anketi</h3><p class="muted small" style="margin:0">Sporcunun telefonda doldurup gönderdiği şifreli anket dosyasını buradan alın.</p><div class="row"><button class="btn" data-a="obopen">Ön anketi al</button></div></div>`;
+  if (!ob) return `<div class="card stack"><h3>Sporcu ön anketi</h3><p class="muted small" style="margin:0">Formu sporcuya gönderin; sporcunun doldurup ilettiği şifreli dosyayı “Ön anketi al” ile açın.</p>${obSendHTML(p)}<div class="row"><button class="btn" data-a="obopen">Ön anketi al</button></div></div>`;
   const sym = ob.a && ob.a.ek1 && ['s5', 's6', 's7', 's10'].some((k) => ob.a.ek1[k] === true); const g = {}; ob.lines.forEach((x) => (g[x.s] = g[x.s] || []).push(x));
   return `<div class="card stack"><div class="row between"><h3 style="margin:0">Sporcu ön anketi · ${fmtDate(isoOf(ob.ts))}</h3><span class="pill ${ob.used ? 'ok' : 'neu'}">${ob.used ? 'Kayda aktarıldı' : 'Kayda aktarılmadı'}</span></div>
     ${sym ? '<div class="alert bad">Eforla ilişkili kalp yakınması bildirilmiş.</div>' : ''}
@@ -2659,7 +2676,7 @@ async function secureExit(force) {
   lock('Güvenli çıkış yapıldı. Sporcu verileri ekrandan ve bellekten silindi.' + (n ? ' Açık formdaki bilgiler kaydedildi.' : ''));
 }
 /* Güncelle: sunucudaki sürümü denetler; yeni sürüm varsa eski önbelleği silip yeni sürümle yeniden açar (kayıtlar etkilenmez) */
-const APP_VER = '7.8';
+const APP_VER = '7.9';
 async function appUpdate() {
   if (S.wiz && !S.wiz.saved) { toast('Önce açık formu kaydedin ya da vazgeçin'); return; }
   if (!navigator.onLine) { toast('Güncelleme için internet bağlantısı gerekir'); return; }
@@ -4245,6 +4262,8 @@ document.addEventListener('click', async (e) => {
     case 'obsave': await obSave(); break;
     case 'obgo': obBox(''); S.obx = null; S.cur = v; go('patient'); break;
     case 'obdel': confirmBox('Sporcunun ön anketi silinsin mi? Kayda aktarılmış yanıtlar etkilenmez.', 'Sil', async () => { const p = S.pts.get(S.cur); const copy = JSON.parse(JSON.stringify(p)); delete copy.ob; try { await saveP(copy); toast('Ön anket silindi'); render(); } catch (e) { toast('Silinemedi'); } }); break;
+    case 'obwa': { const p = S.pts.get(S.cur); if (!p || !S.obk) break; const tel = obTel(p); window.open(`https://wa.me/${tel}?text=${encodeURIComponent(obMsg(p))}`, '_blank', 'noopener'); break; }
+    case 'obmsg': { const p = S.pts.get(S.cur); if (!p || !S.obk) break; toast(await copyText(obMsg(p)) ? 'Mesaj panoya kopyalandı' : 'Kopyalanamadı'); break; }
     case 'oblink': try { await navigator.clipboard.writeText(obLink()); toast('Bağlantı kopyalandı'); } catch (e) { toast('Kopyalanamadı; bağlantıyı ekrandan seçip kopyalayın'); } break;
     case 'obshare': try { await navigator.share({ url: obLink(), title: 'SPORIUM ön anket' }); } catch (e) { if (!e || e.name !== 'AbortError') toast('Paylaşılamadı; “Bağlantıyı kopyala”yı kullanın'); } break;
     case 'wizdone': if (!S.wiz.saved) { const ok = await wizSave(); if (!ok) return; } S.wiz = null; go('patient'); break;
