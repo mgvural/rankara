@@ -1,4 +1,7 @@
 # rankara
+## Sürüm 7.4
+- Numaralı plan satırları kaldırıldı; Tanı ve karar / Karar sayfasında geniş "Klinik değerlendirme" alanı. Hekime özette satır düzeniyle ayrı başlık altında gösterilir.
+
 ## Sürüm 7.3 (15 sporcunun kullanım verisine göre)
 - Formun sabit akışı: başvuru, özgeçmiş, spor öyküsü, antrenman yükü, iyilik hali, kafein/takviye, giyilebilir cihaz, muayene, EKG, EKO, laboratuvar, İleri tetkikler, toplu bakış, tanı ve karar.
 - Efor testi, ritim Holter, TA Holter, vücut kompozisyonu ve egzersiz reçetesi de İleri tetkikler seçimine alındı; yalnız seçilince (ya da verisi varsa) açılır.
