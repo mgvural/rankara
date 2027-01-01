@@ -80,6 +80,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .fld { display: grid; gap: 8px; padding: 14px 0; border-bottom: 1px solid var(--line); }
 .fld:last-child { border-bottom: 0; }
 .fld > label, .fld > .lb { font-weight: 700; }
+.pinb { border: 0; background: none; padding: 0; margin: 0 6px 0 0; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; vertical-align: -5px; color: #a8b0b8; cursor: pointer; border-radius: 6px; } .pinb:hover { color: #d9480f; background: rgba(217,72,15,.08); } .pinb[aria-pressed="true"] { color: #d9480f; }
 .fld .hint { font-size: 14px; color: var(--muted); }
 .ends { display: flex; justify-content: space-between; font-size: 14px; color: var(--muted); }
 .yn { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px dashed var(--line); }
@@ -2571,12 +2572,14 @@ const REV_WORD = /pozitif|anormal|patolojik|iskemi|aritmi|ciddi|tıkalı|^var$|y
 function reviewHTML(ctx) {
   const W = S.wiz; if (!W) return ''; const p = S.pts.get(S.cur); const ck = S.clinic; const rec = W.rec; const d = rec.d; const f = formOf(ck, rec.f); const groups = new Map(); const add = (g, t, lv) => { if (!groups.has(g)) groups.set(g, []); groups.get(g).push([t, lv]); };
   const yes = Object.entries(d.ek1 || {}).filter(([, v]) => v === true).map(([k]) => (((fieldByKey('ek1') || {}).items || []).find((q) => q[0] === k) || [k, k])[1].replace(/^\d+\.\s*/, '')); if (yes.length) add('Yakınma ve öykü', 'EK-1: ' + yes.join('; '), 'bad');
+  { const PIN = d.pin || {}; const seen = new Set(); if (Object.keys(PIN).length) for (const st of f.steps) { if (st.f.some((x) => x.t === 'review')) break; for (const fl of st.f.flatMap((x) => (x.t === 'view' ? x.f : [x]))) { if (!fl.k || !PIN[fl.k] || seen.has(fl.k)) continue; seen.add(fl.k);
+      let v = null; if (fl.t === 'calc') { const r = fl.fn(ctx); v = r ? trn(r.v) : null; } else v = fmtVal(fl, withDig(fl, d[fl.k], d)); add('İşaretlenen bulgular', `${st.segAd || st.ad} · ${fl.label}: ${v != null && v !== '' ? v : 'değer girilmedi'}`, 'warn'); } } }
   if (String(d.yaknot || '').trim()) add('Yakınma ve öykü', 'Yakınma: ' + d.yaknot.trim(), 'warn');
   if (ck === 'spor' && (rec.f === 'ilk' || rec.f === 'izlem')) { const sk = d.skip || {}; const E = [];
     if (!sk.lab && LAB_ALL.some(([k]) => isNum(d[k])) && !d.labtarih) E.push('Laboratuvar sonuç tarihi girilmedi');
     E.forEach((t) => add('Eksik kalanlar', t, 'warn')); }
   for (const st of f.steps) { if (st.f.some((x) => x.t === 'review')) break; if (st.when && !st.when(d, ctx)) continue; if (st.seg && (d.skip || {})[st.seg]) continue; const g = st.segAd || st.ad;
-    for (const fl of st.f.flatMap((x) => (x.t === 'view' ? x.f : [x]))) { if (!fl.k || !vis(fl, ctx)) continue; const v = d[fl.k];
+    for (const fl of st.f.flatMap((x) => (x.t === 'view' ? x.f : [x]))) { if (!fl.k || !vis(fl, ctx) || (d.pin || {})[fl.k]) continue; const v = d[fl.k];
       if (fl.t === 'num' && isNum(v)) { const rs = refState(fl.k, v, ctx); const gr = fl.grade ? fl.grade(v, ctx) : null; if (rs && rs.s) add(g, `${fl.label}: ${trn(v)} ${fl.unit || ''} ${rs.s > 0 ? '↑' : '↓'} (referans ${refTxt(rs.r)})`, 'warn'); else if (gr && gr[0] !== 'ok') add(g, `${fl.label}: ${trn(v)} ${fl.unit || ''} · ${gr[1]}`, gr[0] === '1' ? 'warn' : 'bad'); }
       else if (fl.t === 'calc') { const r = fl.fn(ctx); if (r && (r.l === 'warn' || r.l === 'bad')) add(g, `${fl.label}: ${trn(r.v)}`, r.l); }
       else if ((fl.t === 'single' || fl.t === 'multi') && v != null && v !== '') { const arr = (Array.isArray(v) ? v : [v]).map((x) => withDig(fl, x, d)); const pat = REV_PAT[fl.k] ? arr.filter((x) => REV_PAT[fl.k](x)) : REV_SKIP.has(fl.k) ? [] : arr.filter((x) => REV_WORD.test(String(x)) && !REV_OK.test(String(x)));
@@ -2656,7 +2659,7 @@ async function secureExit(force) {
   lock('Güvenli çıkış yapıldı. Sporcu verileri ekrandan ve bellekten silindi.' + (n ? ' Açık formdaki bilgiler kaydedildi.' : ''));
 }
 /* Güncelle: sunucudaki sürümü denetler; yeni sürüm varsa eski önbelleği silip yeni sürümle yeniden açar (kayıtlar etkilenmez) */
-const APP_VER = '7.7';
+const APP_VER = '7.8';
 async function appUpdate() {
   if (S.wiz && !S.wiz.saved) { toast('Önce açık formu kaydedin ya da vazgeçin'); return; }
   if (!navigator.onLine) { toast('Güncelleme için internet bağlantısı gerekir'); return; }
@@ -2933,9 +2936,12 @@ function viewSummary(st, ctx) { const vs = st.f.filter((x) => x.t === 'view' && 
 
 /* ---------- FORM MOTORU: ALAN ÇİZİMİ ---------- */
 function vis(f, ctx) { return !f.when || f.when(ctx.d, ctx); }
+const PIN_SVG = (on) => `<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M6 3v18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M7 4h11l-2.5 4.5L18 13H7z" fill="${on ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
+function pinBtn(k, d) { const on = !!(d.pin || {})[k]; return `<button type="button" class="pinb" data-a="fpin" data-k="${k}" aria-pressed="${on}" title="${on ? 'Karar öncesi değerlendirmeden çıkar' : 'Karar öncesi değerlendirmeye ekle'}">${PIN_SVG(on)}</button>`; }
 function fieldHTML(f, ctx) {
   const d = ctx.d; if (!vis(f, ctx)) return '';
-  const lb = `<div class="lb">${esc(f.label)}${f.opt ? ' <span class="muted small">(isteğe bağlı)</span>' : ''}</div>${f.hint ? `<div class="hint">${[].concat(f.hint).map(esc).join('<br>')}</div>` : ''}`;
+  const pin = S.wiz && S.clinic === 'spor' && f.k && !['head', 'review', 'plans', 'scales', 'labocr'].includes(f.t) ? pinBtn(f.k, d) : '';
+  const lb = `<div class="lb">${pin}${esc(f.label)}${f.opt ? ' <span class="muted small">(isteğe bağlı)</span>' : ''}</div>${f.hint ? `<div class="hint">${[].concat(f.hint).map(esc).join('<br>')}</div>` : ''}`;
   switch (f.t) {
     case 'head': return `<div class="sechead">${esc(f.label)}</div>`;
     case 'single': return `<div class="fld">${lb}<div class="chips">${f.opts.map((o) => `<button class="chip" data-a="fs" data-k="${f.k}" data-v="${esc(o)}" aria-pressed="${d[f.k] === o}">${esc(o)}</button>`).join('')}</div>${digBox(f, d)}</div>`;
@@ -2953,7 +2959,7 @@ function fieldHTML(f, ctx) {
     case 'text': return f.line ? `<div class="fld">${lb}<input type="text" data-tk="${f.k}" value="${esc(d[f.k] || '')}" placeholder="${esc(f.ph || '')}" autocomplete="off" ${f.im ? `inputmode="${f.im}"` : ''} style="max-width:${f.w || 520}px"></div>` : `<div class="fld">${lb}<textarea data-tk="${f.k}" placeholder="${esc(f.ph || 'Kısa not')}"${f.rows ? ` rows="${f.rows}" style="min-height:${f.rows * 1.6}em;max-width:none;width:100%"` : ''}>${esc(d[f.k] || '')}</textarea></div>`;
     case 'date': return `<div class="fld">${lb}<div class="row"><button class="chip" data-a="fdt" data-k="${f.k}" aria-pressed="${d[f.k] === todayISO()}">Bugün</button><input type="date" data-dk="${f.k}" value="${esc(d[f.k] || '')}" style="max-width:240px" aria-label="${esc(f.label)}">${f.opt && d[f.k] ? `<button class="btn sm ghost" data-a="fdclr" data-k="${f.k}">Temizle</button>` : ''}</div></div>`;
     case 'calc': { const r = f.fn(ctx); if (!r) return `<div class="fld"><div class="calc"><span class="small muted">${esc(f.label)}</span><span class="muted small">Gerekli değerler girildiğinde hesaplanır.</span></div></div>`;
-      return `<div class="fld"><div class="calc ${r.l}"><span class="small">${esc(f.label)}</span><b>${esc(trn(r.v))}</b><span class="small">${esc(trn(r.t || ''))}</span>${r.html || ''}</div></div>`; }
+      return `<div class="fld"><div class="calc ${r.l}"><span class="small">${pin}${esc(f.label)}</span><b>${esc(trn(r.v))}</b><span class="small">${esc(trn(r.t || ''))}</span>${r.html || ''}</div></div>`; }
     case 'scales': return scalesHTML(ctx);
     case 'labocr': return `<div class="fld"><div class="ocrcard"><div><b>Laboratuvar sonuçlarını fotoğraftan aktar</b><div class="small muted">Çıktının fotoğrafını çekin ya da kayıtlı fotoğrafları seçin; birden çok sayfa birlikte seçilebilir. Değerler ve numune tarihi okunur, siz kontrol ettikten sonra forma aktarılır. Okuma bu cihazda yapılır, fotoğraf hiçbir yere gönderilmez.</div></div><button class="btn pri" data-a="labocr">📷 Fotoğraftan aktar</button></div></div>`;
     case 'check': { const o = d[f.k] || {}; const n = f.items.filter(([ik]) => o[ik] === true).length;
@@ -4204,6 +4210,7 @@ document.addEventListener('click', async (e) => {
     case 'phrep': S.photoInReport = !S.photoInReport; render(); break;
     // form alanları
     case 'fs': D[k] = D[k] === v ? null : v; render(); break;
+    case 'fpin': { if (!D) break; const P0 = { ...(D.pin || {}) }; if (P0[k]) delete P0[k]; else P0[k] = true; D.pin = P0; render(); break; }
     case 'fm': { const f = fieldByKey(k); let arr = new Set(D[k] || []); if (f.none && v === f.none) arr = arr.has(v) ? new Set() : new Set([v]); else { arr.has(v) ? arr.delete(v) : arr.add(v); if (f.none) arr.delete(f.none); } D[k] = [...arr]; render(); break; }
     case 'fy': D[k] = D[k] || {}; D[k][b.dataset.i] = v === '1'; render(); break;
     case 'fc': D[k] = D[k] || {}; D[k][b.dataset.i] = !(D[k][b.dataset.i] === true); render(); break;

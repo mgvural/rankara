@@ -1,4 +1,7 @@
 # rankara
+## Sürüm 7.8
+- Formdaki her alanın başında bayrak düğmesi: işaretlenen alan, değeriyle birlikte Toplu bakış sayfasında "İşaretlenen bulgular" başlığında listelenir; tekrar basınca çıkar.
+
 ## Sürüm 7.7
 - Ön anketteki bölümün adı "Akıllı saat ve antrenman programı"; program sorusu Strava'ya özgü değil (Strava, Garmin Connect, Nike Run Club ya da antrenör programı).
 - Sporcu raporuna (PDF) kalp görseli eklendi: eko ölçümleriyle biçimlenen dört boşluk kesiti, referansa göre renkli değerler ve kapak yetersizlikleriyle.
