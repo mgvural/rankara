@@ -1,4 +1,7 @@
 # rankara
+## Sürüm 7.2
+- Kullanım analizi ve "Kullanım verisini kopyala" Veri ve istatistik sayfasının en üstüne taşındı.
+
 ## Sürüm 7.1
 - Ayarlar > Kullanım analizi: "Kullanım verisini kopyala". Yalnız sayılar (alan alan kaç kayıtta dolu, atlanan bölümler, ileri tetkik seçimleri); klinik değer, tarih, not ve kimlik bilgisi içermez.
 

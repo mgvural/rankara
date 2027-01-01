@@ -2284,6 +2284,7 @@ function vData() { const sc = isAct(S.dk) ? S.dk : ACTIVE[0]; const t = tableOf(
   const scopes = CLINICS.filter((c) => isAct(c.k)).map((c) => [c.k, c.ad]);
   const head = [...COLS_ID, ...t.cols];
   return `${topbar(`<button class="btn" data-a="exit">Güvenli çıkış</button>`, 'Veri ve istatistik')}<div class="stack">
+    ${usageCard()}
     ${monthlyCard()}
     <div class="card stack"><div class="chips">${scopes.map(([k, a]) => `<button class="chip" data-a="dk" data-v="${k}" aria-pressed="${sc === k}">${a}</button>`).join('')}</div>
       <div class="row between"><div class="small muted">${t.rows.length} sporcu · ${t.cols.length} parametre · her satır bir sporcu. Değerler ilk kayıttan alınır; “son” yazan sütunlar son kayıttan.</div><div class="row"><button class="btn" data-a="xlsx" data-v="${sc}">Excel indir (kurum içi)</button><button class="btn pri" data-a="xlsxanon" data-v="${sc}">Kimliksiz araştırma verisi</button></div></div></div>
@@ -2640,7 +2641,7 @@ async function secureExit(force) {
   lock('Güvenli çıkış yapıldı. Sporcu verileri ekrandan ve bellekten silindi.' + (n ? ' Açık formdaki bilgiler kaydedildi.' : ''));
 }
 /* Güncelle: sunucudaki sürümü denetler; yeni sürüm varsa eski önbelleği silip yeni sürümle yeniden açar (kayıtlar etkilenmez) */
-const APP_VER = '7.1';
+const APP_VER = '7.2';
 async function appUpdate() {
   if (S.wiz && !S.wiz.saved) { toast('Önce açık formu kaydedin ya da vazgeçin'); return; }
   if (!navigator.onLine) { toast('Güncelleme için internet bağlantısı gerekir'); return; }
@@ -3944,7 +3945,6 @@ function vSettings() {
   return `${topbar()}<div class="stack">
     <div class="card stack"><div class="small muted">SPORIUM EKOSİSTEMİ sürüm ${APP_VER} · 21.12.2026</div><h2>Veri güvenliği</h2><p>Kayıtlar ve fotoğraflar bu iPad’de, PIN’inizden türetilen anahtarla <b>AES-256</b> ile şifrelenir (PBKDF2, ${ITER.toLocaleString('tr-TR')} tur). Kayıtlar yalnızca bu iPad’de saklanır; uygulama internete ya da başka bir sisteme veri göndermez. Dışarıdan alabildiği tek şey sporcunun ön anket dosyasıdır; bu dosya yalnızca bu iPad’deki özel anahtarla açılır, sporcu eşleştirmesi yapılır ve siz önizleyip onaylamadan kaydedilmez. Cihaz dışına çıkabilen tek dosya, sizin aldığınız şifreli yedektir.</p>
       <p>Ad soyad, T.C. kimlik no, telefon ve adres yalnız kimlik bilgileri için açık rızası işaretlenmiş sporcuda tutulur ve şifreli saklanır. Raporda yalnız ad soyad ve meslek yer alır; T.C. kimlik no, telefon ve adres hiçbir rapora, listeye ya da dışa aktarılan dosyaya yazılmaz. Fotoğraf yalnızca açık rıza işaretlenmiş sporcuda çekilir. Uygulama kendiliğinden kilitlenmez ve ekran açık tutulur; açık form her 3 dakikada bir otomatik kaydedilir. Cihazı bırakırken Kilitle ya da Güvenli çıkış kullanın.</p><p class="muted small">PIN unutulursa kayıtlar açılamaz. Düzenli yedek alın.</p></div>
-    ${usageCard()}
     ${wordCard()}
     <div class="card stack"><h3>Dosya numaraları</h3><p class="muted small" style="margin:0">Dosya numarasını yalnız bu uygulama verir; Word formu bu numarayı kullanır. Word formunda daha önce verilmiş numaralar ayrılmıştır ve yeniden verilmez: <b>${esc([...resNos()].sort().join(', '))}</b>. Sıradaki numara: <b>${esc(peekNo('spor'))}</b>.</p><div class="row"><input id="resin" placeholder="Ayrılacak numara, örn. SK-0021" autocomplete="off" autocapitalize="characters" style="flex:1;min-width:220px;font:inherit;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)"><button class="btn" data-a="resadd">Ayır</button></div></div>
     ${hiddenCount() ? `<div class="card stack"><h3>Diğer poliklinik kayıtları</h3><p class="muted small" style="margin:0">Bu sürüm yalnız spor kardiyolojisi içindir. Daha önce diğer polikliniklerde açılmış <b>${hiddenCount()}</b> sporcu kaydı ekranlarda gösterilmez; silinmedi, bu iPad’de ve şifreli yedeklerde duruyor.</p></div>` : ''}
