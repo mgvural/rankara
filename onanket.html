@@ -173,7 +173,7 @@ const SECTIONS = [
     { t: 'single', k: 'menop', l: 'Menopoz durumunuz', o: ['Premenopoz', 'Perimenopoz', 'Postmenopoz', 'Cerrahi menopoz', 'Bilinmiyor'], when: () => S.kim.sex === 'K', help: 'Premenopoz: adetleriniz düzenli; perimenopoz: adetleriniz düzensizleşti; postmenopoz: 12 aydır adet görmüyorsunuz.' },
     { t: 'single', k: 'hrt', l: 'Menopoz için hormon tedavisi kullanıyor musunuz?', o: ['Kullanmıyor', 'Kullanıyor'], when: (a) => S.kim.sex === 'K' && ['Perimenopoz', 'Postmenopoz', 'Cerrahi menopoz'].includes(a.menop) }
   ] },
-  { id: 'saat', ad: 'Akıllı saat ve Strava', ne: 'Saatiniz ya da antrenman uygulamanız varsa, aşağıdaki değerleri oradan bakarak yazın. Bilmediğiniz değeri boş bırakın.', q: [
+  { id: 'saat', ad: 'Akıllı saat ve antrenman programı', ne: 'Akıllı saatiniz ya da antrenmanlarınızı kaydettiğiniz bir program varsa, aşağıdaki değerleri oradan bakarak yazın. Bilmediğiniz değeri boş bırakın.', q: [
     { t: 'single', k: 'gccihaz', l: 'Akıllı saat ya da bileklik kullanıyor musunuz?', o: ['Kullanmıyor', 'Garmin', 'Apple Watch', 'Polar', 'Suunto', 'Coros', 'Diğer'] },
     { t: 'text', k: 'gcmodel', l: 'Modeli', when: GCON },
     { t: 'single', k: 'gckaynak', l: 'Antrenmanda nabzı nereden ölçüyorsunuz?', o: ['Bilek', 'Göğüs kemeri', 'Kol bandı'], when: GCON },
@@ -187,11 +187,11 @@ const SECTIONS = [
     { t: 'num', k: 'gcuyku', l: 'Uyku süresi (son 7 gün ortalaması)', unit: 'saat', min: 2, max: 14, dec: true, when: GCON },
     { t: 'single', k: 'gcatak', l: 'Saatiniz hiç çarpıntı, çok yüksek nabız ya da düzensiz ritim kaydetti mi?', o: ['Yok', 'Var'], when: GCON },
     { t: 'num', k: 'gcatnb', l: 'O sırada görülen en yüksek nabız', unit: '/dk', min: 100, max: 300, when: (a) => GCON(a) && a.gcatak === 'Var' },
-    { t: 'single', k: 'stvar', l: 'Strava kullanıyor musunuz?', o: ['Evet', 'Hayır'] },
+    { t: 'single', k: 'stvar', l: 'Antrenmanlarınızı bir programa kaydediyor musunuz?', o: ['Evet', 'Hayır'], help: 'Örneğin Strava, Garmin Connect, Nike Run Club ya da antrenörünüzün programı.' },
     { t: 'num', k: 'st7km', l: 'Son 7 günde toplam mesafe', unit: 'km', min: 0, max: 1500, when: STON },
-    { t: 'num', k: 'st4km', l: 'Son 4 haftanın haftalık ortalama mesafesi', unit: 'km', min: 0, max: 1500, when: STON, help: 'Strava’da profilinizdeki haftalık grafikte son 4 haftayı toplayıp 4’e bölün.' },
+    { t: 'num', k: 'st4km', l: 'Son 4 haftanın haftalık ortalama mesafesi', unit: 'km', min: 0, max: 1500, when: STON, help: 'Son 4 haftanın toplam mesafesini 4’e bölün.' },
     { t: 'num', k: 'stuzun', l: 'Son 4 haftadaki en uzun antrenmanınız', unit: 'km', min: 0, max: 400, dec: true, when: STON },
-    { t: 'num', k: 'stre', l: 'Bu haftanın göreli efor (Relative Effort) toplamı', unit: '', min: 0, max: 3000, when: STON, help: 'Abonelikte görünür; yoksa boş bırakın.' },
+    { t: 'num', k: 'stre', l: 'Bu haftanın göreli efor (Strava Relative Effort) toplamı', unit: '', min: 0, max: 3000, when: STON, help: 'Strava aboneliğinde görünür; yoksa boş bırakın.' },
     { t: 'text', k: 'stpr', l: 'En iyi dereceleriniz (ör. 5 km 24:30, 10 km 51:10, yarı maraton 1:55)', when: STON }
   ] }
 ];

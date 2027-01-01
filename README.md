@@ -1,4 +1,9 @@
 # rankara
+## Sürüm 7.7
+- Ön anketteki bölümün adı "Akıllı saat ve antrenman programı"; program sorusu Strava'ya özgü değil (Strava, Garmin Connect, Nike Run Club ya da antrenör programı).
+- Sporcu raporuna (PDF) kalp görseli eklendi: eko ölçümleriyle biçimlenen dört boşluk kesiti, referansa göre renkli değerler ve kapak yetersizlikleriyle.
+- Sporcu sayfasında "Sporcu raporu (PDF)" düğmesi (son ilk değerlendirmeden).
+
 ## Sürüm 7.6
 - Sporcu ön anketi yenilendi: başvuru nedeni (uygulamadaki seçeneklerle aynı), federasyon, çay ve kahve ayrı, kadın sporcuda menopoz ve hormon tedavisi, yeni "Akıllı saat ve Strava" bölümü (dinlenme nabzı, gece HRV ve durumu, VO₂maks tahmini, göğüs kemeriyle laktat eşiği nabzı, son 3 ayda en yüksek nabız, antrenmana hazır olma puanı, uyku, saatin kaydettiği atak; Strava'dan son 7 gün ve son 4 hafta ortalama mesafe, en uzun antrenman, göreli efor, en iyi dereceler). Görünen ad SPORIUM.
 - Uygulamada Giyilebilir cihaz sayfasına aynı alanlar eklendi; Strava mesafelerinden akut/kronik oran hesaplanır (eşik uyarısı yok). Ön anketteki yanıtlar ilk değerlendirme formuna kendiliğinden aktarılır (eski anketlerdeki lisans yanıtı da).

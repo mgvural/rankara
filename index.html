@@ -410,12 +410,12 @@ const GIY_STEP = (pg) => ({ ad: 'Giyilebilir cihaz verileri', pg, f: [
   single('gctek', 'Tekrarlama', ['Tek atak', 'Farklı antrenmanlarda tekrarladı'], { when: GC_AT }),
   multi('gckay', 'Kayıt kaynağı', ['Göğüs kemeri nabız eğrisi', 'Bilek nabız eğrisi', 'Saatin EKG kaydı'], { when: GC_AT }),
   single('gcekg', 'Saatin EKG kaydının sonucu', ['Sinüs ritmi', 'Atriyal fibrilasyon', 'Sonuçsuz', 'Yüksek kalp hızı'], { when: (d) => GC_AT(d) && (d.gckay || []).includes('Saatin EKG kaydı') }),
-  single('stvar', 'Strava', ['Evet', 'Hayır'], { opt: true }),
-  num('st7km', 'Strava: son 7 gün mesafe', { unit: 'km', min: 0, max: 1500, start: 40, steps: [1, 10], opt: true, when: (d) => d.stvar === 'Evet' }),
-  num('st4km', 'Strava: son 4 hafta haftalık ortalama', { unit: 'km', min: 0, max: 1500, start: 40, steps: [1, 10], opt: true, when: (d) => d.stvar === 'Evet' }),
+  single('stvar', 'Antrenman programı (Strava vb.)', ['Evet', 'Hayır'], { opt: true }),
+  num('st7km', 'Antrenman programı: son 7 gün mesafe', { unit: 'km', min: 0, max: 1500, start: 40, steps: [1, 10], opt: true, when: (d) => d.stvar === 'Evet' }),
+  num('st4km', 'Antrenman programı: son 4 hafta haftalık ortalama', { unit: 'km', min: 0, max: 1500, start: 40, steps: [1, 10], opt: true, when: (d) => d.stvar === 'Evet' }),
   calc('stacwr', 'Mesafeye göre akut/kronik oran', (ctx) => { const d = ctx.d; if (!isNum(d.st7km) || !isNum(d.st4km) || d.st4km <= 0) return null; const r = Math.round(100 * d.st7km / d.st4km) / 100; return { v: trn(r), t: 'Son 7 gün / son 4 haftanın haftalık ortalaması' }; }, { when: (d) => d.stvar === 'Evet' }),
-  num('stuzun', 'Strava: son 4 haftadaki en uzun antrenman', { unit: 'km', min: 0, max: 400, start: 15, steps: [0.5, 5], dec: 1, opt: true, when: (d) => d.stvar === 'Evet' }),
-  num('stre', 'Strava: haftalık göreli efor (Relative Effort)', { min: 0, max: 3000, start: 150, steps: [5, 50], opt: true, when: (d) => d.stvar === 'Evet' }),
+  num('stuzun', 'Antrenman programı: son 4 haftadaki en uzun antrenman', { unit: 'km', min: 0, max: 400, start: 15, steps: [0.5, 5], dec: 1, opt: true, when: (d) => d.stvar === 'Evet' }),
+  num('stre', 'Haftalık göreli efor (Strava Relative Effort)', { min: 0, max: 3000, start: 150, steps: [5, 50], opt: true, when: (d) => d.stvar === 'Evet' }),
   text('stpr', 'En iyi dereceler', { line: true, ph: 'ör. 5 km 24:30, 10 km 51:10', opt: true, when: (d) => d.stvar === 'Evet' })] });
 const C_LOAD = (ctx) => { const L = loadOf(ctx.d); if (L == null) return null; const P = ctx.prev ? loadOf(ctx.prev.d) : null; const ch = P ? Math.round(100 * (L - P) / P) : null; return { v: L + ' AU', t: `Haftada yaklaşık ${trn(Math.round(+ctx.d.gun * +ctx.d.sure / 6) / 10)} saat · ` + (P ? `önceki ${P} AU, değişim ${ch > 0 ? '+' : ''}${ch}%` : 'gün × süre (dk) × zorluk'), l: ch != null && ch >= 50 ? 'warn' : 'ok' }; };
 
@@ -2656,7 +2656,7 @@ async function secureExit(force) {
   lock('Güvenli çıkış yapıldı. Sporcu verileri ekrandan ve bellekten silindi.' + (n ? ' Açık formdaki bilgiler kaydedildi.' : ''));
 }
 /* Güncelle: sunucudaki sürümü denetler; yeni sürüm varsa eski önbelleği silip yeni sürümle yeniden açar (kayıtlar etkilenmez) */
-const APP_VER = '7.6';
+const APP_VER = '7.7';
 async function appUpdate() {
   if (S.wiz && !S.wiz.saved) { toast('Önce açık formu kaydedin ya da vazgeçin'); return; }
   if (!navigator.onLine) { toast('Güncelleme için internet bağlantısı gerekir'); return; }
@@ -2819,7 +2819,7 @@ function vPatient() {
     ${obCard(p, c)}
     ${(() => { const lr = lastRec(p, c.k); return lr ? alertsHTML(ctxOf(p, c.k, lr)) : ''; })()}
     ${trendsHTML(p)}
-    <div class="card"><div class="row between" style="margin-bottom:10px"><h3 style="margin:0">Kayıtlar</h3>${recs.length ? '<div class="row"><button class="btn sm" data-a="anonall">Tüm verileri kimliksiz kopyala</button><button class="btn sm" data-a="kursozet">Tüm süreç özeti (Word)</button></div>' : ''}</div><div class="list">${recs.length ? recs.slice().reverse().map((r) => { const f = formOf(c.k, r.f); const ctx = ctxOf(p, c.k, r); const fl = flagsOf(p, c.k, r);
+    <div class="card"><div class="row between" style="margin-bottom:10px"><h3 style="margin:0">Kayıtlar</h3>${recs.length ? '<div class="row">' + (c.k === 'spor' && recs.some((r) => r.f === 'ilk') ? '<button class="btn sm pri" data-a="sprlast">Sporcu raporu (PDF)</button>' : '') + '<button class="btn sm" data-a="anonall">Tüm verileri kimliksiz kopyala</button><button class="btn sm" data-a="kursozet">Tüm süreç özeti (Word)</button></div>' : ''}</div><div class="list">${recs.length ? recs.slice().reverse().map((r) => { const f = formOf(c.k, r.f); const ctx = ctxOf(p, c.k, r); const fl = flagsOf(p, c.k, r);
       return `<div class="itemrow"><button class="item" data-a="openrec" data-v="${r.id}"><div class="avatar" style="width:44px;height:44px;font-size:13px">${f.tur.slice(0, 2)}</div><div><div class="t">${fmtDate(r.d.tarih)} · ${f.ad}</div><div class="s">${esc(trn(f.sum ? f.sum(r.d, ctx) : ''))}</div></div><div class="tags">${fl.slice(0, 3).map(([l, t]) => `<span class="pill ${l}">${esc(t)}</span>`).join('')}</div></button><button class="btn" data-a="editr" data-v="${r.id}">Düzenle</button></div>`; }).join('') : '<p class="muted">Henüz kayıt yok. İlk değerlendirmeyle başlayın.</p>'}</div></div>
     <div class="row end"><button class="btn danger" data-a="delp">Sporcuyu bu poliklinikten çıkar</button></div>
   </div>`;
@@ -3286,7 +3286,7 @@ const SR_LABX = { glu: 'Kan şekeri', ure: 'Böbrek işlevi ve protein yıkımı
 const SR_SEGX = { dop: 'Kol ve bacak damarlarındaki kan akımı ses dalgalarıyla incelenir.', kar: 'Boyun damarlarının duvar kalınlığı, plak ve darlık yönünden incelenmesidir.', tomo: 'Röntgen ışınlarıyla kesitsel görüntüleme.', tee: 'Yutak yoluyla ilerletilen probla kalbin yakından incelenmesidir.', kag: 'Kalp damarları kateterle görüntülenir; daralmalar ve yapılan işlemler gösterilir.', stres: 'Koşu bandında artan efor sırasında kalbin yanıtı, kan basıncı ve EKG değişiklikleri değerlendirilir.', kpet: 'Egzersiz sırasında soluk gazları ölçülerek aerobik kapasite ve eşikler belirlenir.', holter: 'Uzun süreli EKG kaydıyla ritim bozuklukları araştırılır.',
   tah: 'Gün boyu düzenli aralıklarla kan basıncı ölçülür.', mr: 'Kalp kasının yapısı, boyutları ve dokusu ayrıntılı incelenir.', bt: 'Kalp damarlarında kireçlenme ve daralma araştırılır.', vk: 'Vücudun yağ, kas ve su oranları ölçülür.', mikro: 'Bağırsaktaki bakteri topluluğu incelenir.' };
 const SR_ICX = { dop: 'risk', kar: 'risk', tomo: 'eko', tee: 'eko', kag: 'risk', stres: 'ekg', kpet: 'ant', holter: 'ekg', tah: 'risk', mr: 'eko', bt: 'eko', vk: 'oyku', mikro: 'lab' };
-function srParts(p, ck, rec) {
+function srParts(p, ck, rec, kimg) {
   const d = sporDef(rec.d); if (d.spor === 'Diğer') { if (String(d.spor_dig || '').trim()) d.spor = d.spor_dig.trim(); else delete d.spor; } const ctx = ctxOf(p, ck, rec); const sk = d.skip || {}; const on = (k) => !sk[k]; const has = (k) => d[k] != null && d[k] !== '' && !(Array.isArray(d[k]) && !d[k].length);
   const f = formOf(ck, rec.f); const age = p.by && d.tarih ? +String(d.tarih).slice(0, 4) - p.by : ageOf(p); const sex = p.sex === 'K' ? 'kadın' : 'erkek'; const no = fileNo(p, ck);
   const name = p.kimRiza === 'Alındı' && p.kim && p.kim.ad ? p.kim.ad : no; const tarih = fmtDate(d.tarih);
@@ -3350,11 +3350,12 @@ function srParts(p, ck, rec) {
     const T = (L) => `<table class="lab" style="margin-top:0">${L.filter((x) => x[2]).map(([l, x, v]) => xrow('gray', l, x, esc(v))).join('')}</table>`;
     B.push(`<div class="sr-row">${card('eko', 'Ekokardiyografi', tg ? chip(tg, d.ekos) : '', `<p class="xx" style="margin-top:1mm">Ses dalgalarıyla kalbin boyutları, duvar kalınlıkları, pompa işlevi ve kapakları incelenir.</p><div style="display:grid;grid-template-columns:${isNum(d.lvef) ? '48mm ' : ''}1fr 1fr;gap:4.5mm;margin-top:1.5mm;align-items:start">
       ${isNum(d.lvef) ? `<div style="text-align:center">${srGauge(d.lvef, lo, hi)}<div class="xx" style="margin-top:-1mm">Kalbin her atımda pompaladığı kan oranı. Yeşil bant: normal aralık, ${sex} (%${lo}–${hi})</div>${lavi != null ? `<div style="margin-top:3mm;font-size:7.8pt;text-align:left">Sol atriyum hacim indeksi <b>${trn(lavi)} mL/m²</b></div>${srBar(lavi, 16, 34, 80)}<div class="xx" style="text-align:left">Sol kulakçığın vücut büyüklüğüne göre hacmi; normal 16–34</div>` : ''}</div>` : ''}${T(L1)}${T(L2)}</div>`)}</div>`);
+    const KIMG = kimg ? (`<div class="sr-row">${card('eko', 'Kalp Görseli', '', `<p class="xx" style="margin-top:1mm">Ekokardiyografide ölçülen değerlerle biçimlendirilmiş dört boşluk kesitidir. Renkler her ölçümün referans aralığına göre durumunu gösterir.</p>${(() => { let W = 170, Hh = 170 * kimg.h / kimg.w; if (Hh > 150) { Hh = 150; W = 150 * kimg.w / kimg.h; } return `<img src="${kimg.url}" alt="" style="display:block;margin:2mm auto 0;width:${W.toFixed(1)}mm;height:${Hh.toFixed(1)}mm">`; })()}`)}</div>`) : '';
     const VK = [['ekymv', 'Mitral'], ['ekyav', 'Aort'], ['ekytv', 'Triküspit'], ['ekypv', 'Pulmoner']].filter(([k]) => has(k)); const GR = ['Yok', 'Eser', 'Hafif', 'Orta', 'Ciddi'];
     const SN = { ASD: 'ASD (kulakçıklar arasındaki duvarda açıklık)', PFO: 'PFO (kulakçıklar arasında doğumdan kalan küçük geçit)', VSD: 'VSD (karıncıklar arasındaki duvarda açıklık)', PDA: 'PDA (aort ile akciğer atardamarı arasında açık kalan kanal)' }; const snt = (d.sant || []).filter((x) => SN[x]);
     const nt = [snt.length ? srCap(`Saptanan yapısal bulgu: ${snt.map((x) => SN[x]).join(', ')}`) : '', String(d.kapnot || '').trim() ? srCap(d.kapnot) : '', String(d.ilekonot || '').trim() ? srCap(d.ilekonot) : ''].filter(Boolean).join(' ');
     if (VK.length || nt) B.push(`<div class="sr-row">${card('eko', 'Kalp Kapakları ve Hekim Yorumu', '', `${VK.length ? `<p class="xx" style="margin-top:1mm">Kapak yetersizliği, kapak kapandığında kanın bir kısmının geri kaçmasıdır. Eser (çok hafif) yetersizlik sağlıklı kişilerde de sıktır.</p><div class="valves">${VK.map(([k, l]) => { const i = GR.indexOf(d[k]); const c = i <= 1 ? '#2E9E6B' : i === 2 ? '#3A7BC8' : i === 3 ? '#D98E1F' : '#D2483F';
-      return `<div><small>${l} kapak</small><div class="seg">${[1, 2, 3, 4].map((n) => `<i style="background:${n <= i ? c : '#E6ECF2'}"></i>`).join('')}</div><b style="color:${c}">${esc(d[k] === 'Yok' ? 'Yetersizlik yok' : d[k] + ' yetersizlik')}</b></div>`; }).join('')}</div>` : ''}${nt ? `<p class="note">${esc(nt)}</p>` : ''}`)}</div>`); }
+      return `<div><small>${l} kapak</small><div class="seg">${[1, 2, 3, 4].map((n) => `<i style="background:${n <= i ? c : '#E6ECF2'}"></i>`).join('')}</div><b style="color:${c}">${esc(d[k] === 'Yok' ? 'Yetersizlik yok' : d[k] + ' yetersizlik')}</b></div>`; }).join('')}</div>` : ''}${nt ? `<p class="note">${esc(nt)}</p>` : ''}`)}</div>`); if (KIMG) B.push(KIMG); }
   // diğer tetkikler: kayıttaki ölçülen değerler
   for (const sg of ['stres', 'holter', 'tah', 'vk', 'bt', 'dop', 'kar', 'tomo', 'kpet', 'mr', 'tee', 'kag', 'mikro']) { if (!on(sg)) continue; const steps = f.steps.filter((s) => s.seg === sg); if (!steps.length) continue; const ad = steps[0].segAd;
     const rows = []; const notes = []; for (const st of steps) { if (st.when && !st.when(d, ctx)) continue; for (const fl of st.f.flatMap((x) => (x.t === 'view' ? x.f : [x]))) { if (!fl.k || fl.norep || fl.t === 'calc' || fl.t === 'head') continue; if (fl.t === 'date') { if (has(fl.k) && sg === 'kag') rows.push([fl.label, fmtDate(d[fl.k]), null]); continue; } if (fl.when && !fl.when(d, ctx)) continue; const v = d[fl.k];
@@ -3415,6 +3416,13 @@ function srBuild(host, P) {
       if (inn.scrollHeight > inn.clientHeight + 1 && body.children.length > 1) { el.remove(); pg = mk(); pg.querySelector('.body').appendChild(el); } } }
   return [...root.querySelectorAll('.page')];
 }
+async function kalpResim(p, rec) {
+  const v = kalpVeri(p, rec); if (!v || !Object.keys(v.o || {}).length) return null;
+  const q = new URLSearchParams({ s: p.sex === 'K' ? 'K' : 'E', ...v.o, r: '1' }).toString();
+  const fr = document.createElement('iframe'); fr.style.cssText = 'position:absolute;left:-12000px;top:0;width:900px;height:1500px;border:0'; fr.src = 'kalp.html#' + q; document.body.appendChild(fr);
+  try { const t0 = Date.now(); while (!(fr.contentWindow && fr.contentWindow.KALP_HAZIR)) { if (Date.now() - t0 > 15000) return null; await new Promise((r) => setTimeout(r, 150)); }
+    const el = fr.contentDocument.querySelector('section.view'); const cv = await html2canvas(el, { scale: 2, backgroundColor: '#ffffff', logging: false }); return { url: cv.toDataURL('image/png'), w: cv.width, h: cv.height };
+  } catch (e) { return null; } finally { fr.remove(); } }
 async function sporcuRaporPDF() {
   if (!S.dl) { toast('Bu görünümde dosya kaydı kullanılamıyor'); return; }
   const p = S.pts.get(S.cur); const ck = S.clinic; const rec = recsOf(p, ck).find((r) => r.id === S.rv); if (!rec) return; toast('Sporcu raporu hazırlanıyor…');
@@ -3422,7 +3430,7 @@ async function sporcuRaporPDF() {
   const host = document.createElement('div'); host.style.cssText = 'position:absolute;left:-10000px;top:0;width:210mm;background:#fff'; document.body.appendChild(host);
   try {
     await Promise.all(['300', '400', '600', '700', '800'].map((w) => document.fonts.load(`${w} 12px "Fira Sans"`, 'ğüşıöçİĞ').catch(() => null))); await document.fonts.ready; await loadPdfLibs();
-    const pages = srBuild(host, srParts(p, ck, rec)); const { jsPDF } = window.jspdf; const pdf = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
+    const kimg = await kalpResim(p, rec); const pages = srBuild(host, srParts(p, ck, rec, kimg)); const { jsPDF } = window.jspdf; const pdf = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
     for (let i = 0; i < pages.length; i++) { const cv = await html2canvas(pages[i], { scale: 2, backgroundColor: '#ffffff', logging: false }); if (i) pdf.addPage(); pdf.addImage(cv.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, 210, 297); }
     const nm = (p.kimRiza === 'Alındı' && p.kim && p.kim.ad ? p.kim.ad : fileNo(p, ck)).replace(/[^\p{L}\p{N}]+/gu, '_').replace(/^_|_$/g, '');
     await S.dl.save({ filename: `${nm}_Sporcu_Raporu_${rec.d.tarih || todayISO()}.pdf`, data: pdf.output('blob') }); toast('Sporcu raporu kaydedildi');
@@ -4231,10 +4239,11 @@ document.addEventListener('click', async (e) => {
     case 'obgo': obBox(''); S.obx = null; S.cur = v; go('patient'); break;
     case 'obdel': confirmBox('Sporcunun ön anketi silinsin mi? Kayda aktarılmış yanıtlar etkilenmez.', 'Sil', async () => { const p = S.pts.get(S.cur); const copy = JSON.parse(JSON.stringify(p)); delete copy.ob; try { await saveP(copy); toast('Ön anket silindi'); render(); } catch (e) { toast('Silinemedi'); } }); break;
     case 'oblink': try { await navigator.clipboard.writeText(obLink()); toast('Bağlantı kopyalandı'); } catch (e) { toast('Kopyalanamadı; bağlantıyı ekrandan seçip kopyalayın'); } break;
-    case 'obshare': try { await navigator.share({ url: obLink(), title: 'RANKARA ön anket' }); } catch (e) { if (!e || e.name !== 'AbortError') toast('Paylaşılamadı; “Bağlantıyı kopyala”yı kullanın'); } break;
+    case 'obshare': try { await navigator.share({ url: obLink(), title: 'SPORIUM ön anket' }); } catch (e) { if (!e || e.name !== 'AbortError') toast('Paylaşılamadı; “Bağlantıyı kopyala”yı kullanın'); } break;
     case 'wizdone': if (!S.wiz.saved) { const ok = await wizSave(); if (!ok) return; } S.wiz = null; go('patient'); break;
     case 'pdf': await makePDF(); break;
     case 'sprpdf': await sporcuRaporPDF(); break;
+    case 'sprlast': { const p = S.pts.get(S.cur); const r = recsOf(p, S.clinic).filter((x) => x.f === 'ilk').slice(-1)[0]; if (r) { S.rv = r.id; await sporcuRaporPDF(); } break; }
     case 'planadd': { if (!S.wiz) break; const D = S.wiz.rec.d; let i = 1; while (i <= 12 && String(D['plan' + i] || '').trim()) i++; const n = Math.max(6, i); if (n < 12) D['plan' + (n + 1)] = ' '; render(); break; }
     case 'usagecp': toast(await copyText(usageText()) ? 'Kullanım verisi panoya kopyalandı' : 'Kopyalanamadı'); break;
     case 'anonall': { const p = S.pts.get(S.cur); const rs = recsOf(p, S.clinic); if (!rs.length) break; const main = rs.filter((r) => r.f !== 'gecmis'); const L = main.map((r) => anonText(p, S.clinic, r));
