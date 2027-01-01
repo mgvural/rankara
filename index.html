@@ -49,7 +49,9 @@ h1 { font-size: 26px; } h2 { font-size: 23px; } h3 { font-size: 19px; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px; box-shadow: var(--shadow); min-width: 0; }
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
 .brand { display: flex; gap: 12px; align-items: center; }
-.logo { width: 48px; height: 48px; flex: none; display: block; }
+.logo { display: none; }
+.wordmark .wmimg { height: 46px; width: auto; display: block; margin: -4px 0 -4px -6px; }
+.wordmark { display: flex; align-items: center; gap: 8px; }
 .logo svg { width: 100%; height: 100%; display: block; }
 .kalpfr { display: block; width: 100%; height: 900px; border: 1px solid #D9D3C7; border-radius: 16px; background: #FFFFFF; margin-top: 12px; }
 .kimgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px 18px; margin: 4px 0; } .kimgrid span { display: block; font-size: 13px; color: var(--muted); } .kimgrid b { font-size: 17px; overflow-wrap: anywhere; }
@@ -80,6 +82,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .fld { display: grid; gap: 8px; padding: 14px 0; border-bottom: 1px solid var(--line); }
 .fld:last-child { border-bottom: 0; }
 .fld > label, .fld > .lb { font-weight: 700; }
+body[data-view="home"] .topbar > .row { flex-basis: 100%; }
 .topbar { position: relative; } .gq { position: absolute; top: 6px; right: 0; font: inherit; font-size: 17px; padding: 10px 14px 10px 38px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%236B7785' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E") no-repeat 12px center; color: var(--ink); width: 260px; }
 .pinb { border: 0; background: none; padding: 0; margin: 0 6px 0 0; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; vertical-align: -5px; color: #a8b0b8; cursor: pointer; border-radius: 6px; } .pinb:hover { color: #d9480f; background: rgba(217,72,15,.08); } .pinb[aria-pressed="true"] { color: #d9480f; }
 .fld .hint { font-size: 14px; color: var(--muted); }
@@ -186,7 +189,7 @@ table.ocrt { width: 100%; border-collapse: collapse; font-size: 15px; } table.oc
 .lockgrid { display: grid; grid-template-columns: minmax(340px, 520px) minmax(0, 1fr); gap: 28px; align-items: stretch; }
 .lockgrid > div:first-child { display: flex; } .lockgrid > div:first-child > .card { margin: 0; flex: 1; }
 .lockart { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 18px; padding: 32px 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; }
-.lockmark { width: 168px; height: 168px; } .lockmark svg { width: 100%; height: 100%; }
+.lockmark { width: min(440px, 80%); height: auto; }
 .lockname { font-size: 30px; font-weight: 800; letter-spacing: .18em; color: var(--ink, #0F2A3A); }
 .lockquote { max-width: 620px; font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-size: clamp(22px, 2.2vw, 32px); line-height: 1.35; color: var(--ink, #0F2A3A); margin-top: 18px; }
 .lockimza { width: min(300px, 60%); height: auto; }
@@ -2781,9 +2784,10 @@ function render() {
 window.addEventListener('resize', () => { const wl = document.querySelector('.wizlay'); if (wl && document.querySelector('.wizhead')) document.documentElement.style.setProperty('--wizh', Math.round(wl.getBoundingClientRect().top + window.scrollY) + 'px'); });
 function topbar(right = '', sub = 'SPORIUM EKOSİSTEMİ · Spor kardiyolojisi kayıt ve izlem') {
   const noBack = ['home', 'lock', 'setup', 'loading', 'nodb', 'wiz'].includes(S.view);
-  return `<div class="topbar"><div class="brand">${noBack ? '' : '<button class="btn backbtn" data-a="back" aria-label="Geri">‹ Geri</button><button class="btn backbtn homebtn" data-a="home" aria-label="Ana ekran"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></button>'}<div class="logo" aria-hidden="true">${LOGO}</div><div><h1 class="wordmark">Sporium<b class="verbadge">v${APP_VER}</b></h1><small>${esc(sub)}</small></div></div><div class="row">${right}</div></div>`;
+  return `<div class="topbar"><div class="brand">${noBack ? '' : '<button class="btn backbtn" data-a="back" aria-label="Geri">‹ Geri</button><button class="btn backbtn homebtn" data-a="home" aria-label="Ana ekran"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></button>'}<div class="logo" aria-hidden="true"></div><div><h1 class="wordmark"><img class="wmimg" src="sporium-logo.svg" alt="Sporium"><b class="verbadge">v${APP_VER}</b></h1><small>${esc(sub)}</small></div></div><div class="row">${right}</div></div>`;
 }
-const LOGO = `<svg viewBox="0 0 120 120"><rect width="120" height="120" rx="28" fill="#0F2A3A"/><polyline points="16,66 40,66 51,42 63,90 75,28 86,66 104,66" fill="none" stroke="#F4A27F" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const LOGO = '<img src="sporium-icon.svg" alt="" style="width:100%;height:100%;display:block">';
+const ICON_IMG = new Image(); ICON_IMG.src = 'sporium-icon.svg';
 const ICONSVG = (c) => `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${c.icon}</svg>`;
 function avatar(pid, lg) { const img = S.photos.get(pid); return `<div class="avatar ${lg ? 'lg' : ''}">${img ? `<img src="${img}" alt="">` : '<svg viewBox="0 0 24 24" width="58%" height="58%" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4"/></svg>'}</div>`; }
 
@@ -2802,7 +2806,7 @@ async function secureExit(force) {
   lock('Güvenli çıkış yapıldı. Sporcu verileri ekrandan ve bellekten silindi.' + (n ? ' Açık formdaki bilgiler kaydedildi.' : ''));
 }
 /* Güncelle: sunucudaki sürümü denetler; yeni sürüm varsa eski önbelleği silip yeni sürümle yeniden açar (kayıtlar etkilenmez) */
-const APP_VER = '8.9';
+const APP_VER = '9.0';
 async function appUpdate() {
   if (S.wiz && !S.wiz.saved) { toast('Önce açık formu kaydedin ya da vazgeçin'); return; }
   if (!navigator.onLine) { toast('Güncelleme için internet bağlantısı gerekir'); return; }
@@ -2817,7 +2821,7 @@ async function appUpdate() {
 }
 function vLock() { return `${topbar('<button class="btn" data-a="appupd">Güncelle</button>')}<div class="lockgrid"><div>${pinPad('Sporium kilitli', 'Kayıtları görmek için PIN\'inizi girin.')}</div>${lockArt()}</div>`; }
 /* Kilit ekranının sağ yarısı: logo, Atatürk'ün spor sözü ve imzası */
-function lockArt() { return `<div class="lockart"><div class="lockmark">${LOGO}</div><div class="lockname">SPORIUM</div><div class="lockquote">“Ben sporcunun zeki, çevik, aynı zamanda ahlaklısını severim.”</div><img class="lockimza" src="ataturk-imza.svg" alt="Mustafa Kemal Atatürk imzası"></div>`; }
+function lockArt() { return `<div class="lockart"><img class="lockmark" src="sporium-logo.svg" alt="Sporium"><div class="lockquote">“Ben sporcunun zeki, çevik, aynı zamanda ahlaklısını severim.”</div><img class="lockimza" src="ataturk-imza.svg" alt="Mustafa Kemal Atatürk imzası"></div>`; }
 
 function vHome() {
   const all = [...S.pts.values()];
@@ -3634,13 +3638,13 @@ let SK_LOGO = null;
 function skLogo() {
   if (SK_LOGO) return SK_LOGO;
   const W = 1400, H = 300, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'); const NAV = '#0F2A3A', ACC = '#F4A27F', RED = '#B23A1A', F = 'Rubik, Verdana, Arial, Helvetica, sans-serif';
-  const r = 60, x0 = 20, y0 = 20, s0 = 260; g.fillStyle = NAV; g.beginPath(); g.moveTo(x0 + r, y0); g.arcTo(x0 + s0, y0, x0 + s0, y0 + s0, r); g.arcTo(x0 + s0, y0 + s0, x0, y0 + s0, r); g.arcTo(x0, y0 + s0, x0, y0, r); g.arcTo(x0, y0, x0 + s0, y0, r); g.closePath(); g.fill();
+  const r = 60, x0 = 20, y0 = 20, s0 = 260; if (ICON_IMG.complete && ICON_IMG.naturalWidth) { g.drawImage(ICON_IMG, x0, y0, s0, s0); g.textBaseline = 'alphabetic'; g.textAlign = 'left'; g.fillStyle = '#0E293D'; g.font = `600 150px ${F}`; g.fillText('sporium', 330, 170); g.fillStyle = RED; g.font = `bold 58px ${F}`; g.fillText('SANATORYUM SPOR KARDİYOLOJİSİ', 336, 262); SK_LOGO = cv.toDataURL('image/png'); return SK_LOGO; } g.fillStyle = NAV; g.beginPath(); g.moveTo(x0 + r, y0); g.arcTo(x0 + s0, y0, x0 + s0, y0 + s0, r); g.arcTo(x0 + s0, y0 + s0, x0, y0 + s0, r); g.arcTo(x0, y0 + s0, x0, y0, r); g.arcTo(x0, y0, x0 + s0, y0, r); g.closePath(); g.fill();
   const k = s0 / 120; g.strokeStyle = ACC; g.lineWidth = 9 * k; g.lineJoin = 'round'; g.lineCap = 'round'; g.beginPath();
   [[16, 66], [40, 66], [51, 42], [63, 90], [75, 28], [86, 66], [104, 66]].forEach(([x, y], i) => (i ? g.lineTo(x0 + x * k, y0 + y * k) : g.moveTo(x0 + x * k, y0 + y * k))); g.stroke();
   g.textBaseline = 'alphabetic'; g.textAlign = 'left';
   g.fillStyle = NAV; g.font = `800 150px ${F}`; g.fillText('Sporium', 330, 170);
   g.fillStyle = RED; g.font = `bold 58px ${F}`; g.fillText('SANATORYUM SPOR KARDİYOLOJİSİ', 336, 262);
-  SK_LOGO = cv.toDataURL('image/png'); return SK_LOGO;
+  return cv.toDataURL('image/png');
 }
 /* Görsel baytları: data: adresleri fetch kullanmadan çözülür (online sürümün güvenlik politikası data: adresine fetch'i engelliyor; Safari'de de daha güvenli) */
 async function srcBytes(src) { if (/^data:/.test(src)) { const i = src.indexOf(','); const meta = src.slice(5, i), body = src.slice(i + 1); const bin = /;base64/.test(meta) ? atob(body) : decodeURIComponent(body); const u = new Uint8Array(bin.length); for (let k = 0; k < bin.length; k++) u[k] = bin.charCodeAt(k); return { u, type: meta.split(';')[0] }; }

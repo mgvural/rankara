@@ -1,4 +1,7 @@
 # rankara
+## Sürüm 9.0
+- Yeni SPORIUM logosu (kalp, nabız çizgisi, hız çizgileri): üst şerit, kilit ekranı, rapor başlığı, Word özeti ve uygulama simgeleri.
+
 ## Sürüm 8.9
 - Kayıt formunda sol bölüm listesi ile sağdaki form ayrı ayrı kayar; sayfa değiştirmeden bir seçim yapıldığında formun kaydırma yeri korunur.
 - Kilit ekranı iki sütun: solda PIN, sağda SPORIUM işareti, Atatürk'ün "Ben sporcunun zeki, çevik, aynı zamanda ahlaklısını severim." sözü ve imzası (imza: Wikimedia Commons, kamu malı).
