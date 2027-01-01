@@ -1,4 +1,11 @@
 # rankara
+## Sürüm 8.0–8.1
+- Sporcu raporunda kalp görseli diyastol sonu ve sistol sonu olarak yan yana, tek sayfada. Görselde aort kökü, çıkan aorta, septum, arka duvar ve sağ ventrikül duvarı ölçüm çizgileri oklu etiketlerle gösterilir (uygulamadaki kalp görselinde de).
+- Ön anket QR koduyla: sporcu anketi bitirince telefonunda şifreli bir QR kod oluşur (telefonda saklanır, bağlantı yeniden açılınca görünür, resim olarak kaydedilebilir). Ankette dosya numarası sorulmaz; doğum yılı ve cinsiyet eşleştirmeyi doğrulamak için sorulur. Vizitte sporcunun dosyası açılıp "QR kodu okut" ile kamera üzerinden okunur. Dosya yolu yedek olarak durur.
+- QR yalnız kodlanmış ham cevapları taşır; döküm, aynı anket sayfasının soru tanımlarıyla uygulamada üretilir. Anket sürümü değişmişse kod reddedilir.
+- "WhatsApp ile gönder" ve "Mesajı kopyala" Spor Kardiyolojisi modül sayfasında; mesajda dosya numarası yok, QR anlatımı var.
+- Ana ekranda sağ üst köşede tek "Ara" kutusu: ad soyad, dosya numarası ya da T.C. kimlik no (en az 5 rakam). Modül sayfasındaki arama da aynı.
+
 ## Sürüm 7.9
 - Sporcu sayfasındaki "Sporcu ön anketi" kartında "WhatsApp ile gönder" ve "Mesajı kopyala": bağlantı, dosya numarası, amaç, veri güvenliği önlemleri ve onay metniyle hazır mesaj. Kayıtta telefon varsa WhatsApp doğrudan o kişiyle açılır.
 

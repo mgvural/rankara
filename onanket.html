@@ -69,6 +69,7 @@ dl { margin:0; } dt { font-weight:600; font-size:15px; color:var(--muted); margi
 <body>
 <div class="wrap" id="app"></div>
 <div class="nav" id="nav" hidden><div class="in" id="navin"></div></div>
+<script src="vendor/qr/qrcode.min.js"></script>
 <script>
 'use strict';
 /* =====================================================================
@@ -238,6 +239,64 @@ async function sealFor(key, obj) {
   return { app: 'RANKARA-ONANKET', v: 1, kid: key.kid, epk: b64(await crypto.subtle.exportKey('raw', eph.publicKey)), salt: b64(salt), iv: b64(iv), ct: b64(ct) };
 }
 
+/* ------------------------------ QR kod ------------------------------ */
+const B45 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:';
+function b45(u) { let o = ''; for (let i = 0; i < u.length; i += 2) { if (i + 1 < u.length) { let n = u[i] * 256 + u[i + 1]; const c = n % 45; n = (n - c) / 45; const d = n % 45; o += B45[c] + B45[d] + B45[(n - d) / 45]; } else { const n = u[i]; o += B45[n % 45] + B45[Math.floor(n / 45)]; } } return o; }
+async function zip(bytes) { const cs = new CompressionStream('deflate-raw'); const w = cs.writable.getWriter(); w.write(bytes); w.close(); return new Uint8Array(await new Response(cs.readable).arrayBuffer()); }
+async function makeQR(key) {
+  const raw = packAns();
+  const eph = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'ECDH', public: key.pub }, eph.privateKey, 256);
+  const hk = await crypto.subtle.importKey('raw', bits, 'HKDF', false, ['deriveKey']);
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const aes = await crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt, info: enc.encode('SPORIUM-onanket-qr-v2') }, hk, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: enc.encode(key.kid) }, aes, await zip(enc.encode(JSON.stringify(raw)))));
+  const epk = new Uint8Array(await crypto.subtle.exportKey('raw', eph.publicKey)), kid = enc.encode(key.kid);
+  const out = new Uint8Array(2 + kid.length + 65 + 16 + 12 + ct.length); let o = 0; out[o++] = 2; out[o++] = kid.length; out.set(kid, o); o += kid.length; out.set(epk, o); o += 65; out.set(salt, o); o += 16; out.set(iv, o); o += 12; out.set(ct, o);
+  return 'SP2:' + b45(out);
+}
+const QRKEY = 'sporium_qr';
+const qrStore = { get() { try { return JSON.parse(localStorage.getItem(QRKEY) || 'null'); } catch (e) { return null; } }, set(o) { try { localStorage.setItem(QRKEY, JSON.stringify(o)); } catch (e) { } }, clear() { try { localStorage.removeItem(QRKEY); } catch (e) { } } };
+function qrImg(text) { try { const q = qrcode(0, 'L'); q.addData(text, 'Alphanumeric'); q.make(); return q.createDataURL(8, 4); } catch (e) { return ''; } }
+function qrCard() { const Q = qrStore.get(); if (!Q) return ''; const src = qrImg(Q.q);
+  return `<div class="card" style="text-align:center"><h2>Randevuda bu kodu gösterin</h2><p class="small">Hekiminiz dosyanızı açtıktan sonra kodu bilgisayarın kamerasına tutun. Ekran parlaklığını artırın.</p>
+    ${src ? `<img src="${src}" alt="Şifreli QR kod" style="width:100%;max-width:420px;image-rendering:pixelated;border:1px solid #ddd;border-radius:12px">` : '<div class="alert bad">Kod çizilemedi; aşağıdaki dosya yolunu kullanın.</div>'}
+    <div class="row" style="justify-content:center;margin-top:10px">${src ? `<a class="btn" href="${src}" download="SPORIUM-kod.png">Kodu resim olarak kaydet</a>` : ''}<button class="btn" data-a="qrsil">Kodu sil</button></div>
+    <p class="small muted">Sayfayı kapatsanız da kod bu telefonda saklanır; bağlantıyı yeniden açtığınızda görünür. Ekran görüntüsü de alabilirsiniz.</p></div>`; }
+/* QR'a sığması için cevaplar soru sırası ve seçenek sırasıyla kodlanır; çözme yine bu sayfadaki soru tanımlarıyla yapılır */
+const QS = () => SECTIONS.flatMap((sec) => sec.q.map((q) => [sec, q]));
+const QSIG = () => SECTIONS.map((sec) => sec.id + ':' + sec.q.map((q) => q.k + (q.o ? q.o.length : '') + (q.items ? 'i' + q.items.length : '')).join(',')).join(';');
+async function qsHash() { return b64(new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(QSIG()))).slice(0, 4)); }
+let QH = ''; qsHash().then((h) => { QH = h; });
+function packAns() {
+  const a = [], pick = SECTIONS.map((sec) => (S.pick[sec.id] === 'fill' ? 'f' : S.pick[sec.id] ? 's' : '-')).join('');
+  QS().forEach(([sec, q], i) => { if (S.pick[sec.id] !== 'fill') return; const v = S.ans[q.k]; if (v == null || v === '') return; let e;
+    if (v === NEG) e = -1;
+    else if (q.t === 'single') { const j = q.o.indexOf(v); e = j >= 0 ? j : String(v); }
+    else if (q.t === 'multi') { if (!Array.isArray(v) || !v.length) return; e = v.map((x) => (x === q.none ? -2 : x === q.extra ? -3 : q.o.indexOf(x) >= 0 ? q.o.indexOf(x) : String(x))); }
+    else if (q.t === 'yn') { e = q.items.map(([k]) => ({ e: 'e', h: 'h', b: 'b' }[v[k]] || '-')).join(''); if (/^-+$/.test(e)) return; }
+    else if (q.t === 'likert') { e = q.items.map(([k]) => (typeof v[k] === 'number' ? String(v[k]) : '0')).join(''); if (/^0+$/.test(e)) return; }
+    else e = v;
+    a.push([i, e]); });
+  return { v: 3, h: QH, t: Math.round(Date.now() / 1000), b: +S.kim.by, s: S.kim.sex, p: pick, a };
+}
+function unpackAns(r) {
+  if (r.h && QH && r.h !== QH) throw new Error('surum'); const L = QS(), ans = {}, pick = {};
+  SECTIONS.forEach((sec, i) => { const c = (r.p || '')[i]; if (c === 'f') pick[sec.id] = 'fill'; else if (c === 's') pick[sec.id] = 'skip'; });
+  for (const [i, e] of r.a || []) { const x = L[i]; if (!x) continue; const q = x[1]; let v;
+    if (e === -1) v = NEG;
+    else if (q.t === 'single') v = typeof e === 'number' ? q.o[e] : e;
+    else if (q.t === 'multi') v = e.map((j) => (j === -2 ? q.none : j === -3 ? q.extra : typeof j === 'number' ? q.o[j] : j));
+    else if (q.t === 'yn') { v = {}; q.items.forEach(([k], j) => { const ch = e[j]; if (ch && ch !== '-') v[k] = ch; }); }
+    else if (q.t === 'likert') { v = {}; q.items.forEach(([k], j) => { const n = +e[j]; if (n) v[k] = n; }); }
+    else v = e;
+    ans[q.k] = v; }
+  return { ts: new Date(r.t * 1000).toISOString(), kim: { by: r.b, sex: r.s }, ans, pick };
+}
+/* klinik uygulaması QR içindeki ham cevaplardan aynı dökümü üretir */
+async function buildFromAsync(raw) { QH = await qsHash(); return buildFrom(raw); }
+function buildFrom(raw) { if (raw && raw.v === 3) raw = unpackAns(raw); const keep = S; try { S = { ...S, ans: raw.ans || {}, pick: raw.pick || {}, kim: { dosya: '', by: raw.kim && raw.kim.by, sex: raw.kim && raw.kim.sex } }; const P = buildPayload(); P.ts = raw.ts; return JSON.parse(JSON.stringify(P)); } finally { S = keep; } }
+
 /* ------------------------------ yardımcılar ------------------------------ */
 const isNone = (q, v) => q.none && v === q.none;
 function answered(q, a) {
@@ -261,7 +320,7 @@ function secDone(id) { return S.pick[id] === 'fill'; }
 /* hasta yanıtlarını iPad'in anlayacağı alanlara çevirir */
 function buildPayload() {
   const a = S.ans, A = {}, lines = [], skipped = [], skippedQ = [];
-  const kim = { dosya: normDosya(S.kim.dosya), by: +S.kim.by, sex: S.kim.sex };
+  const kim = { dosya: normDosya(S.kim.dosya) || '', by: +S.kim.by, sex: S.kim.sex };
   for (const sec of SECTIONS) {
     if (!secDone(sec.id)) { skipped.push(sec.ad); continue; }
     for (const q of visibleQs(sec, a)) {
@@ -304,12 +363,12 @@ function vIntro() {
     <li>Cevaplamak istemediğiniz soruyu boş bırakabilirsiniz; hassas sorularda ayrıca <b>“Yanıtlamak istemiyorum”</b> seçeneği vardır.</li>
     <li>Cevaplarınızı randevuda hekiminizle birlikte gözden geçirip düzeltebilirsiniz.</li></ul></div>
   <div class="card"><h2>Hangi bilgiler isteniyor?</h2>
-    <p>Bu anketteki cevaplar <b>sağlık bilgisidir</b> ve kişisel verilerin korunmasında özel nitelikli veri sayılır. Ad, soyad, T.C. kimlik numarası, telefon ve adres <b>sorulmaz</b>. Sizi yalnızca klinikte size verilen <b>dosya numarası</b>, doğum yılınız ve cinsiyetiniz tanımlar.</p></div>
+    <p>Bu anketteki cevaplar <b>sağlık bilgisidir</b> ve kişisel verilerin korunmasında özel nitelikli veri sayılır. Ad, soyad, T.C. kimlik numarası, telefon ve adres <b>sorulmaz</b>. Cevaplarınız, randevunuzda hekiminizin bilgisayarında açılan dosyanıza <b>QR kod okutularak</b> eklenir. Eşleştirmeyi doğrulamak için yalnızca doğum yılınız ve cinsiyetiniz sorulur.</p></div>
   <div class="card"><h2>Bilgileriniz nasıl korunur?</h2>
     <ul class="tick"><li><b>Cevaplarınız yalnızca bu telefonda işlenir.</b> E-postaya, Google’a, bir forma ya da herhangi bir sunucuya gönderilmez.</li>
-    <li>Anketin sonunda cevaplarınız <b>şifreli bir dosyaya</b> dönüştürülür. Dosyayı yalnızca kliniğin iPad’indeki anahtar açabilir; telefonunuzdan başkasına iletseniz bile içi okunamaz.</li>
-    <li>Dosyayı siz kliniğe iletirsiniz (AirDrop, Quick Share, e-posta ya da randevuda elden). Yalnızca kliniğe gönderin.</li>
-    <li>Doldururken cevaplarınız bu telefonda yalnızca açık sekmede geçici tutulur; sekmeyi kapatınca silinir.</li>
+    <li>Anketin sonunda cevaplarınız <b>şifreli bir QR koda</b> dönüştürülür. Kodu yalnızca kliniğin bilgisayarındaki anahtar açabilir; kodun görüntüsü başkasının eline geçse bile içi okunamaz.</li>
+    <li>Randevuya geldiğinizde QR kodu telefonunuzdan hekiminize gösterirsiniz; kod okutularak dosyanıza eklenir.</li>
+    <li>Doldururken cevaplarınız bu telefonda yalnızca açık sekmede geçici tutulur. Anket bittiğinde telefonda yalnızca şifreli QR kod saklanır; bu kodu sayfadaki düğmeyle istediğiniz zaman silebilirsiniz.</li>
     <li>Klinikte kayıtlar şifreli olarak yalnızca poliklinik cihazında saklanır, internete ya da hastane dışındaki bir sisteme aktarılmaz.</li>
     <li>Bu sayfayı barındıran sunucu yalnızca sayfanın kendisini sunar, cevaplarınız ona ulaşmaz. Sayfayı açarken IP adresiniz barındırıcının teknik günlüklerine düşebilir.</li></ul>
     <p class="small muted">Kişisel verilerinizin işlenmesine ilişkin aydınlatma metni randevuda size verilecek, açık rızanız yazılı olarak alınacaktır. Kişisel Verilerin Korunması Kanunu’nun 11. maddesindeki haklarınız (bilgi isteme, düzeltme, silme gibi) için hastanemizin veri sorumlusuna başvurabilirsiniz.${CLINIC.kvkkIletisim ? ' ' + esc(CLINIC.kvkkIletisim) : ''}</p></div>
@@ -319,9 +378,8 @@ function vIntro() {
 function vKim() {
   const yr = new Date().getFullYear(); const years = []; for (let y = yr - 14; y >= 1935; y--) years.push(y);
   const k = S.kim;
-  return `${hdrBar()}${prog()}<div class="steplabel">Kimlik bilgisi içermez</div><h1>Sizi dosyanızla eşleştirelim</h1>
-  <div class="card purpose"><p class="small" style="margin:0">Cevaplarınız yalnızca bu üç bilgiyle doğru dosyaya eklenir. Ad ve T.C. kimlik numarası sorulmaz.</p></div>
-  <div class="q"><p class="ql">Dosya numaranız</p><p class="help">Randevu alırken size söylenen numara. Örnek: SK-0012</p><input type="text" id="dosya" value="${esc(k.dosya)}" autocapitalize="characters" autocomplete="off" inputmode="text" placeholder="SK-0000" maxlength="7"></div>
+  return `${hdrBar()}${prog()}<div class="steplabel">Kimlik bilgisi içermez</div><h1>Doğum yılınız ve cinsiyetiniz</h1>
+  <div class="card purpose"><p class="small" style="margin:0">Bu iki bilgi, randevuda kodunuz okutulduğunda cevaplarınızın doğru dosyaya eklendiğini doğrulamak için sorulur. Ad ve T.C. kimlik numarası sorulmaz.</p></div>
   <div class="q"><p class="ql">Doğum yılınız</p><select id="by"><option value="">Seçin</option>${years.map((y) => `<option value="${y}" ${String(k.by) === String(y) ? 'selected' : ''}>${y}</option>`).join('')}</select></div>
   <div class="q"><p class="ql">Cinsiyetiniz</p><div class="chips">${[['E', 'Erkek'], ['K', 'Kadın']].map(([v, l]) => `<button class="chip" data-a="sex" data-v="${v}" aria-pressed="${k.sex === v}">${l}</button>`).join('')}</div></div>`;
 }
@@ -353,19 +411,20 @@ function vReview() {
   ${sym ? '<div class="alert warn">Egzersizle ilgili kalp yakınması bildirdiniz. Bunu randevuda öncelikle konuşacağız. Yakınma şu anda sürüyorsa randevuyu beklemeyin; en yakın acile başvurun ya da 112’yi arayın.</div>' : ''}
   ${Object.keys(secs).length ? Object.entries(secs).map(([s, ls]) => `<div class="card"><h3>${esc(s)}</h3><dl>${ls.map((x) => `<dt>${esc(x.l)}</dt><dd>${esc(x.v)}</dd>`).join('')}</dl><div class="sec"><button class="btn sm" data-a="goto" data-v="${SECTIONS.find((z) => z.ad === s).id}">Düzenle</button></div></div>`).join('') : '<div class="card"><p>Hiçbir bölümü doldurmadınız. İsterseniz yalnızca dosya numaranızı içeren boş bir dosya oluşturabilir ya da anketi randevuda yüz yüze yapabilirsiniz.</p></div>'}
   ${P.skippedSections.length ? `<div class="card"><h3>Randevuya bıraktığınız bölümler</h3><p class="muted" style="margin:0">${P.skippedSections.map(esc).join(', ')}</p></div>` : ''}
-  <div class="card"><p class="small muted" style="margin:0">“Dosyayı oluştur” dediğinizde cevaplarınız kliniğin anahtarıyla şifrelenir. Bundan sonra dosya yalnızca kliniğin iPad’inde açılabilir.</p></div>`;
+  <div class="card"><p class="small muted" style="margin:0">“Kodu oluştur” dediğinizde cevaplarınız kliniğin anahtarıyla şifrelenir ve bir QR kod oluşur. Bu kod yalnızca kliniğin bilgisayarında açılabilir.</p></div>`;
 }
 function vOut() {
   const P = OUT.payload;
   const bring = ['Kimliğiniz ve randevu bilginiz', 'Daha önce yaptırdığınız EKG, kalp ultrasonu (eko), efor testi, Holter, kan tahlili ve görüntüleme sonuçları (varsa CD’leri)', 'Kullandığınız ilaçların kutuları ya da listesi, kullandığınız takviye ürünleri', 'Akıllı saat kullanıyorsanız telefonunuzda: saatle alınmış EKG kayıtları ve sabah dinlenirken yapılmış bir “Health Snapshot” (sağlık anlık görüntüsü) raporu', 'Lisanslı sporcuysanız lisansınız ve kulüp sağlık raporunuz', 'Varsa daha önce size söylenen spor kısıtlamasına ilişkin belge'];
-  return `${hdrBar()}<h1>Dosyanız hazır</h1>
-  <div class="alert ok">Cevaplarınız şifrelendi. Dosya yalnızca kliniğin iPad’inde açılabilir.</div>
-  <div class="card"><h2>Dosyayı kliniğe iletin</h2>
+  return `${hdrBar()}<h1>QR kodunuz hazır</h1>
+  <div class="alert ok">Cevaplarınız şifrelendi. Kod yalnızca kliniğin bilgisayarında açılabilir.</div>
+  ${qrCard()}
+  <details class="card"><summary><b>Başka bir yol: dosya olarak gönderin</b></summary>
     <p>“Dosyayı paylaş”a dokunun, açılan menüden bir yöntem seçin. Hangi yöntemi seçerseniz seçin dosyanın içi şifreli olduğu için okunamaz.</p>
-    <ul class="tick"><li><b>iPhone:</b> AirDrop ile randevuda kliniğin iPad’ini seçin.</li><li><b>Android:</b> Quick Share, Bluetooth ya da e-posta.</li>${CLINIC.eposta ? `<li><b>E-posta:</b> dosyayı <b>${esc(CLINIC.eposta)}</b> adresine ek olarak gönderin.</li>` : ''}<li><b>Başka bir yöntem bulamazsanız:</b> “Telefona kaydet”i seçin, randevuda ekibimize gösterin.</li></ul>
+    <ul class="tick"><li><b>WhatsApp:</b> size bağlantıyı gönderen yazışmaya dosyayı ekleyin.</li><li><b>Android:</b> Quick Share, Bluetooth ya da e-posta.</li>${CLINIC.eposta ? `<li><b>E-posta:</b> dosyayı <b>${esc(CLINIC.eposta)}</b> adresine ek olarak gönderin.</li>` : ''}<li><b>Başka bir yöntem bulamazsanız:</b> “Telefona kaydet”i seçin, randevuda ekibimize gösterin.</li></ul>
     <div class="row"><button class="btn org" data-a="share">Dosyayı paylaş</button><button class="btn" data-a="dl">Telefona kaydet</button></div>
     <p class="small muted" style="margin-top:12px">Dosya yalnızca kliniğin cihazında açılabilir. Kliniğin dışında kimseye göndermenize gerek yok.</p>
-    <details><summary class="small">Kodu kopyala (paylaşım menüsü çalışmazsa)</summary><div class="code" id="code">${esc(OUT.text.slice(0, 160))}…</div><button class="btn sm" data-a="copy" style="margin-top:8px">Şifreli kodu kopyala</button></details></div>
+    <p class="small"><a href="#" data-a="copy">Şifreli kodu kopyala</a> (paylaşım menüsü çalışmazsa)</p></details>
   <div class="card"><h2>Randevuya gelirken yanınızda bulundurun</h2><ul class="tick">${bring.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>
     <p class="small muted">Efor testi ya da başka bir tetkik planlanmışsa kıyafet, ayakkabı, yemek ve kafein ile ilgili hazırlık bilgisi randevu verilirken ayrıca söylenir.${CLINIC.hazirlik ? ' ' + esc(CLINIC.hazirlik) : ''}</p></div>
   <div class="card"><h2>Nasıl geleceksiniz?</h2><ul class="tick"><li>Randevu saatinden yaklaşık 15 dakika önce gelin.</li><li>Vizitte sırasıyla görüşme, muayene, EKG ve kalp ultrasonu yapılır; gerekirse ek tetkik planlanır.</li><li>Gerekirse bazı kısa ölçekleri (uyku, ruh hali, beslenme) ekibimiz sizinle yüz yüze uygular.</li>
@@ -376,15 +435,17 @@ function vOut() {
 function vError(m) { return `${hdrBar()}<h1>Bağlantı eksik</h1><div class="alert bad">${esc(m)}</div><p class="muted">Lütfen kliniğin size gönderdiği bağlantının tamamını açın. Sorun sürerse randevuda anketi yüz yüze yapabiliriz.</p>`; }
 
 /* ------------------------------ çizim ------------------------------ */
-function validKim() { const d = normDosya(S.kim.dosya); return !!d && !!S.kim.by && !!S.kim.sex; }
+function validKim() { return !!S.kim.by && !!S.kim.sex; }
 function normDosya(x) { const m = /^\s*([A-Za-z]{2})\s*-?\s*(\d{1,4})\s*$/.exec(x || ''); return m ? m[1].toUpperCase() + '-' + m[2].padStart(4, '0') : null; }
 function render() {
   const nav = $('#nav'), nin = $('#navin'); let html = '', navHTML = ''; S.cur = S.cur || FLOW[S.step || 0];
   const cur = S.cur;
   if (!KEY) { $('#app').innerHTML = vError('Bu bağlantıda kliniğin şifreleme anahtarı yok ya da bozuk.'); nav.hidden = true; return; }
-  if (cur === 'intro') { html = vIntro(); navHTML = `<button class="btn pri" data-a="next" ${S.consent ? '' : 'disabled'}>Başla</button>`; }
+  if (cur === 'intro' && !S.kodGec && qrStore.get() && !OUT) { S.cur = 'kod'; }
+  if (S.cur === 'kod') { html = `${hdrBar()}<h1>Daha önce oluşturduğunuz kod</h1>${qrCard()}<div class="card"><button class="btn" data-a="qryeni">Anketi yeniden doldur</button></div>`; navHTML = ''; }
+  else if (cur === 'intro') { html = vIntro(); navHTML = `<button class="btn pri" data-a="next" ${S.consent ? '' : 'disabled'}>Başla</button>`; }
   else if (cur === 'kim') { html = vKim(); navHTML = `<button class="btn" data-a="prev">‹ Geri</button><button class="btn pri" data-a="next" ${validKim() ? '' : 'disabled'}>Devam</button>`; }
-  else if (cur === 'review') { html = vReview(); navHTML = `<button class="btn" data-a="prev">‹ Geri</button><button class="btn org" data-a="make">Dosyayı oluştur</button>`; }
+  else if (cur === 'review') { html = vReview(); navHTML = `<button class="btn" data-a="prev">‹ Geri</button><button class="btn org" data-a="make">Kodu oluştur</button>`; }
   else if (cur === 'out') { html = vOut(); navHTML = ''; }
   else { const sec = SECID[cur]; html = vSec(sec); navHTML = `<button class="btn" data-a="prev">‹ Geri</button><button class="btn pri" data-a="next">${S.pick[cur] ? 'Devam' : 'Atla'}</button>`; }
   const y = window.scrollY; $('#app').innerHTML = html; nin.innerHTML = navHTML; nav.hidden = !navHTML;
@@ -417,7 +478,7 @@ document.addEventListener('click', async (e) => {
     case 'yn': { const o = { ...(A[k] && typeof A[k] === 'object' ? A[k] : {}) }; const i = b.dataset.i; o[i] = o[i] === v ? undefined : v; A[k] = o; break; }
     case 'lk': { const o = { ...(A[k] && typeof A[k] === 'object' ? A[k] : {}) }; const i = b.dataset.i, n = +v; o[i] = o[i] === n ? undefined : n; A[k] = o; break; }
     case 'make': {
-      try { const P = buildPayload(); const box = await sealFor(KEY, P); const text = JSON.stringify(box);
+      try { const P = buildPayload(); const box = await sealFor(KEY, P); const text = JSON.stringify(box); qrStore.set({ q: await makeQR(KEY), ts: Date.now() });
         OUT = { payload: P, text, name: `SPORIUM-onanket-${Array.from(crypto.getRandomValues(new Uint8Array(3)), (x) => x.toString(16).padStart(2, '0')).join('')}.json` }; store.clear(); S.cur = 'out'; render();
       } catch (err) { toast('Şifreleme yapılamadı. Tarayıcınızı güncelleyip yeniden deneyin.'); } return; }
     case 'share': { const f = new File([OUT.text], OUT.name, { type: 'application/json' });
@@ -425,6 +486,8 @@ document.addEventListener('click', async (e) => {
       else toast('Bu telefon dosya paylaşımını desteklemiyor; “Telefona kaydet”i kullanın');
       return; }
     case 'dl': { const bl = new Blob([OUT.text], { type: 'application/json' }); const u = URL.createObjectURL(bl); const an = document.createElement('a'); an.href = u; an.download = OUT.name; document.body.appendChild(an); an.click(); setTimeout(() => { URL.revokeObjectURL(u); an.remove(); }, 4000); toast('Dosya kaydedildi'); return; }
+    case 'qrsil': qrStore.clear(); toast('Kod bu telefondan silindi'); if (S.cur === 'kod') { S.cur = 'intro'; } render(); return;
+    case 'qryeni': S.cur = 'intro'; S.kodGec = true; render(); return;
     case 'copy': try { await navigator.clipboard.writeText(OUT.text); toast('Şifreli kod kopyalandı'); } catch (err) { toast('Kopyalanamadı'); } return;
     case 'copytxt': try { await navigator.clipboard.writeText(plainText()); toast('Cevaplarınız kopyalandı'); } catch (err) { toast('Kopyalanamadı'); } return;
     case 'wipe': store.clear(); S = { step: 0, ans: {}, pick: {}, consent: false, kim: { dosya: '', by: '', sex: '' } }; toast('Telefondaki taslak silindi'); return;
@@ -449,7 +512,7 @@ document.addEventListener('input', (e) => { if (e.target.id === 'dosya') { S.kim
 (async function boot() {
   KEY = await loadClinicKey();
   if (S.cur && !FLOW.includes(S.cur)) S.cur = 'intro';
-  if (S.cur === 'out') S.cur = 'review';
+  if (S.cur === 'out') S.cur = qrStore.get() ? 'kod' : 'review';
   render();
 })();
 </script>

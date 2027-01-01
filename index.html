@@ -80,6 +80,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .fld { display: grid; gap: 8px; padding: 14px 0; border-bottom: 1px solid var(--line); }
 .fld:last-child { border-bottom: 0; }
 .fld > label, .fld > .lb { font-weight: 700; }
+.topbar { position: relative; } .gq { position: absolute; top: 6px; right: 0; font: inherit; font-size: 17px; padding: 10px 14px 10px 38px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%236B7785' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E") no-repeat 12px center; color: var(--ink); width: 260px; }
 .pinb { border: 0; background: none; padding: 0; margin: 0 6px 0 0; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; vertical-align: -5px; color: #a8b0b8; cursor: pointer; border-radius: 6px; } .pinb:hover { color: #d9480f; background: rgba(217,72,15,.08); } .pinb[aria-pressed="true"] { color: #d9480f; }
 .fld .hint { font-size: 14px; color: var(--muted); }
 .ends { display: flex; justify-content: space-between; font-size: 14px; color: var(--muted); }
@@ -2437,10 +2438,43 @@ async function obDecrypt(box) {
   const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(box.iv), additionalData: enc.encode(o.kid) }, aes, unb64(box.ct));
   return JSON.parse(dec.decode(pt));
 }
+const B45 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:';
+function unb45(t) { const o = []; for (let i = 0; i < t.length; i += 3) { const c = B45.indexOf(t[i]), d = B45.indexOf(t[i + 1]); if (c < 0 || d < 0) throw new Error('fmt'); if (i + 2 < t.length) { const e = B45.indexOf(t[i + 2]); if (e < 0) throw new Error('fmt'); const n = c + d * 45 + e * 2025; if (n > 65535) throw new Error('fmt'); o.push(n >> 8, n & 255); } else { const n = c + d * 45; if (n > 255) throw new Error('fmt'); o.push(n); } } return new Uint8Array(o); }
+async function unzipB(u) { const ds = new DecompressionStream('deflate-raw'); const w = ds.writable.getWriter(); w.write(u); w.close(); return new Uint8Array(await new Response(ds.readable).arrayBuffer()); }
+async function obDecryptQR(text) {
+  const o = S.obk; if (!o) throw new Error('nokey'); const u = unb45(String(text).trim().slice(4)); if (u[0] !== 2) throw new Error('fmt');
+  let i = 1; const kl = u[i++]; const kid = dec.decode(u.slice(i, i + kl)); i += kl; if (kid !== o.kid) throw new Error('kid');
+  const epk = u.slice(i, i + 65); i += 65; const salt = u.slice(i, i + 16); i += 16; const iv = u.slice(i, i + 12); i += 12; const ct = u.slice(i);
+  const priv = await crypto.subtle.importKey('pkcs8', unb64(o.priv), { name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveBits']);
+  const pub = await crypto.subtle.importKey('raw', epk, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+  const bits = await crypto.subtle.deriveBits({ name: 'ECDH', public: pub }, priv, 256);
+  const hk = await crypto.subtle.importKey('raw', bits, 'HKDF', false, ['deriveKey']);
+  const aes = await crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt, info: enc.encode('SPORIUM-onanket-qr-v2') }, hk, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  const raw = JSON.parse(dec.decode(await unzipB(new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv, additionalData: enc.encode(o.kid) }, aes, ct)))));
+  return await obBuild(raw);
+}
+/* QR yalnız ham cevapları taşır; soru metinleri ve döküm, ankette kullanılan aynı sayfa yüklenerek üretilir */
+function obBuild(raw) { return new Promise((res, rej) => { const fr = document.createElement('iframe'); fr.style.cssText = 'position:absolute;left:-9999px;width:10px;height:10px;border:0'; fr.src = 'onanket.html#derle';
+  const t = setTimeout(() => { fr.remove(); rej(new Error('fmt')); }, 15000);
+  fr.onload = async () => { try { const P = await fr.contentWindow.buildFromAsync(raw); clearTimeout(t); fr.remove(); res(JSON.parse(JSON.stringify(P))); } catch (e) { clearTimeout(t); fr.remove(); rej(new Error(e && e.message === 'surum' ? 'surum' : 'fmt')); } }; document.body.appendChild(fr); }); }
+function loadJsQR() { if (window.jsQR) return Promise.resolve(); return new Promise((res, rej) => { const e = document.createElement('script'); e.src = './vendor/qr/jsQR.min.js'; e.onload = res; e.onerror = rej; document.head.appendChild(e); }); }
+async function obScan() {
+  obBox(`<h3>QR kodu okut</h3><p class="muted small" style="margin:0">Sporcudan telefonundaki kodu kameraya tutmasını isteyin. Ekran parlaklığı yüksek olmalı.</p><video id="obVid" playsinline muted style="width:100%;border-radius:12px;background:#000;transform:scaleX(-1)"></video><div class="small muted" id="obScanSt">Kamera açılıyor…</div><div class="row end"><button class="btn" data-a="obclose">Vazgeç</button></div>`);
+  let st; try { st = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false }); } catch (e) { const x = $('#obScanSt'); if (x) x.textContent = 'Kamera açılamadı. Tarayıcıya kamera izni verin ya da “Dosyadan al”ı kullanın.'; return; }
+  S.obStream = st; const v = $('#obVid'); if (!v) { st.getTracks().forEach((t) => t.stop()); return; } v.srcObject = st; await v.play().catch(() => {});
+  let det = null; try { if ('BarcodeDetector' in window && (await BarcodeDetector.getSupportedFormats()).includes('qr_code')) det = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { det = null; }
+  if (!det) { try { await loadJsQR(); } catch (e) { const x = $('#obScanSt'); if (x) x.textContent = 'QR okuyucu yüklenemedi.'; return; } }
+  const x = $('#obScanSt'); if (x) x.textContent = 'Kod aranıyor…'; const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
+  const stop = () => { if (S.obStream) { S.obStream.getTracks().forEach((t) => t.stop()); S.obStream = null; } };
+  const tick = async () => { const vv = $('#obVid'); if (!vv || !S.obStream) { stop(); return; }
+    let txt = null; try { if (det) { const r = await det.detect(vv); if (r && r[0]) txt = r[0].rawValue; } else if (vv.videoWidth) { cv.width = vv.videoWidth; cv.height = vv.videoHeight; cx.drawImage(vv, 0, 0); const im = cx.getImageData(0, 0, cv.width, cv.height); const r = jsQR(im.data, im.width, im.height, { inversionAttempts: 'dontInvert' }); if (r) txt = r.data; } } catch (e) { }
+    if (txt && /^SP2:/.test(txt)) { stop(); await obProcess(txt); return; } setTimeout(tick, 120); };
+  tick();
+}
 function obClean(P) {
   if (!P || P.app !== 'RANKARA-ONANKET' || P.v !== 1 || !P.kim || typeof P.kim !== 'object') throw new Error('fmt');
   const no = String(P.kim.dosya || ''); const by = Math.round(+P.kim.by); const sex = P.kim.sex === 'K' ? 'K' : P.kim.sex === 'E' ? 'E' : null; const ts = Date.parse(P.ts);
-  if (!/^[A-Z]{2}-\d{4}$/.test(no) || !(by >= 1900 && by <= new Date().getFullYear()) || !sex || !isFinite(ts)) throw new Error('fmt');
+  if ((no && !/^[A-Z]{2}-\d{4}$/.test(no)) || !(by >= 1900 && by <= new Date().getFullYear()) || !sex || !isFinite(ts)) throw new Error('fmt');
   const cap = (x, n) => String(x == null ? '' : x).slice(0, n); const strs = (a, n) => (Array.isArray(a) ? a : []).slice(0, 60).map((x) => cap(x, n));
   const lines = (Array.isArray(P.lines) ? P.lines : []).slice(0, 200).map((x) => ({ s: cap(x && x.s, 80), l: cap(x && x.l, 300), v: cap(x && x.v, 1500) }));
   const a = P.a && typeof P.a === 'object' && !Array.isArray(P.a) ? P.a : {};
@@ -2468,22 +2502,22 @@ function obPrefill(p, fk, rec) {
 }
 function obBox(html) { let h = $('#obBox'); if (!html) { if (h) h.remove(); return; } if (!h) { h = document.createElement('div'); h.id = 'obBox'; h.className = 'confirm'; document.body.appendChild(h); } h.innerHTML = `<div class="card stack" role="dialog" aria-modal="true" style="max-width:640px;max-height:88vh;overflow:auto">${html}</div>`; }
 function obPickHTML(err) {
-  return `<h3>Sporcu ön anketini al</h3><p class="muted small" style="margin:0">Sporcunun gönderdiği şifreli dosyayı seçin ya da kodu yapıştırın. Dosya yalnızca bu iPad’in anahtarıyla açılır.</p>${err ? `<div class="alert bad">${esc(err)}</div>` : ''}
+  return `<h3>Sporcu ön anketini al</h3><p class="muted small" style="margin:0">Sporcunun gönderdiği şifreli dosyayı seçin ya da kodu yapıştırın. Dosya yalnızca bu bilgisayarın anahtarıyla açılır.</p>${err ? `<div class="alert bad">${esc(err)}</div>` : ''}
     <div class="row"><button class="btn pri" data-a="obfile">Dosya seç</button></div><div class="small muted">ya da şifreli kodu yapıştırın</div><textarea id="obTxt" placeholder="Şifreli kod" style="min-height:90px"></textarea>
     <div class="row end"><button class="btn" data-a="obclose">Vazgeç</button><button class="btn" data-a="obpaste">Kodu aç</button></div>`;
 }
-const OB_ERR = { fmt: 'Bu bir RANKARA ön anket dosyası değil ya da bozuk.', kid: 'Bu dosya bu iPad’in anahtarıyla şifrelenmemiş. Sporcu eski ya da başka bir bağlantıyı kullanmış olabilir.', nokey: 'Bu iPad’de ön anket anahtarı yok. Ayarlar’dan kontrol edin.' };
+const OB_ERR = { fmt: 'Bu bir RANKARA ön anket dosyası değil ya da bozuk.', kid: 'Bu kod bu bilgisayarın anahtarıyla şifrelenmemiş. Sporcu eski ya da başka bir bağlantıyı kullanmış olabilir.', nokey: 'Bu bilgisayarda ön anket anahtarı yok. Ayarlar’dan kontrol edin.', surum: 'Bu kod anketin farklı bir sürümüyle oluşturulmuş. Uygulamayı güncelleyip yeniden okutun.' };
 async function obProcess(text) {
   const p = S.pts.get(S.cur); let P;
-  try { P = obClean(await obDecrypt(obParse(text))); } catch (e) { obBox(obPickHTML(OB_ERR[e && e.message] || 'Dosya açılamadı. Bozulmuş ya da değiştirilmiş olabilir.')); return; }
-  const noOk = allNos(p).includes(P.kim.dosya); const other = noOk ? null : [...S.pts.values()].find((q) => allNos(q).includes(P.kim.dosya)) || null;
+  try { P = obClean(/^SP2:/.test(String(text).trim()) ? await obDecryptQR(text) : await obDecrypt(obParse(text))); } catch (e) { obBox(obPickHTML(OB_ERR[e && e.message] || 'Dosya açılamadı. Bozulmuş ya da değiştirilmiş olabilir.')); return; }
+  const noOk = !P.kim.dosya || allNos(p).includes(P.kim.dosya); const other = noOk ? null : [...S.pts.values()].find((q) => allNos(q).includes(P.kim.dosya)) || null;
   S.obx = { P, noOk, byOk: P.kim.by === p.by, sexOk: P.kim.sex === p.sex, other }; obBox(obPreviewHTML());
 }
 function obPreviewHTML() {
   const { P, noOk, byOk, sexOk, other } = S.obx; const p = S.pts.get(S.cur); const c = CL[S.clinic]; const g = {}; P.lines.forEach((x) => (g[x.s] = g[x.s] || []).push(x));
   const sym = P.a.ek1 && ['s5', 's6', 's7', 's10'].some((k) => P.a.ek1[k] === true); const old = Date.now() - P.ts > 60 * 86400000; const need = noOk && (!byOk || !sexOk);
   return `<h3>Ön anket önizleme</h3>
-    <div class="row between"><div><div class="small muted">Ankette yazılan</div><b>${esc(P.kim.dosya)} · ${P.kim.by} · ${P.kim.sex === 'K' ? 'Kadın' : 'Erkek'}</b></div><div><div class="small muted">Bu sporcu</div><b>${esc(fileNo(p, c.k))} · ${p.by} · ${p.sex === 'K' ? 'Kadın' : 'Erkek'}</b></div></div>
+    <div class="row between"><div><div class="small muted">Ankette yazılan</div><b>${P.kim.dosya ? esc(P.kim.dosya) + ' · ' : ''}${P.kim.by} · ${P.kim.sex === 'K' ? 'Kadın' : 'Erkek'}</b></div><div><div class="small muted">Bu sporcu</div><b>${esc(fileNo(p, c.k))} · ${p.by} · ${p.sex === 'K' ? 'Kadın' : 'Erkek'}</b></div></div>
     <div class="small muted">Dolduruldu: ${fmtDate(isoOf(P.ts))}</div>
     ${!noOk ? `<div class="alert bad">Dosya numarası bu sporcuyla eşleşmiyor (${esc(P.kim.dosya)}). Yanlış sporcuya kayıt eklememek için içe aktarılamaz.</div>${other ? `<div class="row"><button class="btn pri" data-a="obgo" data-v="${other.id}">${esc(P.kim.dosya)} numaralı sporcuyu aç</button></div>` : ''}` : ''}
     ${noOk && need ? `<div class="alert warn">${!byOk ? 'Doğum yılı' : ''}${!byOk && !sexOk ? ' ve ' : ''}${!sexOk ? 'cinsiyet' : ''} kayıtla uyuşmuyor. Sporcuya yazım hatası olup olmadığını sorun.</div>` : ''}
@@ -2502,33 +2536,32 @@ async function obSave() {
   try { await saveP(copy); obBox(''); S.obx = null; toast('Ön anket şifrelenerek kaydedildi'); render(); } catch (e) { toast('Kaydedilemedi'); }
 }
 /* Sporcuya gönderilecek ön anket mesajı: bağlantı, dosya numarası, amaç, veri güvenliği ve onay */
-function obMsg(p) {
+function obMsg() {
   return ['Sayın Sporcumuz,', '',
     'Atatürk Sanatoryum Eğitim ve Araştırma Hastanesi Spor Kardiyolojisi Polikliniği’ndeki değerlendirmenizden önce aşağıdaki bağlantıda yer alan ön değerlendirme formunu doldurmanızı rica ederiz. Formun doldurulması yaklaşık 10–15 dakika sürmektedir.', '',
     'Bu uygulamanın amacı spor öykünüz, antrenman yükünüz, yakınmalarınız, geçirdiğiniz hastalıklar ve kullandığınız ilaçlarla ilgili bilgileri önceden alarak muayene süresini daha verimli kullanmak; bu süreyi EKG, ekokardiyografi ve sizinle yapılacak görüşmeye ayırabilmektir.', '',
     'Veri güvenliği için alınan önlemler:',
-    '• Formda ad, soyad, T.C. kimlik numarası, telefon ve adres bilgisi sorulmaz; eşleştirme yalnızca dosya numaranız, doğum yılınız ve cinsiyetinizle yapılır.',
-    '• Cevaplarınız herhangi bir sunucuda toplanmaz. Form tamamlandığında cevaplarınız telefonunuzda şifrelenerek bir dosyaya dönüştürülür.',
-    '• Bu dosya yalnızca polikliniğimizdeki bilgisayarda bulunan anahtarla açılabilir; iletildiği yolda içeriği okunamaz.',
+    '• Formda ad, soyad, T.C. kimlik numarası, telefon ve adres bilgisi sorulmaz; eşleştirmeyi doğrulamak için yalnızca doğum yılınız ve cinsiyetiniz sorulur.',
+    '• Cevaplarınız herhangi bir sunucuda toplanmaz. Form tamamlandığında cevaplarınız telefonunuzda şifrelenerek bir QR koda dönüştürülür.',
+    '• Bu kod yalnızca polikliniğimizdeki bilgisayarda bulunan anahtarla açılabilir; görüntüsü başkasının eline geçse bile içeriği okunamaz.',
     '• Bilgileriniz yalnızca sağlık değerlendirmeniz amacıyla kullanılır; yazılı izniniz olmadan kulübünüz, antrenörünüz ya da federasyonla paylaşılmaz.', '',
-    'Formun doldurulması isteğe bağlıdır. Doldurmamanız muayenenizi etkilemez; bu durumda sorular randevuda yüz yüze sorulur. Formun ilk sayfasında kişisel verilerin işlenmesine ilişkin bilgilendirme ve onay metni yer almaktadır. Formu doldurup oluşan dosyayı bize iletmeniz, bilgilerinizin bu amaçla işlenmesine onay verdiğiniz anlamına gelir.', '',
-    'Oluşan dosyayı bu yazışma üzerinden gönderebilir ya da randevuya gelirken telefonunuzda getirebilirsiniz.', '',
-    `Dosya numaranız: ${fileNo(p, 'spor')}`, `Form bağlantısı: ${obLink()}`, '',
+    'Formun doldurulması isteğe bağlıdır. Doldurmamanız muayenenizi etkilemez; bu durumda sorular randevuda yüz yüze sorulur. Formun ilk sayfasında kişisel verilerin işlenmesine ilişkin bilgilendirme ve onay metni yer almaktadır. Formu doldurup oluşan kodu bize göstermeniz, bilgilerinizin bu amaçla işlenmesine onay verdiğiniz anlamına gelir.', '',
+    'Form tamamlandığında telefonunuzda şifreli bir QR kod oluşur. Randevuya geldiğinizde bu kodu telefonunuzdan hekiminize göstermeniz yeterlidir; kod okutularak dosyanıza eklenir.', '',
+    `Form bağlantısı: ${obLink()}`, '',
     'Prof. Dr. Mustafa Gökhan Vural', 'Sanatoryum Spor Kardiyolojisi Polikliniği'].join('\n');
 }
 function obTel(p) { const t = p.kimRiza === 'Alındı' && p.kim ? String(p.kim.tel || '').replace(/\D/g, '') : ''; if (!t) return ''; if (t.length === 11 && t[0] === '0') return '9' + t; if (t.length === 10 && t[0] === '5') return '90' + t; return t; }
-const obSendHTML = (p) => (S.obk ? `<div class="row"><button class="btn pri" data-a="obwa">WhatsApp ile gönder</button><button class="btn" data-a="obmsg">Mesajı kopyala</button></div><div class="small muted">Mesajda form bağlantısı, dosya numarası, amaç, veri güvenliği önlemleri ve onay metni yer alır.${obTel(p) ? '' : ' Kayıtta telefon numarası olmadığı için WhatsApp’ta kişiyi siz seçersiniz.'}</div>` : '<div class="small muted">Ön anket anahtarı henüz oluşturulmadı; Yedek, güvenlik ve aktarma sayfasını bir kez açın.</div>');
 function obCard(p, c) {
   if (c.k !== 'spor') return '';
   const ob = p.ob;
-  if (!ob) return `<div class="card stack"><h3>Sporcu ön anketi</h3><p class="muted small" style="margin:0">Formu sporcuya gönderin; sporcunun doldurup ilettiği şifreli dosyayı “Ön anketi al” ile açın.</p>${obSendHTML(p)}<div class="row"><button class="btn" data-a="obopen">Ön anketi al</button></div></div>`;
+  if (!ob) return `<div class="card stack"><h3>Sporcu ön anketi</h3><p class="muted small" style="margin:0">Sporcunun telefonundaki QR kodu okutun; cevaplar bu dosyaya eklenir.</p><div class="row"><button class="btn pri" data-a="obqr">QR kodu okut</button><button class="btn" data-a="obopen">Dosyadan al</button></div></div>`;
   const sym = ob.a && ob.a.ek1 && ['s5', 's6', 's7', 's10'].some((k) => ob.a.ek1[k] === true); const g = {}; ob.lines.forEach((x) => (g[x.s] = g[x.s] || []).push(x));
   return `<div class="card stack"><div class="row between"><h3 style="margin:0">Sporcu ön anketi · ${fmtDate(isoOf(ob.ts))}</h3><span class="pill ${ob.used ? 'ok' : 'neu'}">${ob.used ? 'Kayda aktarıldı' : 'Kayda aktarılmadı'}</span></div>
     ${sym ? '<div class="alert bad">Eforla ilişkili kalp yakınması bildirilmiş.</div>' : ''}
     <details><summary><b>Cevapları göster (${ob.lines.length})</b></summary>${Object.entries(g).map(([sec, ls]) => `<h4 style="margin:12px 0 4px">${esc(sec)}</h4>${ls.map((x) => `<div class="small"><span class="muted">${esc(x.l)}:</span> ${esc(x.v)}</div>`).join('')}`).join('') || '<p class="muted small">Hiçbir bölüm doldurulmamış.</p>'}</details>
     ${ob.skippedSections && ob.skippedSections.length ? `<div class="small"><b>Vizitte konuşulacak bölümler:</b> ${ob.skippedSections.map(esc).join(', ')}</div>` : ''}
     <div class="small muted">Yeni kayıt açtığınızda bu cevaplar formlara ön doldurulur; sporcuyla birlikte gözden geçirin.</div>
-    <div class="row"><button class="btn sm" data-a="obopen">Yeni anket al</button><button class="btn sm danger" data-a="obdel">Ön anketi sil</button></div></div>`;
+    <div class="row"><button class="btn sm" data-a="obqr">Yeni QR okut</button><button class="btn sm" data-a="obopen">Dosyadan al</button><button class="btn sm danger" data-a="obdel">Ön anketi sil</button></div></div>`;
 }
 
 /* otomatik kilit */
@@ -2676,7 +2709,7 @@ async function secureExit(force) {
   lock('Güvenli çıkış yapıldı. Sporcu verileri ekrandan ve bellekten silindi.' + (n ? ' Açık formdaki bilgiler kaydedildi.' : ''));
 }
 /* Güncelle: sunucudaki sürümü denetler; yeni sürüm varsa eski önbelleği silip yeni sürümle yeniden açar (kayıtlar etkilenmez) */
-const APP_VER = '7.9';
+const APP_VER = '8.1';
 async function appUpdate() {
   if (S.wiz && !S.wiz.saved) { toast('Önce açık formu kaydedin ya da vazgeçin'); return; }
   if (!navigator.onLine) { toast('Güncelleme için internet bağlantısı gerekir'); return; }
@@ -2694,17 +2727,14 @@ function vLock() { return `${topbar('<button class="btn" data-a="appupd">Güncel
 function vHome() {
   const all = [...S.pts.values()];
   const q = S.q, qp = S.qp || ''; const on = q || qp; const hits = on ? all.filter((p) => (p.clinics || []).some(isAct)).filter((p) => allNos(p).some((no) => (!qp || no.startsWith(qp + '-')) && (!q || no.split('-')[1].includes(q))) || (!qp && q && String(p.no || '').includes(q))) : [];
-  return `${topbar(`<button class="btn pri" data-a="plist">Sporcu listesi</button><button class="btn" data-a="data">Veri ve istatistik</button><button class="btn" data-a="forms">Formlar</button><button class="btn" data-a="settings">Yedek, güvenlik ve aktarma</button><button class="btn" data-a="appupd">Güncelle</button><button class="btn" data-a="exit">Güvenli çıkış</button>`)}
+  return `${topbar(`<input id="gq" type="search" placeholder="Ara" value="${esc(S.gq || '')}" autocomplete="off" aria-label="Sporcu ara" class="gq"><button class="btn pri" data-a="plist">Sporcu listesi</button><button class="btn" data-a="data">Veri ve istatistik</button><button class="btn" data-a="forms">Formlar</button><button class="btn" data-a="settings">Yedek, güvenlik ve aktarma</button><button class="btn" data-a="appupd">Güncelle</button><button class="btn" data-a="exit">Güvenli çıkış</button>`)}
   <div class="stack">
+    <div class="list" id="gqres">${gqRows()}</div>
     <div class="tiles">${[...CLINICS.filter((c) => !c.grp && isAct(c.k))].map((c) => { if (c.isGrp) { const mods = CLINICS.filter((x) => x.grp === c.k); const n = all.filter((p) => mods.some((m) => (p.clinics || []).includes(m.k))).length;
       return `<button class="tile" style="--cc:var(${c.cv})" data-a="grp" data-v="${c.k}"><div class="ic">${ICONSVG(c)}</div><h2>${c.ad}</h2><div class="s">${c.s}</div><div class="row between"><span class="pill neu">${n} sporcu</span><span class="small muted">${mods.length} modül</span></div></button>`; } const n = all.filter((p) => (p.clinics || []).includes(c.k)).length; return `<button class="tile" style="--cc:var(${c.cv})" data-a="clinic" data-v="${c.k}"><div class="ic">${ICONSVG(c)}</div><h2>${c.ad}</h2><div class="s">${c.s}</div><div class="row between"><span class="pill neu">${n} sporcu</span><span class="small muted">${c.forms.length} form</span></div></button>`; }).join('')}</div>
     ${(() => { const dn = [...dupNos()]; return dn.length ? `<div class="alert bad">Kritik: aynı dosya numarası birden fazla kayıtta: <b>${esc(dn.join(', '))}</b>. Sporcu listesinden kontrol edin.</div>` : ''; })()}
     ${(() => { const rs = resNos(); const cl = [...S.pts.values()].filter((p) => !p.word).flatMap((p) => allNos(p)).filter((no) => rs.has(no)); return cl.length ? `<div class="alert warn">Dikkat: <b>${esc([...new Set(cl)].join(', '))}</b> numarası Word formunda da verilmiş. Aynı sporcu değilse Word dosyasının numarasını düzeltin.</div>` : ''; })()}
     ${bkDue() ? `<div class="alert warn row between" style="align-items:center"><span>Dikkat: ${bkLast() ? 'son yedek ' + fmtDate(bkLast()) + ' tarihinde alındı' : 'bu cihazda henüz yedek alınmadı'}. Gün sonunda şifreli yedeği hastane paylaşım klasörüne ya da USB belleğe kaydedin.</span><button class="btn pri" data-a="backup" ${S.dl ? '' : 'disabled'}>Şimdi yedek al</button></div>` : ''}
-    <div class="card stack"><div class="row between"><h3>Dosya numarasıyla ara</h3><span class="display" style="font-size:26px">${on ? esc((qp || '••') + '-' + (q || '')) : '—'}</span></div>
-      <div class="chips">${Object.entries(PFX).filter(([k]) => isAct(k)).map(([k, x]) => `<button class="chip sm" data-a="qp" data-v="${x}" aria-pressed="${qp === x}">${x}</button>`).join('')}</div>
-      <div class="chips">${'1234567890'.split('').map((d) => `<button class="chip sm" data-a="q" data-v="${d}">${d}</button>`).join('')}<button class="chip sm" data-a="qdel">Sil</button><button class="chip sm" data-a="qclr">Temizle</button></div>
-      ${on ? `<div class="list">${hits.length ? hits.map((p) => patItem(p)).join('') : '<p class="muted">Bu numarayla kayıt yok.</p>'}</div>` : ''}</div>
   </div>`;
 }
 const kimAd = (p) => (p.kimRiza === 'Alındı' && p.kim && p.kim.ad ? p.kim.ad : '');
@@ -2759,8 +2789,14 @@ async function savePListDOCX() {
 }
 const trLow = (x) => String(x || '').toLocaleLowerCase('tr').normalize('NFC');
 const CL_MAX = 100;
+/* tek arama: ad soyad, dosya numarası ya da T.C. kimlik no (5 ve daha fazla rakam) */
+function pHit(p, q, ck) { if (!q) return true; const ad = trLow(kimAd(p)); if (ad && ad.includes(q)) return true; const nos = ck ? [fileNo(p, ck)] : allNos(p); const qs = q.replace(/\s/g, ''), qd = qs.replace(/\D/g, '');
+  if (nos.some((no) => trLow(no).includes(qs))) return true;
+  if (qd && qd.length === qs.length) { if (nos.some((no) => no.replace(/\D/g, '').replace(/^0+/, '').includes(qd.replace(/^0+/, '')))) return true; const tc = p.kimRiza === 'Alındı' && p.kim ? String(p.kim.tc || '').replace(/\D/g, '') : ''; if (qd.length >= 5 && tc.includes(qd)) return true; }
+  return false; }
+function gqRows() { const q = trLow(S.gq || '').trim(); if (!q) return ''; const hit = [...S.pts.values()].filter((p) => (p.clinics || []).some(isAct) && pHit(p, q)).slice(0, 30); return hit.length ? hit.map((p) => patItem(p)).join('') : '<div class="card center muted">Bu aramayla eşleşen sporcu yok.</div>'; }
 function clinicRows(c) { const q = trLow(S.cq || '').trim(); const all = [...S.pts.values()].filter((p) => (p.clinics || []).includes(c.k)).sort((a, b) => fileNo(a, c.k).localeCompare(fileNo(b, c.k), 'tr', { numeric: true }));
-  const hit = !q ? all : all.filter((p) => { const no = trLow(fileNo(p, c.k)); const ad = trLow(kimAd(p)); const qd = q.replace(/\D/g, ''); return ad.includes(q) || no.includes(q) || (qd && qd.length === q.replace(/\s/g, '').length && no.replace(/\D/g, '').replace(/^0+/, '').includes(qd.replace(/^0+/, ''))); });
+  const hit = !q ? all : all.filter((p) => pHit(p, q, c.k));
   const shown = hit.slice(0, CL_MAX);
   return `${shown.length ? shown.map((p) => patItem(p, c.k)).join('') : `<div class="card center muted">${q ? 'Bu aramayla eşleşen sporcu yok.' : 'Bu poliklinikte henüz sporcu yok. “Yeni sporcu” ile ekleyin.'}</div>`}${hit.length > CL_MAX ? `<p class="small muted center">${hit.length} sporcudan ilk ${CL_MAX} tanesi gösteriliyor; aramayı daraltın.</p>` : ''}`; }
 function vClinic() {
@@ -2768,7 +2804,8 @@ function vClinic() {
     .sort((a, b) => fileNo(a, c.k).localeCompare(fileNo(b, c.k), 'tr', { numeric: true }));
   return `${topbar(`<button class="btn" data-a="exit">Güvenli çıkış</button>`, c.ad)}
   <div class="stack"><div class="row between"><h2>${c.ad}</h2><div class="row"><button class="btn" data-a="plist" data-v="${c.k}">Sporcu listesi</button><button class="btn" data-a="data" data-v="${c.k}">Veri ve istatistik</button><button class="btn pri big" data-a="newp">+ Yeni sporcu</button></div></div>
-    <div class="card" style="padding:12px 16px"><input id="cq" type="search" placeholder="Ad soyad ya da dosya numarasıyla ara" value="${esc(S.cq || '')}" autocomplete="off" style="width:100%;font:inherit;font-size:18px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)"><div class="small muted" style="margin-top:6px">${pts.length} sporcu</div></div>
+    ${c.k === 'spor' ? `<div class="card row between" style="align-items:center;gap:12px"><div><h3 style="margin:0">Sporcu ön anketi</h3><div class="small muted">Randevu verdiğiniz sporcuya gönderin. Sporcu anketi bitirince telefonunda bir QR kod oluşur; geldiğinde dosyasını açıp kodu okutursunuz.</div></div><div class="row"><button class="btn pri" data-a="obwa">WhatsApp ile gönder</button><button class="btn" data-a="obmsg">Mesajı kopyala</button></div></div>` : ''}
+    <div class="card" style="padding:12px 16px"><input id="cq" type="search" placeholder="Ara" value="${esc(S.cq || '')}" autocomplete="off" style="width:100%;font:inherit;font-size:18px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)"><div class="small muted" style="margin-top:6px">${pts.length} sporcu</div></div>
     <div class="list" id="clist">${clinicRows(c)}</div></div>`;
 }
 const KIM_F = [['ad', 'Ad soyad', 'text'], ['tc', 'T.C. kimlik no', 'tc'], ['tel', 'Telefon', 'tel'], ['meslek', 'Meslek', 'text'], ['adres', 'Adres', 'area']];
@@ -3373,7 +3410,9 @@ function srParts(p, ck, rec, kimg) {
     const T = (L) => `<table class="lab" style="margin-top:0">${L.filter((x) => x[2]).map(([l, x, v]) => xrow('gray', l, x, esc(v))).join('')}</table>`;
     B.push(`<div class="sr-row">${card('eko', 'Ekokardiyografi', tg ? chip(tg, d.ekos) : '', `<p class="xx" style="margin-top:1mm">Ses dalgalarıyla kalbin boyutları, duvar kalınlıkları, pompa işlevi ve kapakları incelenir.</p><div style="display:grid;grid-template-columns:${isNum(d.lvef) ? '48mm ' : ''}1fr 1fr;gap:4.5mm;margin-top:1.5mm;align-items:start">
       ${isNum(d.lvef) ? `<div style="text-align:center">${srGauge(d.lvef, lo, hi)}<div class="xx" style="margin-top:-1mm">Kalbin her atımda pompaladığı kan oranı. Yeşil bant: normal aralık, ${sex} (%${lo}–${hi})</div>${lavi != null ? `<div style="margin-top:3mm;font-size:7.8pt;text-align:left">Sol atriyum hacim indeksi <b>${trn(lavi)} mL/m²</b></div>${srBar(lavi, 16, 34, 80)}<div class="xx" style="text-align:left">Sol kulakçığın vücut büyüklüğüne göre hacmi; normal 16–34</div>` : ''}</div>` : ''}${T(L1)}${T(L2)}</div>`)}</div>`);
-    const KIMG = kimg ? (`<div class="sr-row">${card('eko', 'Kalp Görseli', '', `<p class="xx" style="margin-top:1mm">Ekokardiyografide ölçülen değerlerle biçimlendirilmiş dört boşluk kesitidir. Renkler her ölçümün referans aralığına göre durumunu gösterir.</p>${(() => { let W = 170, Hh = 170 * kimg.h / kimg.w; if (Hh > 150) { Hh = 150; W = 150 * kimg.w / kimg.h; } return `<img src="${kimg.url}" alt="" style="display:block;margin:2mm auto 0;width:${W.toFixed(1)}mm;height:${Hh.toFixed(1)}mm">`; })()}`)}</div>`) : '';
+    const KIMG = kimg ? (() => { const W = 84, Hh = Math.min(112, W * kimg.ed.h / kimg.ed.w), Wd = Hh * kimg.ed.w / kimg.ed.h; const fig = (im, ad) => `<div style="text-align:center"><div style="font-weight:700;font-size:8.5pt;margin-bottom:1mm">${ad}</div><img src="${im.url}" alt="" style="display:block;margin:0 auto;width:${Wd.toFixed(1)}mm;height:${Hh.toFixed(1)}mm"></div>`;
+      const lg = [['#22B3AC', 'Referans aralığında'], ['#F39A3C', 'Referans dışında'], ['#E03A2F', 'Belirgin dışında']].map(([c, l]) => `<span style="display:inline-flex;align-items:center;gap:1.5mm;margin:0 2.5mm"><i style="display:inline-block;width:6mm;height:1mm;background:${c};border-radius:1mm"></i>${l}</span>`).join('');
+      return `<div class="sr-row">${card('eko', 'Kalp Görseli', '', `<p class="xx" style="margin-top:1mm">Ekokardiyografide ölçülen değerlerle biçimlendirilmiş dört boşluk kesiti; solda kalbin gevşeyip kanla dolduğu an (diyastol sonu), sağda kasılmanın sonu (sistol sonu).</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:4mm;margin-top:2mm">${fig(kimg.ed, 'Diyastol sonu')}${fig(kimg.es, 'Sistol sonu')}</div><div class="xx" style="text-align:center;margin-top:2mm">${lg}</div><div class="xx" style="text-align:center;margin-top:1mm">* Sol ventrikül arka duvarı bu kesitte görülmez; ölçümü sol ventrikül yan duvarı üzerinde gösterilmiştir.</div>`)}</div>`; })() : '';
     const VK = [['ekymv', 'Mitral'], ['ekyav', 'Aort'], ['ekytv', 'Triküspit'], ['ekypv', 'Pulmoner']].filter(([k]) => has(k)); const GR = ['Yok', 'Eser', 'Hafif', 'Orta', 'Ciddi'];
     const SN = { ASD: 'ASD (kulakçıklar arasındaki duvarda açıklık)', PFO: 'PFO (kulakçıklar arasında doğumdan kalan küçük geçit)', VSD: 'VSD (karıncıklar arasındaki duvarda açıklık)', PDA: 'PDA (aort ile akciğer atardamarı arasında açık kalan kanal)' }; const snt = (d.sant || []).filter((x) => SN[x]);
     const nt = [snt.length ? srCap(`Saptanan yapısal bulgu: ${snt.map((x) => SN[x]).join(', ')}`) : '', String(d.kapnot || '').trim() ? srCap(d.kapnot) : '', String(d.ilekonot || '').trim() ? srCap(d.ilekonot) : ''].filter(Boolean).join(' ');
@@ -3441,11 +3480,12 @@ function srBuild(host, P) {
 }
 async function kalpResim(p, rec) {
   const v = kalpVeri(p, rec); if (!v || !Object.keys(v.o || {}).length) return null;
-  const q = new URLSearchParams({ s: p.sex === 'K' ? 'K' : 'E', ...v.o, r: '1' }).toString();
-  const fr = document.createElement('iframe'); fr.style.cssText = 'position:absolute;left:-12000px;top:0;width:900px;height:1500px;border:0'; fr.src = 'kalp.html#' + q; document.body.appendChild(fr);
-  try { const t0 = Date.now(); while (!(fr.contentWindow && fr.contentWindow.KALP_HAZIR)) { if (Date.now() - t0 > 15000) return null; await new Promise((r) => setTimeout(r, 150)); }
-    const el = fr.contentDocument.querySelector('section.view'); const cv = await html2canvas(el, { scale: 2, backgroundColor: '#ffffff', logging: false }); return { url: cv.toDataURL('image/png'), w: cv.width, h: cv.height };
-  } catch (e) { return null; } finally { fr.remove(); } }
+  const one = async (m) => { const q = new URLSearchParams({ s: p.sex === 'K' ? 'K' : 'E', ...v.o, r: '1', m }).toString();
+    const fr = document.createElement('iframe'); fr.style.cssText = 'position:absolute;left:-12000px;top:0;width:900px;height:1500px;border:0'; fr.src = 'kalp.html#' + q; document.body.appendChild(fr);
+    try { const t0 = Date.now(); while (!(fr.contentWindow && fr.contentWindow.KALP_HAZIR)) { if (Date.now() - t0 > 15000) return null; await new Promise((r) => setTimeout(r, 150)); }
+      const el = fr.contentDocument.getElementById('s5'); const cv = await html2canvas(el, { scale: 2, backgroundColor: '#ffffff', logging: false }); return { url: cv.toDataURL('image/png'), w: cv.width, h: cv.height };
+    } catch (e) { return null; } finally { fr.remove(); } };
+  const ed = await one('ed'), es = await one('es'); return ed && es ? { ed, es } : null; }
 async function sporcuRaporPDF() {
   if (!S.dl) { toast('Bu görünümde dosya kaydı kullanılamıyor'); return; }
   const p = S.pts.get(S.cur); const ck = S.clinic; const rec = recsOf(p, ck).find((r) => r.id === S.rv); if (!rec) return; toast('Sporcu raporu hazırlanıyor…');
@@ -4258,12 +4298,13 @@ document.addEventListener('click', async (e) => {
     case 'obopen': S.obx = null; obBox(obPickHTML()); break;
     case 'obfile': $('#obFile').click(); break;
     case 'obpaste': { const t = ($('#obTxt') || {}).value || ''; if (!t.trim()) { toast('Önce kodu yapıştırın'); break; } await obProcess(t); break; }
-    case 'obclose': S.obx = null; obBox(''); break;
+    case 'obclose': S.obx = null; if (S.obStream) { S.obStream.getTracks().forEach((t) => t.stop()); S.obStream = null; } obBox(''); break;
+    case 'obqr': S.obx = null; await obScan(); break;
     case 'obsave': await obSave(); break;
     case 'obgo': obBox(''); S.obx = null; S.cur = v; go('patient'); break;
     case 'obdel': confirmBox('Sporcunun ön anketi silinsin mi? Kayda aktarılmış yanıtlar etkilenmez.', 'Sil', async () => { const p = S.pts.get(S.cur); const copy = JSON.parse(JSON.stringify(p)); delete copy.ob; try { await saveP(copy); toast('Ön anket silindi'); render(); } catch (e) { toast('Silinemedi'); } }); break;
-    case 'obwa': { const p = S.pts.get(S.cur); if (!p || !S.obk) break; const tel = obTel(p); window.open(`https://wa.me/${tel}?text=${encodeURIComponent(obMsg(p))}`, '_blank', 'noopener'); break; }
-    case 'obmsg': { const p = S.pts.get(S.cur); if (!p || !S.obk) break; toast(await copyText(obMsg(p)) ? 'Mesaj panoya kopyalandı' : 'Kopyalanamadı'); break; }
+    case 'obwa': { if (!S.obk) { toast('Ön anket anahtarı yok'); break; } window.open(`https://wa.me/?text=${encodeURIComponent(obMsg())}`, '_blank', 'noopener'); break; }
+    case 'obmsg': { if (!S.obk) { toast('Ön anket anahtarı yok'); break; } toast(await copyText(obMsg()) ? 'Mesaj panoya kopyalandı' : 'Kopyalanamadı'); break; }
     case 'oblink': try { await navigator.clipboard.writeText(obLink()); toast('Bağlantı kopyalandı'); } catch (e) { toast('Kopyalanamadı; bağlantıyı ekrandan seçip kopyalayın'); } break;
     case 'obshare': try { await navigator.share({ url: obLink(), title: 'SPORIUM ön anket' }); } catch (e) { if (!e || e.name !== 'AbortError') toast('Paylaşılamadı; “Bağlantıyı kopyala”yı kullanın'); } break;
     case 'wizdone': if (!S.wiz.saved) { const ok = await wizSave(); if (!ok) return; } S.wiz = null; go('patient'); break;
@@ -4278,7 +4319,7 @@ document.addEventListener('click', async (e) => {
     case 'anoncp': { const p = S.pts.get(S.cur); const rec = recsOf(p, S.clinic).find((r) => r.id === S.rv); if (!rec) break; toast(await copyText(anonText(p, S.clinic, rec)) ? 'Kimlik bilgileri olmadan panoya kopyalandı' : 'Kopyalanamadı'); break; }
   }
 });
-document.addEventListener('input', (e) => { if (e.target.dataset && e.target.dataset.nk) { numInput(e.target, false); return; } if (e.target.id === 'cq') { S.cq = e.target.value; const l = $('#clist'); if (l && CL[S.clinic]) l.innerHTML = clinicRows(CL[S.clinic]); return; } const k = e.target.dataset && e.target.dataset.tk; if (k && S.wiz) S.wiz.rec.d[k] = e.target.value; const nk = e.target.dataset && e.target.dataset.npk; if (nk && S.np) { S.np.kim = S.np.kim || {}; S.np.kim[nk] = e.target.value.slice(0, 300); } });
+document.addEventListener('input', (e) => { if (e.target.dataset && e.target.dataset.nk) { numInput(e.target, false); return; } if (e.target.id === 'cq') { S.cq = e.target.value; const l = $('#clist'); if (l && CL[S.clinic]) l.innerHTML = clinicRows(CL[S.clinic]); return; } if (e.target.id === 'gq') { S.gq = e.target.value; const l = $('#gqres'); if (l) l.innerHTML = gqRows(); return; } const k = e.target.dataset && e.target.dataset.tk; if (k && S.wiz) S.wiz.rec.d[k] = e.target.value; const nk = e.target.dataset && e.target.dataset.npk; if (nk && S.np) { S.np.kim = S.np.kim || {}; S.np.kim[nk] = e.target.value.slice(0, 300); } });
 document.addEventListener('change', async (e) => {
   if (e.target.dataset && e.target.dataset.nk) { numInput(e.target, true); return; }
   const dk = e.target.dataset && e.target.dataset.dk; if (dk && S.wiz) { S.wiz.rec.d[dk] = e.target.value || null; render(); }
