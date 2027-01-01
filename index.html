@@ -2207,12 +2207,27 @@ async function wordImport() {
   S.seq = S.seq || {}; await saveSeq(); S.wimp = null; toast(`Word formlarından aktarıldı: ${yeni} yeni sporcu, ${guncel} güncellenen`); go('home');
 }
 /* kullanım analizi: hangi bölüm kaç kayıtta dolu, kaçında atlanmış (yalnız bu cihazdaki veriden) */
+/* kullanım verisi: yalnız sayılar; değer, tarih, serbest metin ve kimlik yok */
+function usageText() {
+  const pts = [...S.pts.values()].filter((p) => (p.clinics || []).includes('spor') || (p.mod && p.mod.spor)); const recs = pts.flatMap((p) => recsOf(p, 'spor'));
+  const filled = (v) => v != null && v !== '' && !(Array.isArray(v) && !v.length) && !(typeof v === 'object' && !Array.isArray(v) && !Object.values(v).some((x) => x != null && x !== ''));
+  const L = ['SPORIUM kullanım verisi (yalnız sayılar; klinik değer, tarih, serbest metin ve kimlik bilgisi içermez)', `Sürüm ${APP_VER}`, `Sporcu: ${pts.length}`];
+  const byF = {}; recs.forEach((r) => (byF[r.f] = (byF[r.f] || 0) + 1)); L.push('Kayıt: ' + Object.entries(byF).map(([k, n]) => `${(formOf('spor', k) || {}).ad || k} ${n}`).join(', '));
+  const gt = {}; recs.filter((r) => r.f === 'gecmis').forEach((r) => (gt[r.d.gtur] = (gt[r.d.gtur] || 0) + 1)); if (Object.keys(gt).length) L.push('Geçmiş tetkik türleri: ' + Object.entries(gt).map(([a, n]) => `${a} ${n}`).join(', '));
+  for (const fk of ['ilk', 'izlem']) { const rs = recs.filter((r) => r.f === fk); if (!rs.length) continue; const f = formOf('spor', fk); L.push('', `== ${f.ad} (${rs.length} kayıt) ==`);
+    const il = {}; rs.forEach((r) => (Array.isArray(r.d.ileri) ? r.d.ileri : []).forEach((x) => (il[x] = (il[x] || 0) + 1))); if (Object.keys(il).length) L.push('İleri tetkik seçimi: ' + Object.entries(il).map(([a, n]) => `${a} ${n}`).join(', '));
+    const seen = new Set(); let cur = null;
+    for (const st of f.steps) { const g = st.segAd || st.ad; const sk = st.seg ? rs.filter((r) => (r.d.skip || {})[st.seg]).length : 0;
+      const fl = st.f.flatMap((x) => (x.t === 'view' ? x.f : [x])).filter((x) => x.k && !['calc', 'review', 'head', 'labocr'].includes(x.t) && !seen.has(x.k)); if (!fl.length) continue;
+      if (g !== cur) { cur = g; L.push('', `[${g}]${st.seg ? ` atlanan: ${sk}` : ''}`); }
+      for (const x of fl) { seen.add(x.k); const n = x.t === 'plans' ? rs.filter((r) => Array.from({ length: 12 }, (_, i) => r.d['plan' + (i + 1)]).some((v) => String(v || '').trim())).length : rs.filter((r) => filled(r.d[x.k])).length; L.push(`${x.k} | ${x.label || ''} | ${n}/${rs.length}`); } } }
+  return L.join('\n'); }
 function usageCard() {
   const pts = [...S.pts.values()].filter((p) => (p.clinics || []).includes('spor') || (p.mod && p.mod.spor)); const recs = pts.flatMap((p) => recsOf(p, 'spor')); const ilk = recs.filter((r) => r.f === 'ilk');
   const f = formOf('spor', 'ilk'); const segs = new Map(); for (const st of f.steps) { const key = st.seg || st.ad; if (!segs.has(key)) segs.set(key, { ad: st.segAd || st.ad, keys: new Set() }); for (const x of st.f.flatMap((y) => (y.t === 'view' ? y.f : [y]))) if (x.k && !['calc', 'date', 'review', 'plans'].includes(x.t)) segs.get(key).keys.add(x.k); }
   const rows = [...segs.entries()].filter(([, v]) => v.keys.size).map(([k, v]) => { let n = 0, sk = 0; for (const r of ilk) { if ((r.d.skip || {})[k]) { sk++; continue; } if ([...v.keys].some((x) => r.d[x] != null && r.d[x] !== '' && !(Array.isArray(r.d[x]) && !r.d[x].length))) n++; } return [v.ad, n, sk]; }).sort((a, b) => b[1] - a[1]);
   const gec = recs.filter((r) => r.f === 'gecmis'); const gt = {}; gec.forEach((r) => (gt[r.d.gtur] = (gt[r.d.gtur] || 0) + 1));
-  return `<div class="card"><h3>Kullanım analizi</h3><p class="small muted">Bu cihazdaki kayıtlardan hesaplanır.</p><p><b>${pts.length}</b> sporcu · <b>${ilk.length}</b> ilk değerlendirme · <b>${recs.filter((r) => r.f === 'izlem').length}</b> izlem · <b>${gec.length}</b> geçmiş tetkik</p>
+  return `<div class="card"><div class="row between"><h3 style="margin:0">Kullanım analizi</h3>${ilk.length ? '<button class="btn sm" data-a="usagecp">Kullanım verisini kopyala</button>' : ''}</div><p class="small muted">Bu cihazdaki kayıtlardan hesaplanır. Kopyalanan metin yalnız sayıları içerir; klinik değer, tarih, not ve kimlik bilgisi içermez.</p><p><b>${pts.length}</b> sporcu · <b>${ilk.length}</b> ilk değerlendirme · <b>${recs.filter((r) => r.f === 'izlem').length}</b> izlem · <b>${gec.length}</b> geçmiş tetkik</p>
     ${ilk.length ? `<table class="ocrt"><tr><th>Bölüm</th><th>Dolu</th><th>Atlanan</th><th></th></tr>${rows.map(([a, n, sk]) => `<tr><td>${esc(a)}</td><td>${n}</td><td>${sk}</td><td style="width:40%"><div style="height:8px;border-radius:4px;background:var(--line)"><div style="height:8px;border-radius:4px;background:var(--ink);width:${Math.round(100 * n / ilk.length)}%"></div></div></td></tr>`).join('')}</table>` : ''}${gec.length ? `<p class="small muted" style="margin-top:8px">Geçmiş tetkikler: ${Object.entries(gt).map(([a, n]) => `${esc(a)} ${n}`).join(' · ')}</p>` : ''}</div>`; }
 function wordCard() {
   const w = S.wimp;
@@ -2625,7 +2640,7 @@ async function secureExit(force) {
   lock('Güvenli çıkış yapıldı. Sporcu verileri ekrandan ve bellekten silindi.' + (n ? ' Açık formdaki bilgiler kaydedildi.' : ''));
 }
 /* Güncelle: sunucudaki sürümü denetler; yeni sürüm varsa eski önbelleği silip yeni sürümle yeniden açar (kayıtlar etkilenmez) */
-const APP_VER = '7.0';
+const APP_VER = '7.1';
 async function appUpdate() {
   if (S.wiz && !S.wiz.saved) { toast('Önce açık formu kaydedin ya da vazgeçin'); return; }
   if (!navigator.onLine) { toast('Güncelleme için internet bağlantısı gerekir'); return; }
@@ -4204,6 +4219,7 @@ document.addEventListener('click', async (e) => {
     case 'pdf': await makePDF(); break;
     case 'sprpdf': await sporcuRaporPDF(); break;
     case 'planadd': { if (!S.wiz) break; const D = S.wiz.rec.d; let i = 1; while (i <= 12 && String(D['plan' + i] || '').trim()) i++; const n = Math.max(6, i); if (n < 12) D['plan' + (n + 1)] = ' '; render(); break; }
+    case 'usagecp': toast(await copyText(usageText()) ? 'Kullanım verisi panoya kopyalandı' : 'Kopyalanamadı'); break;
     case 'anonall': { const p = S.pts.get(S.cur); const rs = recsOf(p, S.clinic); if (!rs.length) break; const main = rs.filter((r) => r.f !== 'gecmis'); const L = main.map((r) => anonText(p, S.clinic, r));
       if (!main.length) L.push(anonText(p, S.clinic, rs[rs.length - 1]));
       toast(await copyText(L.join('\n\n════════════════════\n\n')) ? `${main.length || 1} kayıt kimlik bilgileri olmadan panoya kopyalandı` : 'Kopyalanamadı'); break; }

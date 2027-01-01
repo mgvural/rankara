@@ -1,4 +1,7 @@
 # rankara
+## Sürüm 7.1
+- Ayarlar > Kullanım analizi: "Kullanım verisini kopyala". Yalnız sayılar (alan alan kaç kayıtta dolu, atlanan bölümler, ileri tetkik seçimleri); klinik değer, tarih, not ve kimlik bilgisi içermez.
+
 ## Sürüm 7.0
 - Karar seçeneği: "Değerlendirme sürüyor" (eski kayıtlar otomatik dönüştürülür).
 - EKG sonucu ve EKO sonucu için "Normal" seçeneği; sporcu EKG'si / sporcu kalbi yalnız hekim seçerse yazılır.
