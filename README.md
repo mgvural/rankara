@@ -1,4 +1,8 @@
 # rankara
+## Sürüm 7.5
+- EKG ve EKO sonucu seçilmemişse ve patoloji işaretlenmemişse özet ve sporcu raporunda "normal" yazılır; sporcu EKG'si / sporcu kalbi yalnız seçilince.
+- Toplu bakıştaki EKG/EKO sonucu ve ileri tetkik seçimi hatırlatmaları kaldırıldı.
+
 ## Sürüm 7.4
 - Numaralı plan satırları kaldırıldı; Tanı ve karar / Karar sayfasında geniş "Klinik değerlendirme" alanı. Hekime özette satır düzeniyle ayrı başlık altında gösterilir.
 

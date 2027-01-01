@@ -664,7 +664,7 @@ const KARAR_ORTAK = [single('kontrol', 'Sonraki kontrol', CTRL), text('oneriler'
 const SEKG_N = ['QRS voltaj artışı (LVH/RVH ölçütü)', 'İnkomplet RBBB', 'Erken repolarizasyon / ST yükselmesi', 'Siyahi sporcuda V1–V4 ST yükselmesi ve T negatifliği', '16 yaş altında V1–V3 T negatifliği', 'Sinüs bradikardisi ya da aritmisi', 'Ektopik atriyal ya da kavşak ritmi', '1. derece AV blok', 'Mobitz I (Wenckebach) AV blok'];
 const SEKG_B = ['Sol aks sapması', 'Sol atriyal genişleme', 'Sağ aks sapması', 'Sağ atriyal genişleme', 'Tam RBBB'];
 const SEKG_A = ['T negatifliği', 'ST çökmesi', 'Patolojik Q dalgası', 'Tam LBBB', 'QRS ≥140 ms', 'Epsilon dalgası', 'Ventriküler preeksitasyon', 'Uzun QT (QTc erkekte ≥470, kadında ≥480 ms)', 'Brugada tip 1 paterni', 'Belirgin sinüs bradikardisi (<30/dk)', 'Belirgin 1. derece AV blok (PR ≥400 ms)', 'Mobitz II AV blok', '3. derece AV blok', '≥2 VES', 'Atriyal taşiaritmi', 'Ventriküler aritmi'];
-const C_SEKG = (ctx) => { const d = ctx.d; if (!d.ekgab && !d.ekgbl && !d.ekgyorum) return null; if (d.ekgyorum === 'Anormal') return { v: 'Anormal EKG', t: 'Hekim değerlendirmesi', l: 'warn' }; if (d.ekgyorum === 'Sınırda') return { v: 'Sınırda bulgular', t: 'Hekim değerlendirmesi', l: 'warn' }; const ab = (d.ekgab || []).filter((x) => x !== 'Yok'), bl = (d.ekgbl || []).filter((x) => x !== 'Yok');
+const C_SEKG = (ctx) => { const d = ctx.d; if (!d.ekgab && !d.ekgbl && !d.ekgyorum && !isNum(d.ekhr) && !isNum(d.qtc)) return null; if (d.ekgyorum === 'Anormal') return { v: 'Anormal EKG', t: 'Hekim değerlendirmesi', l: 'warn' }; if (d.ekgyorum === 'Sınırda') return { v: 'Sınırda bulgular', t: 'Hekim değerlendirmesi', l: 'warn' }; const ab = (d.ekgab || []).filter((x) => x !== 'Yok'), bl = (d.ekgbl || []).filter((x) => x !== 'Yok');
   if (ab.length) return { v: 'Anormal sporcu EKG’si', t: `${ab.join(', ')}. Uluslararası ölçütlere göre ileri değerlendirme gerekir.`, l: 'warn' };
   if (bl.length >= 2) return { v: 'Anormal sporcu EKG’si (≥2 sınırda bulgu)', t: `${bl.join(', ')}. İleri değerlendirme gerekir.`, l: 'warn' };
   if (d.ekgyorum === 'Sporcu EKG’si') return { v: 'Sporcu EKG’si (antrenmana bağlı değişiklikler)', t: 'Antrenmana bağlı bulgular ek inceleme gerektirmez.', l: 'ok' };
@@ -2563,10 +2563,7 @@ function reviewHTML(ctx) {
   const yes = Object.entries(d.ek1 || {}).filter(([, v]) => v === true).map(([k]) => (((fieldByKey('ek1') || {}).items || []).find((q) => q[0] === k) || [k, k])[1].replace(/^\d+\.\s*/, '')); if (yes.length) add('Yakınma ve öykü', 'EK-1: ' + yes.join('; '), 'bad');
   if (String(d.yaknot || '').trim()) add('Yakınma ve öykü', 'Yakınma: ' + d.yaknot.trim(), 'warn');
   if (ck === 'spor' && (rec.f === 'ilk' || rec.f === 'izlem')) { const sk = d.skip || {}; const E = [];
-    if (!sk.ekg && (isNum(d.ekhr) || isNum(d.qtc)) && !d.ekgyorum) E.push('EKG sonucu seçilmedi');
-    if (!sk.eko && (isNum(d.lvedd) || isNum(d.lvef)) && !d.ekos) E.push('EKO sonucu seçilmedi');
     if (!sk.lab && LAB_ALL.some(([k]) => isNum(d[k])) && !d.labtarih) E.push('Laboratuvar sonuç tarihi girilmedi');
-    if (!Array.isArray(d.ileri)) E.push('İleri tetkikler sayfasında seçim yapılmadı');
     E.forEach((t) => add('Eksik kalanlar', t, 'warn')); }
   for (const st of f.steps) { if (st.f.some((x) => x.t === 'review')) break; if (st.when && !st.when(d, ctx)) continue; if (st.seg && (d.skip || {})[st.seg]) continue; const g = st.segAd || st.ad;
     for (const fl of st.f.flatMap((x) => (x.t === 'view' ? x.f : [x]))) { if (!fl.k || !vis(fl, ctx)) continue; const v = d[fl.k];
@@ -2649,7 +2646,7 @@ async function secureExit(force) {
   lock('Güvenli çıkış yapıldı. Sporcu verileri ekrandan ve bellekten silindi.' + (n ? ' Açık formdaki bilgiler kaydedildi.' : ''));
 }
 /* Güncelle: sunucudaki sürümü denetler; yeni sürüm varsa eski önbelleği silip yeni sürümle yeniden açar (kayıtlar etkilenmez) */
-const APP_VER = '7.4';
+const APP_VER = '7.5';
 async function appUpdate() {
   if (S.wiz && !S.wiz.saved) { toast('Önce açık formu kaydedin ya da vazgeçin'); return; }
   if (!navigator.onLine) { toast('Güncelleme için internet bağlantısı gerekir'); return; }
@@ -3280,7 +3277,7 @@ const SR_SEGX = { dop: 'Kol ve bacak damarlarındaki kan akımı ses dalgalarıy
   tah: 'Gün boyu düzenli aralıklarla kan basıncı ölçülür.', mr: 'Kalp kasının yapısı, boyutları ve dokusu ayrıntılı incelenir.', bt: 'Kalp damarlarında kireçlenme ve daralma araştırılır.', vk: 'Vücudun yağ, kas ve su oranları ölçülür.', mikro: 'Bağırsaktaki bakteri topluluğu incelenir.' };
 const SR_ICX = { dop: 'risk', kar: 'risk', tomo: 'eko', tee: 'eko', kag: 'risk', stres: 'ekg', kpet: 'ant', holter: 'ekg', tah: 'risk', mr: 'eko', bt: 'eko', vk: 'oyku', mikro: 'lab' };
 function srParts(p, ck, rec) {
-  const d = { ...rec.d }; if (d.spor === 'Diğer') { if (String(d.spor_dig || '').trim()) d.spor = d.spor_dig.trim(); else delete d.spor; } const ctx = ctxOf(p, ck, rec); const sk = d.skip || {}; const on = (k) => !sk[k]; const has = (k) => d[k] != null && d[k] !== '' && !(Array.isArray(d[k]) && !d[k].length);
+  const d = sporDef(rec.d); if (d.spor === 'Diğer') { if (String(d.spor_dig || '').trim()) d.spor = d.spor_dig.trim(); else delete d.spor; } const ctx = ctxOf(p, ck, rec); const sk = d.skip || {}; const on = (k) => !sk[k]; const has = (k) => d[k] != null && d[k] !== '' && !(Array.isArray(d[k]) && !d[k].length);
   const f = formOf(ck, rec.f); const age = p.by && d.tarih ? +String(d.tarih).slice(0, 4) - p.by : ageOf(p); const sex = p.sex === 'K' ? 'kadın' : 'erkek'; const no = fileNo(p, ck);
   const name = p.kimRiza === 'Alındı' && p.kim && p.kim.ad ? p.kim.ad : no; const tarih = fmtDate(d.tarih);
   const DUZ = { 'Sporcu değil': 'düzenli spor yapan', 'Rekreasyonel': 'rekreasyonel', 'Amatör yarışmacı': 'amatör yarışmacı', 'Profesyonel / milli': 'profesyonel/milli' };
@@ -3797,8 +3794,10 @@ function ozGiy(d, age) {
   return out.join(' ');
 }
 /* Spor kardiyolojisi ilk değerlendirme: hekim diliyle özet */
+/* hekim sonuç seçmediyse ve bölüm atlanmadıysa: patoloji işaretlenmedikçe normal kabul */
+const sporDef = (d) => { const o = { ...d }; if (!o.ekos && !(o.skip || {}).eko && (isNum(o.lvedd) || isNum(o.lvef) || isNum(o.gls))) o.ekos = 'Normal'; return o; };
 function ozetSporIlk(p, ck, rec) {
-  const d = rec.d; const ctx = ctxOf(p, ck, rec); const sk = d.skip || {}; const S2 = []; let EKV = null;
+  const d = sporDef(rec.d); const ctx = ctxOf(p, ck, rec); const sk = d.skip || {}; const S2 = []; let EKV = null;
   const has = (k) => d[k] != null && d[k] !== '' && !(Array.isArray(d[k]) && !d[k].length);
   const N = (k, u = '') => (isNum(d[k]) ? (u === '%' ? '%' + trn(d[k]).replace(/^-/, '−') : trn(d[k]) + (u ? (u === '/dk' ? '/dk' : ' ' + u) : '')) : null);
   const F = (k, u, lb) => { const x = N(k, u); if (x == null) return null; const rs = refState(k, d[k], ctx); return `${lb ? lb + ' ' : ''}${x}${rs && rs.s ? (rs.s > 0 ? ' (yüksek)' : ' (düşük)') : ''}`; };
@@ -3856,7 +3855,7 @@ function ozetSporIlk(p, ck, rec) {
   if (on('ekg') && (isNum(d.ekhr) || has('ekgn') || has('ekgab') || isNum(d.qrsaks))) { const e = []; const ms = [N('ekhr', '/dk') && 'kalp hızı ' + N('ekhr', '/dk'), N('pr', 'ms') && 'PR ' + N('pr', 'ms'), N('qrs', 'ms') && 'QRS ' + N('qrs', 'ms'), N('qtc', 'ms') && 'QTc ' + N('qtc', 'ms'), isNum(d.qrsaks) && 'QRS aksı ' + d.qrsaks + '°', isNum(d.paks) && 'P aksı ' + d.paks + '°'].filter(Boolean); if (ms.length) e.push(ms.join(', '));
     if (ms.length) e[0] = ms.join(', ') + ' olarak ölçüldü';
     if (L('ekgn').length) e.push(`${J(L('ekgn').map(low))} izlendi`); if (L('ekgbl').length) e.push(`sınırda bulgu olarak ${J(L('ekgbl').map(low))} tespit edildi`); if (L('ekgab').length) e.push(`anormal bulgu olarak ${J(L('ekgab').map(low))} saptandı`); else if (has('ekgab')) e.push('anormal bulgu saptanmadı');
-    const r = C('sekgc'); const yr = d.ekgyorum === 'Normal' ? 'EKG normal olarak değerlendirildi' : d.ekgyorum === 'Sporcu EKG’si' ? 'antrenmana bağlı değişiklikler içeren sporcu EKG’si olarak değerlendirildi' : d.ekgyorum === 'Sınırda' ? 'sınırda bulgular içeren EKG olarak değerlendirildi' : d.ekgyorum === 'Anormal' ? 'anormal EKG olarak değerlendirildi' : r ? (r.l === 'ok' ? 'uluslararası ölçütlere göre normal olarak değerlendirildi' : 'uluslararası ölçütlere göre ' + low(r.v) + ' olarak değerlendirildi') : '';
+    const r = C('sekgc'); const yr = d.ekgyorum === 'Normal' ? 'EKG normal olarak değerlendirildi' : d.ekgyorum === 'Sporcu EKG’si' ? 'antrenmana bağlı değişiklikler içeren sporcu EKG’si olarak değerlendirildi' : d.ekgyorum === 'Sınırda' ? 'sınırda bulgular içeren EKG olarak değerlendirildi' : d.ekgyorum === 'Anormal' ? 'anormal EKG olarak değerlendirildi' : r ? (r.l === 'ok' ? 'EKG normal olarak değerlendirildi' : 'uluslararası ölçütlere göre ' + low(r.v) + ' olarak değerlendirildi') : '';
     S2.push(`EKG'de ${e.join('; ')}${yr ? '; ' + yr : ''}.`); }
   // EKO
   if (on('eko') && (isNum(d.lvedd) || isNum(d.lvef) || isNum(d.gls))) { const e = [F('lvedd', 'mm', 'LVEDD'), F('lvesd', 'mm', 'LVESD'), F('ivs', 'mm', 'IVS'), F('pw', 'mm', 'arka duvar'), F('lvef', '%', 'LVEF'), F('lad', 'mm', 'LA çapı'), F('raa', 'cm²', 'RA alanı')]; const lvm = C('lvm'); if (lvm) e.push(low(trn(lvm.v))); const idx = C('ieidx'); if (idx) e.push(low(trn(idx.v))); const lavi = C('lavi'); if (lavi && /^LAVi/.test(lavi.v)) e.push('sol atriyum hacim indeksi ' + trn(lavi.v).replace(/^LAVi /, '').replace(/ \(Word formundaki değer\)/, '').replace(/ · .*/, ''));
