@@ -105,10 +105,16 @@ body.wizwide .wrap, body.wizwide .navbar .inner { max-width: 1320px; }
 .wizlay > .stepnav button:not([aria-current="true"]):not(:disabled):hover { background: var(--surface2); }
 .wizlay > .stepnav button[aria-current="true"] { box-shadow: 0 2px 8px rgba(232, 113, 26, .3); }
 .wizmain { min-width: 0; }
+@media (min-width: 901px) {
+  body[data-view="wiz"] { overflow: hidden; }
+  body[data-view="wiz"] .wizlay { height: calc(100dvh - var(--wizh, 140px) - var(--navh, 96px)); align-items: stretch; }
+  body[data-view="wiz"] .wizlay > .stepnav { position: static; max-height: none; height: 100%; overscroll-behavior: contain; }
+  body[data-view="wiz"] .wizmain { height: 100%; overflow-y: auto; overscroll-behavior: contain; padding: 0 8px 24px 2px; scrollbar-width: thin; }
+}
 body[data-view="wiz"] .wizhead { position: sticky; top: 0; z-index: 20; background: var(--bg); padding-top: 14px; }
 body[data-view="wiz"] .wrap { padding-top: 0; }
 body[data-view="wiz"] .wizhead .topbar { margin-bottom: 6px; }
-body[data-view="wiz"] .wrap, body[data-view="plist"] .wrap, body[data-view="home"] .wrap { max-width: min(1680px, 96vw); }
+body[data-view="wiz"] .wrap, body[data-view="plist"] .wrap, body[data-view="home"] .wrap, body[data-view="lock"] .wrap { max-width: min(1680px, 96vw); }
 .pgrid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 14px; align-items: stretch; } .pgrid2:empty { display: none; } .pgrid2 > .card { margin: 0; }
 .homegrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 16px; align-items: start; }
 @media (max-width: 1000px) { .homegrid { grid-template-columns: 1fr; } }
@@ -177,6 +183,14 @@ table.ocrt { width: 100%; border-collapse: collapse; font-size: 15px; } table.oc
 .pinbox { display: flex; gap: 10px; justify-content: center; margin: 14px 0; min-height: 26px; }
 .pinbox i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--muted); }
 .pinbox i.on { background: var(--pri); border-color: var(--pri); }
+.lockgrid { display: grid; grid-template-columns: minmax(340px, 520px) minmax(0, 1fr); gap: 28px; align-items: stretch; }
+.lockgrid > div:first-child { display: flex; } .lockgrid > div:first-child > .card { margin: 0; flex: 1; }
+.lockart { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 18px; padding: 32px 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; }
+.lockmark { width: 168px; height: 168px; } .lockmark svg { width: 100%; height: 100%; }
+.lockname { font-size: 30px; font-weight: 800; letter-spacing: .18em; color: var(--ink, #0F2A3A); }
+.lockquote { max-width: 620px; font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-size: clamp(22px, 2.2vw, 32px); line-height: 1.35; color: var(--ink, #0F2A3A); margin-top: 18px; }
+.lockimza { width: min(300px, 60%); height: auto; }
+@media (max-width: 900px) { .lockgrid { grid-template-columns: 1fr; } }
 .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 360px; margin: 0 auto; }
 .key { min-height: 70px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); font-size: 28px; font-weight: 600; font-family: var(--f-head); }
 .key.fn { font-size: 17px; background: var(--surface2); }
@@ -2749,11 +2763,18 @@ function autoRefs(ctx) { const r = new Set(); const sc = ctx.d.sc || {}; for (co
    7. GÖRÜNÜMLER
    ===================================================================== */
 function go(v) { if (S.view === 'cam' && v !== 'cam') stopCam(); S.view = v; window.scrollTo(0, 0); render(); if (v === 'cam') setTimeout(startCam, 30); }
+/* Kayıt formunda sağ sütun kendi içinde kayar; kaydırma yeri bu iki yardımcıyla okunur ve geri konur */
+function wzBox() { const m = document.querySelector('.wizmain'); return m && m.scrollHeight > m.clientHeight + 1 && getComputedStyle(m).overflowY === 'auto' ? m : null; }
+function wzY() { const m = wzBox(); return m ? m.scrollTop : window.scrollY; }
+function wzTo(y) { const m = document.querySelector('.wizmain'); if (m && getComputedStyle(m).overflowY === 'auto') m.scrollTop = y; else window.scrollTo(0, y); }
 function render() {
   const views = { loading: vLoading, nodb: vNoDb, setup: vSetup, lock: vLock, home: vHome, data: vData, grp: vGroup, clinic: vClinic, newp: vNewP, patient: vPatient, wiz: vWiz, trend: vTrend, report: vReport, settings: vSettings, forms: vForms, cam: vCam, plist: vPList, kalp: vKalp };
   document.body.classList.toggle('rkmode', !!(S.cur && ['patient', 'wiz', 'report', 'trend', 'kalp'].includes(S.view) && (S.pts.get(S.cur) || {}).rankara === 'Evet'));
+  const keep = S.view === 'wiz' && S.wiz && document.body.dataset.view === 'wiz' && S.wzStep === S.wiz.step ? [wzY(), (document.querySelector('.wizlay > .stepnav') || {}).scrollTop || 0] : null;
   document.body.dataset.view = S.view || '';
   $('#app').innerHTML = (views[S.view] || vLoading)(); renderNav();
+  { const nb = document.querySelector('.navbar'); document.documentElement.style.setProperty('--navh', (nb ? nb.offsetHeight : 0) + 'px'); }
+  if (S.view === 'wiz' && S.wiz) { S.wzStep = S.wiz.step; if (keep) { wzTo(keep[0]); const nv = document.querySelector('.wizlay > .stepnav'); if (nv) nv.scrollTop = keep[1]; } }
   { const wl = document.querySelector('.wizlay'); if (wl && document.querySelector('.wizhead')) document.documentElement.style.setProperty('--wizh', Math.round(wl.getBoundingClientRect().top + window.scrollY) + 'px'); }
   { const cur = document.querySelector('.wizlay > .stepnav [aria-current="true"]'); if (cur) { const nv = cur.parentElement; if (cur.offsetTop < nv.scrollTop + 8 || cur.offsetTop + cur.offsetHeight > nv.scrollTop + nv.clientHeight - 8) nv.scrollTop = Math.max(0, cur.offsetTop - nv.clientHeight / 3); } }
 }
@@ -2781,7 +2802,7 @@ async function secureExit(force) {
   lock('Güvenli çıkış yapıldı. Sporcu verileri ekrandan ve bellekten silindi.' + (n ? ' Açık formdaki bilgiler kaydedildi.' : ''));
 }
 /* Güncelle: sunucudaki sürümü denetler; yeni sürüm varsa eski önbelleği silip yeni sürümle yeniden açar (kayıtlar etkilenmez) */
-const APP_VER = '8.8';
+const APP_VER = '8.9';
 async function appUpdate() {
   if (S.wiz && !S.wiz.saved) { toast('Önce açık formu kaydedin ya da vazgeçin'); return; }
   if (!navigator.onLine) { toast('Güncelleme için internet bağlantısı gerekir'); return; }
@@ -2794,7 +2815,9 @@ async function appUpdate() {
   try { if (nv) { const c = await caches.open('rankara-' + nv); for (const u of ['./', './index.html', './sw.js', './manifest.webmanifest']) { const r = await fetch(u + '?v=' + Date.now(), { cache: 'no-store' }); if (r.ok) await c.put(u, r.clone()); } } } catch (e) { }
   S.key = null; S.pts = new Map(); S.photos = new Map(); location.reload();
 }
-function vLock() { return `${topbar('<button class="btn" data-a="appupd">Güncelle</button>')}${pinPad('Sporium kilitli', 'Kayıtları görmek için PIN\'inizi girin.')}`; }
+function vLock() { return `${topbar('<button class="btn" data-a="appupd">Güncelle</button>')}<div class="lockgrid"><div>${pinPad('Sporium kilitli', 'Kayıtları görmek için PIN\'inizi girin.')}</div>${lockArt()}</div>`; }
+/* Kilit ekranının sağ yarısı: logo, Atatürk'ün spor sözü ve imzası */
+function lockArt() { return `<div class="lockart"><div class="lockmark">${LOGO}</div><div class="lockname">SPORIUM</div><div class="lockquote">“Ben sporcunun zeki, çevik, aynı zamanda ahlaklısını severim.”</div><img class="lockimza" src="ataturk-imza.svg" alt="Mustafa Kemal Atatürk imzası"></div>`; }
 
 function vHome() {
   const all = [...S.pts.values()];
@@ -4241,7 +4264,7 @@ async function migrateIE() { const MAP = { ietas: 'ta_s', ietad: 'ta_d', ienabiz
   for (const p of [...S.pts.values()]) { const recs = ((p.mod || {}).ileko || {}).recs || []; if (!recs.some((r) => Object.keys(MAP).some((k) => k in r.d))) continue;
     const c = JSON.parse(JSON.stringify(p)); for (const r of c.mod.ileko.recs) for (const [o, n] of Object.entries(MAP)) if (o in r.d) { if (r.d[n] == null) r.d[n] = r.d[o]; delete r.d[o]; }
     await saveP(c); S.pts.set(c.id, c); } }
-function wizPop() { const top = (S.wizStack || []).pop(); if (!top) { S.wiz = null; go('patient'); return; } S.wiz = top.wiz; go('wiz'); setTimeout(() => window.scrollTo(0, top.y || 0), 0); }
+function wizPop() { const top = (S.wizStack || []).pop(); if (!top) { S.wiz = null; go('patient'); return; } S.wiz = top.wiz; go('wiz'); setTimeout(() => wzTo(top.y || 0), 0); }
 async function wizSave() {
   const p = S.pts.get(S.cur); const ck = S.clinic; const rec = JSON.parse(JSON.stringify(S.wiz.rec));
   const copy = JSON.parse(JSON.stringify(p)); copy.mod = copy.mod || {}; copy.mod[ck] = copy.mod[ck] || { recs: [] };
@@ -4251,8 +4274,8 @@ async function wizSave() {
   try { await saveP(copy); S.wiz.saved = true; toast('Kayıt şifrelenerek kaydedildi'); if (S.wiz.nested) { wizPop(); return true; } render(); checkMilestones(); return true; } catch (e) { toast('Kaydedilemedi, bağlantıyı kontrol edin'); return false; }
 }
 document.addEventListener('focusout', (e) => { const t = e.target; if (!(t.dataset && t.dataset.nk) || !S.wiz) return; const to = e.relatedTarget;
-  if (to && (to.closest('button') || to.closest('a'))) return; const nk = to && to.dataset ? to.dataset.nk : null; const sy = window.scrollY;
-  setTimeout(() => { if (!S.wiz || S.view !== 'wiz') return; const a = document.activeElement; if (a && a.dataset && a.dataset.nk && a !== to) return; render(); window.scrollTo(0, sy); if (nk) { const n = document.querySelector(`[data-nk="${nk}"]`); if (n) { n.focus(); const L = n.value.length; try { n.setSelectionRange(L, L); } catch (_) { } } } }, 0); });
+  if (to && (to.closest('button') || to.closest('a'))) return; const nk = to && to.dataset ? to.dataset.nk : null; const sy = wzY();
+  setTimeout(() => { if (!S.wiz || S.view !== 'wiz') return; const a = document.activeElement; if (a && a.dataset && a.dataset.nk && a !== to) return; render(); wzTo(sy); if (nk) { const n = document.querySelector(`[data-nk="${nk}"]`); if (n) { n.focus(); const L = n.value.length; try { n.setSelectionRange(L, L); } catch (_) { } } } }, 0); });
 document.addEventListener('keydown', (e) => { const t = e.target; if (e.key !== 'Enter' || !(t.dataset && t.dataset.nk)) return; e.preventDefault(); const all = [...document.querySelectorAll('[data-nk]')]; const i = all.indexOf(t); numInput(t, true); if (all[i + 1]) all[i + 1].focus(); else t.blur(); });
 // Mac / klavye: PIN ekranında rakam tuşları, Sil ve Enter
 document.addEventListener('keydown', (e) => {
@@ -4363,9 +4386,9 @@ document.addEventListener('click', async (e) => {
     case 'openrec': S.rv = v; go('report'); break;
     case 'trend': S.tk = v; go('trend'); break;
     case 'backp': go('patient'); break;
-    case 'gecmisseg': { const ad = (GEC_TUR.find((x) => x[0] === v) || [])[1]; if (!ad || !S.wiz) break; S.wizStack = [...(S.wizStack || []), { wiz: S.wiz, y: window.scrollY }];
+    case 'gecmisseg': { const ad = (GEC_TUR.find((x) => x[0] === v) || [])[1]; if (!ad || !S.wiz) break; S.wizStack = [...(S.wizStack || []), { wiz: S.wiz, y: wzY() }];
       S.wiz = { rec: { id: 'r_' + rnd(6), f: 'gecmis', c: Date.now(), d: { tarih: '', gtur: ad } }, step: 0, saved: false, edit: true, nested: true }; go('wiz'); window.scrollTo(0, 0); break; }
-    case 'gecmisac': { const r = recsOf(S.pts.get(S.cur), S.clinic).find((x) => x.id === v); if (!r || !S.wiz) break; S.wizStack = [...(S.wizStack || []), { wiz: S.wiz, y: window.scrollY }];
+    case 'gecmisac': { const r = recsOf(S.pts.get(S.cur), S.clinic).find((x) => x.id === v); if (!r || !S.wiz) break; S.wizStack = [...(S.wizStack || []), { wiz: S.wiz, y: wzY() }];
       S.wiz = { rec: JSON.parse(JSON.stringify(r)), step: 0, saved: false, edit: true, nested: true }; go('wiz'); window.scrollTo(0, 0); break; }
     case 'editr': case 'editform': { const p = S.pts.get(S.cur); const rs = recsOf(p, S.clinic); const r0 = a === 'editr' ? rs.find((r) => r.id === v) : rs.filter((r) => r.f === v).slice(-1)[0]; if (!r0) break; S.rv = r0.id; openWizard(JSON.parse(JSON.stringify(r0)), 0, true); break; }
     case 'editrec': { const p = S.pts.get(S.cur); const rec = JSON.parse(JSON.stringify(recsOf(p, S.clinic).find((r) => r.id === S.rv))); openWizard(rec, 0, true); break; }

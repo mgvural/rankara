@@ -1,4 +1,8 @@
 # rankara
+## Sürüm 8.9
+- Kayıt formunda sol bölüm listesi ile sağdaki form ayrı ayrı kayar; sayfa değiştirmeden bir seçim yapıldığında formun kaydırma yeri korunur.
+- Kilit ekranı iki sütun: solda PIN, sağda SPORIUM işareti, Atatürk'ün "Ben sporcunun zeki, çevik, aynı zamanda ahlaklısını severim." sözü ve imzası (imza: Wikimedia Commons, kamu malı).
+
 ## Sürüm 8.8
 - Bütün ekranlar (açılış, liste, sporcu sayfası, kayıt ve rapor ekranları) tam genişlikte açılır.
 - Açılış ekranında sayılar (sporcu, bu ay görülen, kontrolü yaklaşan/geçen, kararı verilmemiş, bekleyen tetkik, tarama ölçeği uyarısı) ve son görülen sporcular yer alır; sayıya tıklanınca liste o filtreyle açılır.
