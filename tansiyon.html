@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#13263A">
+<title>Evde Tansiyon Ölçümü ve Çetele</title>
+<style>
+:root { --ink:#13263A; --muted:#5A6470; --line:#D9DEE4; --surface:#fff; --surface2:#F1F4F7; --org:#E8711A; --pri:#1F4E79; }
+* { box-sizing:border-box; }
+body { margin:0; font:17px/1.5 -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color:var(--ink); background:#F4F6F8; }
+.wrap { max-width:860px; margin:0 auto; padding:16px 16px 60px; }
+.top { display:flex; gap:12px; align-items:center; margin-bottom:10px; } .top svg { width:44px; height:44px; flex:none; } .top b { display:block; } .top small { color:var(--muted); }
+h1 { font-size:26px; margin:10px 0 8px; } h2 { font-size:20px; margin:0 0 8px; }
+.card { background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:16px; margin:12px 0; }
+.fig { width:100%; height:auto; display:block; }
+ol.leg { margin:8px 0 0; padding-left:0; list-style:none; counter-reset:l; } ol.leg li { counter-increment:l; display:flex; gap:10px; margin:6px 0; }
+ol.leg li::before { content:counter(l); flex:none; width:26px; height:26px; border-radius:50%; background:var(--org); color:#fff; font-weight:800; font-size:14px; display:inline-flex; align-items:center; justify-content:center; margin-top:1px; }
+ul.tick { margin:0; padding-left:22px; } ul.tick li { margin:5px 0; }
+.small { font-size:14px; } .muted { color:var(--muted); }
+table { width:100%; border-collapse:collapse; font-size:15px; }
+th, td { border:1px solid var(--line); padding:4px; text-align:center; vertical-align:middle; }
+th { background:var(--surface2); font-size:13px; }
+td input { width:100%; min-width:0; border:0; background:transparent; font:inherit; text-align:center; padding:6px 2px; }
+td input:focus { outline:2px solid var(--pri); border-radius:6px; }
+.tw { overflow-x:auto; }
+.row { display:flex; gap:10px; flex-wrap:wrap; }
+.btn { border:1.5px solid var(--line); background:#fff; color:var(--ink); border-radius:12px; padding:12px 18px; font:inherit; font-weight:700; cursor:pointer; }
+.btn.org { background:var(--org); border-color:var(--org); color:#fff; }
+.note { background:#FFF6EC; border:1px solid #F3C89B; border-radius:12px; padding:10px 12px; }
+@media print { body { background:#fff; font-size:12px; } .wrap { max-width:none; padding:0; } .noprint { display:none !important; } .card { border:0; padding:0; margin:8px 0; break-inside:avoid; } h1 { font-size:18px; } h2 { font-size:14px; } th, td { padding:2px; } td input { padding:3px 1px; } .fig { max-width:520px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#E8711A"/><path d="M32 51 L14.5 33.5 C8.5 27.5 9.5 17.5 17 14.6 C22.6 12.5 28.4 14.6 32 19.6 C35.6 14.6 41.4 12.5 47 14.6 C54.5 17.5 55.5 27.5 49.5 33.5 Z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg><div><b>SPORIUM · Spor Kardiyolojisi Polikliniği</b><small>Atatürk Sanatoryum Eğitim ve Araştırma Hastanesi</small></div></div>
+  <h1>Evde tansiyon ölçümü</h1>
+  <div class="card"><p style="margin:0">Poliklinik randevunuza kadar tansiyonunuzu evde aşağıda anlatıldığı şekilde ölçmenizi ve sonuçları bu sayfadaki çeteleye yazmanızı rica ederiz. Muayenehanede ölçülen tansiyon tek başına yanıltıcı olabilir; evde birkaç gün boyunca yapılan ölçümler değerlendirmeyi daha doğru kılar. Çeteleyi randevunuza gelirken yanınızda getiriniz.</p></div>
+
+  <div class="card"><h2>Doğru ölçüm pozisyonu</h2>
+    <svg class="fig" viewBox="0 0 540 360" role="img" aria-label="Doğru tansiyon ölçüm pozisyonu: sırtı dayalı oturan, ayakları yere basan, kolu masada manşonu kalp hizasında olan kişi">
+      <line x1="20" y1="332" x2="520" y2="332" stroke="#9AA3AD" stroke-width="3"/>
+      <!-- sandalye -->
+      <rect x="70" y="86" width="14" height="150" rx="6" fill="#C9D3DD"/>
+      <rect x="70" y="222" width="140" height="14" rx="6" fill="#C9D3DD"/>
+      <line x1="80" y1="236" x2="80" y2="332" stroke="#C9D3DD" stroke-width="8"/><line x1="198" y1="236" x2="198" y2="332" stroke="#C9D3DD" stroke-width="8"/>
+      <!-- masa -->
+      <rect x="230" y="176" width="290" height="12" rx="4" fill="#B88A5C"/>
+      <line x1="500" y1="188" x2="500" y2="332" stroke="#B88A5C" stroke-width="8"/>
+      <!-- kalp hizası -->
+      <line x1="60" y1="150" x2="520" y2="150" stroke="#1F4E79" stroke-width="2" stroke-dasharray="7 6"/>
+      <text x="516" y="142" font-size="14" font-weight="700" fill="#1F4E79" text-anchor="end" font-family="Arial, sans-serif">kalp hizası</text>
+      <!-- kişi -->
+      <circle cx="128" cy="62" r="26" fill="#F2C9A5"/>
+      <path d="M100 100 Q128 88 156 100 L162 222 L96 222 Z" fill="#2E6FA7"/>
+      <rect x="100" y="206" width="160" height="30" rx="14" fill="#24557F"/>
+      <rect x="236" y="214" width="26" height="104" rx="10" fill="#24557F"/>
+      <rect x="236" y="312" width="58" height="18" rx="8" fill="#13263A"/>
+      <path d="M128 148 c-6 -8 -18 -2 -12 8 l12 12 l12 -12 c6 -10 -6 -16 -12 -8 z" fill="#D8394A"/>
+      <!-- kol -->
+      <path d="M150 112 L212 168" stroke="#F2C9A5" stroke-width="22" stroke-linecap="round"/>
+      <path d="M212 170 L318 170" stroke="#F2C9A5" stroke-width="20" stroke-linecap="round"/>
+      <!-- manşon -->
+      <g transform="rotate(42 176 136)"><rect x="152" y="120" width="50" height="32" rx="6" fill="#E8711A"/></g>
+      <!-- cihaz -->
+      <path d="M194 154 C240 120 300 120 372 146" stroke="#13263A" stroke-width="3" fill="none"/>
+      <rect x="360" y="132" width="86" height="44" rx="8" fill="#13263A"/><rect x="370" y="140" width="50" height="22" rx="3" fill="#CFE9D8"/><text x="395" y="156" font-size="13" font-weight="700" text-anchor="middle" fill="#13263A" font-family="Arial, sans-serif">120/80</text>
+      <!-- numaralar -->
+      <g font-family="Arial, sans-serif" font-size="15" font-weight="800" fill="#fff" text-anchor="middle">
+        <circle cx="48" cy="150" r="14" fill="#E8711A"/><text x="48" y="155">1</text>
+        <circle cx="318" cy="314" r="14" fill="#E8711A"/><text x="318" y="319">2</text>
+        <circle cx="300" cy="206" r="14" fill="#E8711A"/><text x="300" y="211">3</text>
+        <circle cx="206" cy="104" r="14" fill="#E8711A"/><text x="206" y="109">4</text>
+        <circle cx="176" cy="30" r="14" fill="#E8711A"/><text x="176" y="35">5</text>
+      </g>
+    </svg>
+    <ol class="leg">
+      <li><span>Sırtınız sandalyenin arkalığına dayalı olsun.</span></li>
+      <li><span>Ayaklarınız yere düz bassın; bacak bacak üstüne atmayın.</span></li>
+      <li><span>Kolunuzu masaya koyun; kolunuz gevşek ve destekli olsun.</span></li>
+      <li><span>Manşonu çıplak üst kola, alt kenarı dirsek içinin 2–3 cm üstünde kalacak şekilde takın; manşon kalp hizasında olsun.</span></li>
+      <li><span>Ölçüm öncesinde ve sırasında konuşmayın, telefonla ilgilenmeyin.</span></li>
+    </ol>
+  </div>
+
+  <div class="card"><h2>Ölçümden önce</h2><ul class="tick">
+    <li>Koldan ölçen, klinik olarak doğrulanmış bir tansiyon aleti kullanın. Bilekten ölçen aletler ve akıllı saatler bu ölçüm için kullanılmaz.</li>
+    <li>Manşon kol çevrenize uygun boyda olmalıdır; aletin kullanım kılavuzuna bakın.</li>
+    <li>Ölçümden önceki 30 dakika içinde egzersiz yapmayın, sigara içmeyin, kahve, çay, enerji içeceği ya da alkol almayın.</li>
+    <li>Ölçümden önce idrarınızı yapın.</li>
+    <li>Sessiz bir odada, yukarıdaki pozisyonda 5 dakika oturarak dinlenin.</li></ul></div>
+
+  <div class="card"><h2>Nasıl ve ne zaman ölçeceksiniz?</h2><ul class="tick">
+    <li><b>İlk gün iki koldan ölçün:</b> önce sağ koldan 1 dakika arayla iki kez, sonra sol koldan 1 dakika arayla iki kez. Sonuçları aşağıdaki “İlk gün: iki kol” tablosuna yazın.</li>
+    <li>Sonraki günlerde tansiyonu <b>daha yüksek çıkan koldan</b> ölçün ve hep aynı kolu kullanın. İki kol arasında fark yoksa istediğiniz kolu seçin, ama her ölçümde aynı kolu kullanın.</li>
+    <li>Her gün <b>sabah</b> (uyandıktan sonra, kahvaltıdan ve ilaç almadan önce) ve <b>akşam</b> (yatmadan önce) ölçün.</li>
+    <li>Her seferde <b>1–2 dakika arayla iki ölçüm</b> yapın ve ikisini de yazın.</li>
+    <li>Ölçümleri <b>7 gün</b> sürdürün; randevunuz daha yakınsa en az 3 gün ölçün.</li>
+    <li>Aletiniz düzensiz kalp atımı uyarısı verirse “Not” sütununa yazın.</li></ul></div>
+
+  <div class="card"><h2>Çetele</h2>
+    <p class="small muted noprint" style="margin-top:0">Değerleri doğrudan bu sayfaya yazabilir ya da sayfayı yazdırıp elle doldurabilirsiniz. Bu sayfaya yazdığınız değerler yalnızca bu telefonda saklanır; hiçbir yere gönderilmez. Randevuda bu sayfayı hekiminize gösterin ya da yazdırıp getirin.</p>
+    <p style="margin:6px 0"><b>İlk gün: iki kol</b> &nbsp;<span class="small muted">Tarih:</span> <input data-k="ik_tarih" style="border:0;border-bottom:1px solid var(--line);width:130px;font:inherit"></p>
+    <div class="tw"><table><thead><tr><th></th><th>1. ölçüm<br>büyük / küçük</th><th>Nabız</th><th>2. ölçüm<br>büyük / küçük</th><th>Nabız</th></tr></thead><tbody id="ikikol"></tbody></table></div>
+    <p style="margin:12px 0 6px"><b>Ölçüm yaptığım kol:</b> <label><input type="radio" name="kol" value="Sağ" data-k="kol"> Sağ</label> &nbsp; <label><input type="radio" name="kol" value="Sol" data-k="kol"> Sol</label></p>
+    <div class="tw"><table><thead><tr><th rowspan="2">Gün</th><th rowspan="2">Tarih</th><th colspan="2">Sabah</th><th colspan="2">Akşam</th><th rowspan="2">Not</th></tr><tr><th>1. ölçüm<br>büyük / küçük · nabız</th><th>2. ölçüm<br>büyük / küçük · nabız</th><th>1. ölçüm<br>büyük / küçük · nabız</th><th>2. ölçüm<br>büyük / küçük · nabız</th></tr></thead><tbody id="gunler"></tbody></table></div>
+    <p class="small muted">Örnek yazım: 124/78 · 62</p>
+    <div class="row noprint" style="margin-top:10px"><button class="btn org" onclick="window.print()">Yazdır ya da PDF olarak kaydet</button><button class="btn" id="temizle">Çeteleyi temizle</button></div>
+  </div>
+
+  <div class="note small">Ölçüm sırasında göğüs ağrısı, nefes darlığı, bayılma hissi ya da şiddetli baş ağrısı olursa randevuyu beklemeyin; 112’yi arayın ya da en yakın acil servise başvurun.</div>
+</div>
+<script>
+'use strict';
+const KEY = 'sporium_ta';
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } };
+const saveAll = (o) => { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) { } };
+const inp = (k) => `<input data-k="${k}" inputmode="numeric" autocomplete="off">`;
+document.getElementById('ikikol').innerHTML = [['sag', 'Sağ kol'], ['sol', 'Sol kol']].map(([k, l]) => `<tr><th>${l}</th><td>${inp(k + '_1')}</td><td>${inp(k + '_1n')}</td><td>${inp(k + '_2')}</td><td>${inp(k + '_2n')}</td></tr>`).join('');
+document.getElementById('gunler').innerHTML = [1, 2, 3, 4, 5, 6, 7].map((g) => `<tr><th>${g}</th><td><input data-k="g${g}_t" autocomplete="off"></td>${['s1', 's2', 'a1', 'a2'].map((x) => `<td>${inp('g' + g + '_' + x)}</td>`).join('')}<td><input data-k="g${g}_not" autocomplete="off"></td></tr>`).join('');
+const D = load();
+document.querySelectorAll('[data-k]').forEach((e) => { const k = e.dataset.k; if (e.type === 'radio') e.checked = D[k] === e.value; else e.value = D[k] || ''; });
+document.addEventListener('input', (ev) => { const e = ev.target; if (!e.dataset || !e.dataset.k) return; const o = load(); o[e.dataset.k] = e.type === 'radio' ? (e.checked ? e.value : o[e.dataset.k]) : String(e.value).slice(0, 40); saveAll(o); });
+document.addEventListener('change', (ev) => { const e = ev.target; if (e.type === 'radio' && e.dataset.k) { const o = load(); o[e.dataset.k] = e.value; saveAll(o); } });
+document.getElementById('temizle').addEventListener('click', () => { if (!confirm('Çeteledeki tüm değerler bu telefondan silinsin mi?')) return; try { localStorage.removeItem(KEY); } catch (e) { } document.querySelectorAll('[data-k]').forEach((e) => { if (e.type === 'radio') e.checked = false; else e.value = ''; }); });
+</script>
+</body>
+</html>

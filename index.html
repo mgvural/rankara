@@ -100,11 +100,15 @@ body.wizwide .wrap, body.wizwide .navbar .inner { max-width: 1320px; }
 .stepnav button.done .n { background: #E3F1E8; color: #1E7A45; }
 .stepnav button[aria-current="true"] .n { background: #fff; color: var(--org); }
 .wizlay { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 20px; align-items: start; }
-.wizlay > .stepnav { flex-direction: column; gap: 4px; position: sticky; top: 12px; max-height: calc(100vh - 130px); overflow-x: hidden; overflow-y: auto; margin: 0; padding: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
+.wizlay > .stepnav { flex-direction: column; gap: 4px; position: sticky; top: var(--wizh, 12px); max-height: calc(100vh - var(--wizh, 0px) - 110px); overflow-x: hidden; overflow-y: auto; margin: 0; padding: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
 .wizlay > .stepnav button { display: flex; gap: 10px; align-items: flex-start; text-align: left; white-space: normal; border: 0; border-radius: 10px; padding: 9px 10px; line-height: 1.3; }
 .wizlay > .stepnav button:not([aria-current="true"]):not(:disabled):hover { background: var(--surface2); }
 .wizlay > .stepnav button[aria-current="true"] { box-shadow: 0 2px 8px rgba(232, 113, 26, .3); }
 .wizmain { min-width: 0; }
+body[data-view="wiz"] .wizhead { position: sticky; top: 0; z-index: 20; background: var(--bg); padding-top: 14px; }
+body[data-view="wiz"] .wrap { padding-top: 0; }
+body[data-view="wiz"] .wizhead .topbar { margin-bottom: 6px; }
+body[data-view="wiz"] .wrap, body[data-view="plist"] .wrap { max-width: min(1680px, 96vw); }
 @media (max-width: 900px) { .wizlay { display: block; } .wizlay > .stepnav { flex-direction: row; position: static; max-height: none; overflow-x: auto; overflow-y: hidden; background: none; border: 0; padding: 2px 2px 10px; margin: 4px 0 6px; } .wizlay > .stepnav button { white-space: nowrap; border: 1.5px solid var(--line); border-radius: 999px; } }
 .pgsub { font-size: 18px; margin: 18px 0 8px; color: var(--muted); }
 @media (min-width: 1000px) { .wizcols { column-count: 2; column-gap: 36px; } .wizcols > * { break-inside: avoid; -webkit-column-break-inside: avoid; } .wizcols > .fld { border-bottom: 1px solid var(--line); } }
@@ -255,7 +259,9 @@ textarea { min-height: 100px; resize: vertical; }
 .camwrap video.mir { transform: scaleX(-1); }
 /* Sporcu listesi */
 .ptab { width: 100%; border-collapse: collapse; font-size: 15px; }
-.ptab th, .ptab td { padding: 9px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.ptab th, .ptab td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; white-space: nowrap; }
+.ptab td.wr { white-space: normal; min-width: 150px; max-width: 280px; line-height: 1.35; }
+.ptab .pill { font-size: 12px; padding: 2px 8px; }
 .ptab th { font-size: 13px; color: var(--muted); font-weight: 700; position: sticky; top: 0; background: var(--surface); }
 .ptab tr.prow { cursor: pointer; } .ptab tr.prow:hover td { background: var(--surface2); } .ptab tr.rk td:first-child b { color: var(--org); }
 .ptab tr.dup td { background: #FDECEA; } .ptab td:first-child { white-space: nowrap; }
@@ -2566,6 +2572,7 @@ function obMsg() {
     '• Bu kod yalnızca polikliniğimizdeki bilgisayarda bulunan anahtarla açılabilir; görüntüsü başkasının eline geçse bile içeriği okunamaz.',
     '• Bilgileriniz yalnızca sağlık değerlendirmeniz amacıyla kullanılır; yazılı izniniz olmadan kulübünüz, antrenörünüz ya da federasyonla paylaşılmaz.', '',
     'Formun doldurulması isteğe bağlıdır. Doldurmamanız muayenenizi etkilemez; bu durumda sorular randevuda yüz yüze sorulur. Formun ilk sayfasında kişisel verilerin işlenmesine ilişkin bilgilendirme ve onay metni yer almaktadır. Formu doldurup oluşan kodu bize göstermeniz, bilgilerinizin bu amaçla işlenmesine onay verdiğiniz anlamına gelir.', '',
+    'Formda ayrıca evde tansiyon ölçümüne ilişkin yönerge ve bir çetele yer almaktadır. Randevunuza kadar tansiyonunuzu bu yönergeye göre ölçüp çeteleye yazmanızı ve randevunuza gelirken getirmenizi rica ederiz.', '',
     'Form tamamlandığında telefonunuzda şifreli bir QR kod oluşur. Randevuya geldiğinizde bu kodu telefonunuzdan hekiminize göstermeniz yeterlidir; kod okutularak dosyanıza eklenir.', '',
     `Form bağlantısı: ${obLink()}`, '',
     'Prof. Dr. Mustafa Gökhan Vural', 'Sanatoryum Spor Kardiyolojisi Polikliniği'].join('\n');
@@ -2735,9 +2742,12 @@ function go(v) { if (S.view === 'cam' && v !== 'cam') stopCam(); S.view = v; win
 function render() {
   const views = { loading: vLoading, nodb: vNoDb, setup: vSetup, lock: vLock, home: vHome, data: vData, grp: vGroup, clinic: vClinic, newp: vNewP, patient: vPatient, wiz: vWiz, trend: vTrend, report: vReport, settings: vSettings, forms: vForms, cam: vCam, plist: vPList, kalp: vKalp };
   document.body.classList.toggle('rkmode', !!(S.cur && ['patient', 'wiz', 'report', 'trend', 'kalp'].includes(S.view) && (S.pts.get(S.cur) || {}).rankara === 'Evet'));
+  document.body.dataset.view = S.view || '';
   $('#app').innerHTML = (views[S.view] || vLoading)(); renderNav();
+  { const wl = document.querySelector('.wizlay'); if (wl && document.querySelector('.wizhead')) document.documentElement.style.setProperty('--wizh', Math.round(wl.getBoundingClientRect().top + window.scrollY) + 'px'); }
   { const cur = document.querySelector('.wizlay > .stepnav [aria-current="true"]'); if (cur) { const nv = cur.parentElement; if (cur.offsetTop < nv.scrollTop + 8 || cur.offsetTop + cur.offsetHeight > nv.scrollTop + nv.clientHeight - 8) nv.scrollTop = Math.max(0, cur.offsetTop - nv.clientHeight / 3); } }
 }
+window.addEventListener('resize', () => { const wl = document.querySelector('.wizlay'); if (wl && document.querySelector('.wizhead')) document.documentElement.style.setProperty('--wizh', Math.round(wl.getBoundingClientRect().top + window.scrollY) + 'px'); });
 function topbar(right = '', sub = 'SPORIUM EKOSİSTEMİ · Spor kardiyolojisi kayıt ve izlem') {
   const noBack = ['home', 'lock', 'setup', 'loading', 'nodb', 'wiz'].includes(S.view);
   return `<div class="topbar"><div class="brand">${noBack ? '' : '<button class="btn backbtn" data-a="back" aria-label="Geri">‹ Geri</button><button class="btn backbtn homebtn" data-a="home" aria-label="Ana ekran"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></button>'}<div class="logo" aria-hidden="true">${LOGO}</div><div><h1 class="wordmark">Sporium<b class="verbadge">v${APP_VER}</b></h1><small>${esc(sub)}</small></div></div><div class="row">${right}</div></div>`;
@@ -2761,7 +2771,7 @@ async function secureExit(force) {
   lock('Güvenli çıkış yapıldı. Sporcu verileri ekrandan ve bellekten silindi.' + (n ? ' Açık formdaki bilgiler kaydedildi.' : ''));
 }
 /* Güncelle: sunucudaki sürümü denetler; yeni sürüm varsa eski önbelleği silip yeni sürümle yeniden açar (kayıtlar etkilenmez) */
-const APP_VER = '8.5';
+const APP_VER = '8.6';
 async function appUpdate() {
   if (S.wiz && !S.wiz.saved) { toast('Önce açık formu kaydedin ya da vazgeçin'); return; }
   if (!navigator.onLine) { toast('Güncelleme için internet bağlantısı gerekir'); return; }
@@ -2827,9 +2837,16 @@ function vPList() {
     ${dups.length ? `<div class="alert bad"><b>Aynı dosya numarası birden fazla kayıtta:</b> ${esc(dups.join(', '))}. Bu kayıtlar listede kırmızı zeminle gösterilir.</div>` : ''}
     <div class="card stack"><div class="chips"><button class="chip sm" data-a="plck" data-v="all" aria-pressed="${pl.ck === 'all'}">Tüm poliklinikler</button>${cks.map((k) => `<button class="chip sm" data-a="plck" data-v="${k}" aria-pressed="${pl.ck === k}">${esc(CL[k].ad)}</button>`).join('')}</div>
       <div class="chips"><button class="chip sm" data-a="plf" data-v="all" aria-pressed="${pl.f === 'all'}">Tümü</button><button class="chip sm" data-a="plf" data-v="gec" aria-pressed="${pl.f === 'gec'}">Kontrolü geçenler (${cnt('gec')})</button><button class="chip sm" data-a="plf" data-v="yak" aria-pressed="${pl.f === 'yak'}">30 gün içinde kontrol (${cnt('yak')})</button><button class="chip sm" data-a="plf" data-v="bek" aria-pressed="${pl.f === 'bek'}">Bekleyen tetkik (${cnt('bek')})</button><button class="chip sm" data-a="plf" data-v="kb" aria-pressed="${pl.f === 'kb'}">Kararı verilmemiş (${cnt('kb')})</button><button class="chip sm" data-a="plf" data-v="rk" aria-pressed="${pl.f === 'rk'}">RANKARA çalışması (${cnt('rk')})</button><button class="chip sm" data-a="plnames" aria-pressed="${pl.names}">Adları göster</button></div></div>
-    <div class="card" style="overflow-x:auto;padding:0"><table class="ptab"><thead><tr><th>Dosya no</th><th>Poliklinik</th><th>Sporcu</th><th>Son kayıt</th><th>Karar</th><th>Sonraki kontrol</th><th>Bekleyen tetkik</th></tr></thead><tbody>
-    ${rows.length ? rows.map((r) => `<tr class="prow ${r.p.rankara === 'Evet' ? 'rk' : ''} ${r.dup ? 'dup' : ''}" data-a="openp" data-v="${r.p.id}" data-c="${r.ck}"><td><b>${esc(r.no)}</b></td><td>${esc(CL[r.ck].ad)}</td><td>${nm(r.p) ? '<b>' + esc(nm(r.p)) + '</b><br>' : ''}${r.p.sex === 'K' ? 'Kadın' : 'Erkek'}, ${ageOf(r.p) ?? '?'} yaş${r.spor ? '<br><span class="small muted">' + esc(r.spor) + '</span>' : ''}</td>
-      <td>${r.lr ? esc(formOf(r.ck, r.lr.f).ad) + '<br><span class="small muted">' + fmtDate(r.lr.d.tarih) + '</span>' : '<span class="muted">Kayıt yok</span>'}</td><td>${esc(r.karar)}</td><td>${r.due ? `<span class="pill ${r.st}">${fmtDate(r.due)}</span>` : '<span class="muted">—</span>'}</td><td>${esc(r.bek.join(', '))}</td></tr>`).join('') : '<tr><td colspan="7" class="muted">Bu seçimde sporcu yok.</td></tr>'}</tbody></table></div></div>`;
+    ${(() => { const showCl = pl.ck === 'all' && cks.length > 1; const kisa = (t) => String(t || '').replace('İlk değerlendirme', 'İlk').replace(' değerlendirme', '');
+      const taniOf = (r) => { const rs = recsOf(r.p, r.ck); const t = [...rs].reverse().find((x) => Array.isArray(x.d.tani) && x.d.tani.length); return t ? t.d.tani.filter((x) => !/^(Yok|Normal|Diğer)$/.test(x)).concat(String(t.d.tanidig || '').trim() ? [t.d.tanidig.trim()] : []) : []; };
+      const uyari = (r) => { let f = []; try { f = flagsOf(r.p, r.ck, r.lr); } catch (e) { f = []; } const R = r.ck === 'spor' ? olcekR(r.p) : []; if (R.some((x) => x.durum === 'bad')) f.push(['bad', 'Ölçek: acil']); else { const n = R.filter((x) => x.durum === 'warn').length; if (n) f.push(['warn', `Ölçek: ${n}`]); } return f; };
+      return `<div class="card" style="overflow-x:auto;padding:0"><table class="ptab"><thead><tr><th>Dosya no</th>${showCl ? '<th>Poliklinik</th>' : ''}<th>Sporcu</th><th>Spor</th><th>Son kayıt</th><th>Kayıt</th><th>Tanı</th><th>Karar</th><th>Uyarı</th><th>Ön anket</th><th>Sonraki kontrol</th><th>Bekleyen tetkik</th></tr></thead><tbody>
+    ${rows.length ? rows.map((r) => { const tn = taniOf(r); const uy = uyari(r); const nrec = recsOf(r.p, r.ck).filter((x) => x.f !== 'gecmis').length;
+      return `<tr class="prow ${r.p.rankara === 'Evet' ? 'rk' : ''} ${r.dup ? 'dup' : ''}" data-a="openp" data-v="${r.p.id}" data-c="${r.ck}"><td><b>${esc(r.no)}</b></td>${showCl ? `<td>${esc(CL[r.ck].ad)}</td>` : ''}<td>${nm(r.p) ? '<b>' + esc(nm(r.p)) + '</b> · ' : ''}${r.p.sex === 'K' ? 'K' : 'E'} · ${ageOf(r.p) ?? '?'}</td><td>${esc(r.spor || '—')}</td>
+      <td>${r.lr ? esc(kisa(formOf(r.ck, r.lr.f).ad)) + ' · ' + fmtDate(r.lr.d.tarih) : '<span class="muted">Kayıt yok</span>'}</td><td style="text-align:center">${nrec || '—'}</td>
+      <td class="wr" title="${esc(tn.join(', '))}">${esc(tn.join(', ')) || '<span class="muted">—</span>'}</td><td class="wr">${esc(r.karar) || '<span class="muted">—</span>'}</td>
+      <td>${uy.length ? uy.map(([lv, t]) => `<span class="pill ${lv === 'bad' ? 'bad' : 'warn'}">${esc(t)}</span>`).join(' ') : '<span class="muted">—</span>'}</td>
+      <td>${r.p.ob ? fmtDate(isoOf(r.p.ob.ts)) : '<span class="muted">—</span>'}</td><td>${r.due ? `<span class="pill ${r.st}">${fmtDate(r.due)}</span>` : '<span class="muted">—</span>'}</td><td class="wr">${esc(r.bek.join(', ')) || '<span class="muted">—</span>'}</td></tr>`; }).join('') : `<tr><td colspan="${showCl ? 12 : 11}" class="muted">Bu seçimde sporcu yok.</td></tr>`}</tbody></table></div></div>`; })()}`;
 }
 async function savePListDOCX() {
   if (!S.dl) { toast('Bu görünümde dosya kaydı kullanılamıyor'); return; } const pl = S.pl || {};
@@ -3109,7 +3126,7 @@ function vWiz() {
     return `<button data-a="wizgo" data-v="${pg[0]}" ${i === pi ? 'aria-current="true"' : ''} class="${i < pi ? 'done' : ''}" ${dis && i > pi ? 'disabled' : ''}><span class="n">${i < pi ? '✓' : i + 1}</span><span>${esc(pageLabel(f, pg))}</span></button>`; }).join('') + `<button data-a="wizgo" data-v="${f.steps.length}" ${ozet ? 'aria-current="true"' : ''} ${gateBefore ? 'disabled' : ''}><span class="n">${pages.length + 1}</span><span>Özet ve rapor</span></button>`;
   const title = ozet ? 'Özet ve rapor' : pageLabel(f, page);
   const nestBar = W.nested ? `<div class="alert ok" style="margin-bottom:10px">Geçmiş ${esc(String(W.rec.d.gtur || 'tetkik').toLocaleLowerCase('tr-TR'))} sonucu giriliyor. Tarihini seçip değerleri girin ve Kaydet’e basın; ana kayda aynı sayfaya dönülür.</div>` : '';
-  const hdr = `${topbar(`<button class="btn" data-a="wizcancel">${W.edit && W.saved ? 'Kapat' : 'Vazgeç'}</button>${W.edit && !ozet ? `<button class="btn pri" data-a="wizsave">${W.saved ? 'Kaydedildi ✓' : 'Kaydet'}</button>` : ''}`, c.ad)}<div id="asv" class="small muted" style="text-align:right;margin:-6px 0 6px">${W.lastJ ? 'Otomatik kaydedildi' : 'Form 3 dakikada bir otomatik kaydedilir'}</div>${W.edit ? '<div class="small muted" style="margin:-4px 0 8px">Kayıt düzenleniyor. Soldaki bölümlerden istediğinize geçin, değeri girin ve Kaydet’e basın.</div>' : ''}<div class="row between"><div class="steplabel">${f.ad} · Bölüm ${pi + 1} / ${nPg} · ${esc(fileNo(p, c.k))}</div></div><div class="progress"><i style="width:${Math.round(100 * (pi + 1) / nPg)}%"></i></div><div class="wizlay"><nav class="stepnav" role="navigation" aria-label="Bölümler">${nav}</nav><div class="wizmain"><h2 style="margin-bottom:12px">${esc(title)}</h2>${nestBar}${alertsHTML(ctx)}`;
+  const hdr = `<div class="wizhead">${topbar(`<button class="btn" data-a="wizcancel">${W.edit && W.saved ? 'Kapat' : 'Vazgeç'}</button>${W.edit && !ozet ? `<button class="btn pri" data-a="wizsave">${W.saved ? 'Kaydedildi ✓' : 'Kaydet'}</button>` : ''}`, c.ad)}<div class="row between" style="align-items:baseline"><div class="steplabel" style="margin:0">${f.ad} · Bölüm ${pi + 1} / ${nPg} · ${esc(fileNo(p, c.k))}</div><div id="asv" class="small muted">${W.lastJ ? 'Otomatik kaydedildi' : 'Form 3 dakikada bir otomatik kaydedilir'}</div></div><div class="progress" style="margin:6px 0 10px"><i style="width:${Math.round(100 * (pi + 1) / nPg)}%"></i></div></div><div class="wizlay"><nav class="stepnav" role="navigation" aria-label="Bölümler">${nav}</nav><div class="wizmain">${W.edit ? '<div class="small muted" style="margin:0 0 6px">Kayıt düzenleniyor. Soldaki bölümlerden istediğinize geçin, değeri girin ve Kaydet’e basın.</div>' : ''}<h2 style="margin-bottom:12px">${esc(title)}</h2>${nestBar}${alertsHTML(ctx)}`;
   const END = '</div></div>';
   if (ozet) return hdr + `<div class="card row between"><span class="muted small">Raporu kontrol edin. Kaydet’e basınca kayıt şifrelenerek saklanır.</span><div class="row"><button class="btn pri big" data-a="wizsave">${W.saved ? 'Kaydedildi ✓' : 'Kaydet'}</button><button class="btn big" data-a="pdf" ${S.dl ? '' : 'hidden'}>PDF rapor</button><button class="btn big" data-a="ozetdocx" ${S.dl ? '' : 'hidden'}>Özet (Word)</button></div></div><div class="sheetwrap" style="margin-top:14px">${reportHTML(p, c.k, W.rec)}</div>` + END;
   const st0 = f.steps[page[0]];

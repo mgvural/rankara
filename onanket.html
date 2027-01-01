@@ -94,6 +94,7 @@ const NEG = 'Yanıtlamak istemiyorum';
 const FAM_HER = ['HKMP', 'DKMP', 'ARVK', 'Uzun QT / Brugada / KPVT', 'Marfan / aortopati'];
 
 /* t: single | multi | yn | likert | num | text ; o: seçenekler ; none: "hiçbiri" seçeneği ; neg: açık "yanıtlamak istemiyorum" düğmesi */
+const TA_BILGI = `<div class="card"><h2 style="margin-top:0">Nasıl ölçeceksiniz?</h2><ul class="tick"><li>İlk gün iki koldan ölçün; sonraki günlerde daha yüksek çıkan koldan ve hep aynı koldan ölçün.</li><li>Her gün sabah (kahvaltıdan ve ilaçtan önce) ve akşam (yatmadan önce), 1–2 dakika arayla iki kez ölçün.</li><li>7 gün sürdürün; randevunuz daha yakınsa en az 3 gün ölçün.</li><li>Ölçümden önce 5 dakika sırtınız dayalı, ayaklarınız yere basar, kolunuz masada ve manşon kalp hizasında oturarak dinlenin.</li></ul><p class="small muted" style="margin:8px 0 0">Doğru pozisyonu gösteren şekil, ayrıntılı yönerge ve ölçümlerinizi yazacağınız çetele aşağıdaki bağlantıdadır. Çeteleyi randevuya gelirken getiriniz.</p>${'<a href="tansiyon.html" target="_blank" rel="noopener" class="btn org" style="display:inline-block;text-decoration:none;margin-top:8px">Ölçüm yönergesi ve çetele</a>'}</div>`;
 const SECTIONS = [
   { id: 'spor', ad: 'Spor öykünüz', ne: 'Ne kadar ve hangi sporu yaptığınızı bilmek, muayene ve EKG/eko sonuçlarını doğru yorumlamamızı sağlar.', q: [
     { t: 'multi', k: 'neden', l: 'Bu randevuyu neden aldınız?', o: ['Kendi isteği / tarama', 'Spora dönüş', 'Kalp hastalığı, spora devam', 'Kulüp taramasında bulgu', '35 yaş üstü, risk faktörlü'], help: 'Spora dönüş: hastalık, ameliyat ya da sakatlık sonrası. Kalp hastalığı, spora devam: bilinen bir kalp hastalığınız var ve spora devam etmek istiyorsunuz. Kulüp taramasında bulgu: kulüp ya da federasyon muayenesinde size bir bulgu söylendi.' },
@@ -189,6 +190,9 @@ const SECTIONS = [
   { id: 'enerji', ad: 'Enerji dengesi', ne: 'Yetersiz enerji alımı sakatlık, sindirim yakınmaları ve hormon dengesindeki değişikliklerle kendini gösterebilir. Bu sorular bu belirtileri taramak için uluslararası kullanılan anketlerden alınmıştır.', when: () => yas() >= 18 && (S.kim.sex === 'E' || (S.kim.sex === 'K' && !['Postmenopoz', 'Cerrahi menopoz'].includes(S.ans.menop))), q: [
     ...OLCEK.Q.leafq.map((q) => ({ ...q, when: (a) => S.kim.sex === 'K' && (!q.when || q.when(a)) })),
     { ...OLCEK.Q.leamq, when: () => S.kim.sex === 'E' }
+  ] },
+  { id: 'tansiyon', ad: 'Evde tansiyon ölçümü', ne: 'Poliklinik randevunuza kadar tansiyonunuzu evde ölçmenizi ve sonuçları çeteleye yazıp gelirken getirmenizi rica ederiz. Birkaç gün boyunca evde yapılan ölçümler değerlendirmeyi daha doğru kılar.', bilgi: TA_BILGI, q: [
+    { t: 'single', k: 'taalet', l: 'Evde kullanabileceğiniz bir tansiyon aletiniz var mı?', o: ['Koldan ölçen alet', 'Bilekten ölçen alet', 'Yok'], help: 'Bilekten ölçen aletler ve akıllı saatler bu ölçüm için kullanılmaz. Koldan ölçen aletiniz yoksa randevuda konuşuruz.' }
   ] },
   { id: 'saat', ad: 'Akıllı saat ve antrenman programı', ne: 'Akıllı saatiniz ya da antrenmanlarınızı kaydettiğiniz bir program varsa, aşağıdaki değerleri oradan bakarak yazın. Bilmediğiniz değeri boş bırakın.', q: [
     { t: 'single', k: 'gccihaz', l: 'Akıllı saat ya da bileklik kullanıyor musunuz?', o: ['Kullanmıyor', 'Garmin', 'Apple Watch', 'Polar', 'Suunto', 'Coros', 'Diğer'] },
@@ -432,7 +436,7 @@ function qHTML(q) {
 }
 function vSec(sec) {
   const p = S.pick[sec.id];
-  const head = `${hdrBar()}${prog()}<div class="steplabel">Bölüm ${SECTIONS.filter(secOn).indexOf(sec) + 1} / ${SECTIONS.filter(secOn).length}</div><h1>${esc(sec.ad)}</h1><div class="card purpose"><p class="small" style="margin:0"><b>Neden soruyoruz?</b> ${esc(sec.ne)}</p></div>${sec.uyari ? `<div class="alert bad">${esc(sec.uyari)}</div>` : ''}`;
+  const head = `${hdrBar()}${prog()}<div class="steplabel">Bölüm ${SECTIONS.filter(secOn).indexOf(sec) + 1} / ${SECTIONS.filter(secOn).length}</div><h1>${esc(sec.ad)}</h1><div class="card purpose"><p class="small" style="margin:0"><b>Neden soruyoruz?</b> ${esc(sec.ne)}</p></div>${sec.uyari ? `<div class="alert bad">${esc(sec.uyari)}</div>` : ''}${sec.bilgi || ''}`;
   if (!p) return `${head}<div class="card"><h2>Bu bölümü şimdi doldurmak ister misiniz?</h2><p class="muted">İstemezseniz bu sorular randevuda yüz yüze sorulur.</p><div class="row"><button class="btn pri" data-a="pick" data-id="${sec.id}" data-v="fill">Dolduracağım</button><button class="btn" data-a="pick" data-id="${sec.id}" data-v="skip">Vizitte konuşalım</button></div></div>`;
   if (p === 'skip') return `${head}<div class="card"><p>Bu bölümü atladınız; sorular randevuda sorulacak.</p><button class="btn sm" data-a="pick" data-id="${sec.id}" data-v="fill">Yine de doldurmak istiyorum</button></div>`;
   return `${head}<p class="small muted">Cevaplamak istemediğiniz soruyu boş bırakabilirsiniz.</p>${visibleQs(sec, S.ans).map(qHTML).join('')}<div class="row" style="margin-top:6px"><button class="btn sm" data-a="pick" data-id="${sec.id}" data-v="skip">Bu bölümü vizitte konuşalım</button></div>`;
@@ -446,12 +450,14 @@ function vReview() {
   ${P.skippedSections.length ? `<div class="card"><h3>Randevuya bıraktığınız bölümler</h3><p class="muted" style="margin:0">${P.skippedSections.map(esc).join(', ')}</p></div>` : ''}
   <div class="card"><p class="small muted" style="margin:0">“Kodu oluştur” dediğinizde cevaplarınız kliniğin anahtarıyla şifrelenir ve bir QR kod oluşur. Bu kod yalnızca kliniğin bilgisayarında açılabilir.</p></div>`;
 }
-const BRING = ['Kimliğiniz ve randevu bilginiz', 'Daha önce yaptırdığınız EKG, kalp ultrasonu (eko), efor testi, Holter, kan tahlili ve görüntüleme sonuçları (varsa CD’leri)', 'Kullandığınız ilaçların kutuları ya da listesi, kullandığınız takviye ürünleri', 'Akıllı saat kullanıyorsanız telefonunuzda: saatle alınmış EKG kayıtları ve sabah dinlenirken yapılmış bir “Health Snapshot” (sağlık anlık görüntüsü) raporu', 'Lisanslı sporcuysanız lisansınız ve kulüp sağlık raporunuz', 'Varsa daha önce size söylenen spor kısıtlamasına ilişkin belge'];
+const BRING = ['Kimliğiniz ve randevu bilginiz', 'Evde ölçtüğünüz tansiyon değerlerinin çetelesi (bu telefonda ya da kâğıtta)', 'Daha önce yaptırdığınız EKG, kalp ultrasonu (eko), efor testi, Holter, kan tahlili ve görüntüleme sonuçları (varsa CD’leri)', 'Kullandığınız ilaçların kutuları ya da listesi, kullandığınız takviye ürünleri', 'Akıllı saat kullanıyorsanız telefonunuzda: saatle alınmış EKG kayıtları ve sabah dinlenirken yapılmış bir “Health Snapshot” (sağlık anlık görüntüsü) raporu', 'Lisanslı sporcuysanız lisansınız ve kulüp sağlık raporunuz', 'Varsa daha önce size söylenen spor kısıtlamasına ilişkin belge'];
+const TA_KART = `<div class="card"><h2 style="margin-top:0">Evde tansiyon ölçümü</h2><p style="margin:0">Randevunuza kadar tansiyonunuzu her gün sabah ve akşam ölçüp çeteleye yazınız; çeteleyi gelirken getiriniz.</p><a href="tansiyon.html" target="_blank" rel="noopener" class="btn org" style="display:inline-block;text-decoration:none;margin-top:8px">Ölçüm yönergesi ve çetele</a></div>`;
 function vBitti() { const Q = qrStore.get();
   return `${hdrBar()}<h1>Kodunuz kaydedildi</h1>
   <div class="alert ok">${Q ? 'Şifreli kodunuz bu telefonda saklandı.' : 'Kod bu telefonda bulunamadı; anketi yeniden doldurun.'}${S.resimOk ? ' Kodun resmi de kaydedildi.' : ''}</div>
   <div class="card"><h2>Randevu günü</h2><ul class="tick"><li>Size gönderilen bağlantıyı yeniden açın; kodunuz ekranda görünür.</li><li>Ya da galerinize kaydettiğiniz kod resmini ya da ekran görüntüsünü açın.</li><li>Kodu hekiminize gösterin; kod okutularak dosyanıza eklenir.</li></ul>
     ${S.resimOk ? '' : '<p class="small muted">Kodun resmini kaydetmediyseniz bağlantıyı yeniden açıp kodun ekran görüntüsünü alabilirsiniz.</p>'}</div>
+  ${TA_KART}
   <div class="card"><h2>Randevuya gelirken yanınızda bulundurun</h2><ul class="tick">${BRING.map((b) => `<li>${esc(b)}</li>`).join('')}</ul></div>
   <div class="card"><p style="margin:0">Bu sayfayı şimdi kapatabilirsiniz.</p></div>
   ${Q ? '<div class="row"><button class="btn" data-a="kodgoster">Kodu yeniden göster</button></div>' : ''}`; }
@@ -466,6 +472,7 @@ function vOut() {
     <div class="row"><button class="btn org" data-a="share">Dosyayı paylaş</button><button class="btn" data-a="dl">Telefona kaydet</button></div>
     <p class="small muted" style="margin-top:12px">Dosya yalnızca kliniğin cihazında açılabilir. Kliniğin dışında kimseye göndermenize gerek yok.</p>
     <p class="small"><a href="#" data-a="copy">Şifreli kodu kopyala</a> (paylaşım menüsü çalışmazsa)</p></details>
+  ${TA_KART}
   <div class="card"><h2>Randevuya gelirken yanınızda bulundurun</h2><ul class="tick">${BRING.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>
     <p class="small muted">Efor testi ya da başka bir tetkik planlanmışsa kıyafet, ayakkabı, yemek ve kafein ile ilgili hazırlık bilgisi randevu verilirken ayrıca söylenir.${CLINIC.hazirlik ? ' ' + esc(CLINIC.hazirlik) : ''}</p></div>
   <div class="card"><h2>Nasıl geleceksiniz?</h2><ul class="tick"><li>Randevu saatinden yaklaşık 15 dakika önce gelin.</li><li>Vizitte sırasıyla görüşme, muayene, EKG ve kalp ultrasonu yapılır; gerekirse ek tetkik planlanır.</li><li>Gerekirse bazı kısa ölçekleri (uyku, ruh hali, beslenme) ekibimiz sizinle yüz yüze uygular.</li>

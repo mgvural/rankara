@@ -1,4 +1,10 @@
 # rankara
+## Sürüm 8.6
+- Ön ankete "Evde tansiyon ölçümü" bölümü: ilk gün iki koldan, sonra yüksek koldan; sabah ve akşam, 1–2 dk arayla iki ölçüm, 7 gün (en az 3). Ayrı sayfa tansiyon.html: doğru pozisyon şekli, yönerge ve telefonda saklanan/yazdırılabilir çetele. Kaynak: ESC 2024 hasta rehberi, ESH 2021 HBPM görüş yazısı (Kutu 8, 15), ACC/AHA 2017.
+- WhatsApp mesajına ve "yanınızda getirin" listesine tansiyon çetelesi eklendi.
+- Kayıt ekranında üst başlık ve soldaki bölüm listesi sabit; sayfa kayarken yerinden oynamıyor. Kayıt ekranı ve sporcu listesi geniş ekranda tüm genişliği kullanıyor.
+- Sporcu listesi tek satırlı, sıkı düzende; yeni sütunlar: spor dalı, kayıt sayısı, tanı, uyarı (hekim uyarısı, yakınma, EK-1, tarama ölçekleri), ön anket tarihi.
+
 ## Sürüm 8.5
 - Kayıt ekranında bölümler solda, numaralı bir liste halinde; bulunulan bölüm turuncu, tamamlananlar yeşil onay işaretiyle görünür. Dar ekranda eskisi gibi üstte kayan satır.
 
