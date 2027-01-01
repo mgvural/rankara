@@ -1,4 +1,9 @@
 # rankara
+## Sürüm 8.3
+- Eski anket sürümleriyle oluşturulmuş QR kodlar da okunuyor: SPORIUM önce güncel anketi, olmazsa anket/ klasöründeki arşiv sürümlerini dener; önizlemede hangi sürümle doldurulduğu yazılır.
+- Sporcunun telefonundaki QR kodun altında doğum yılı, cinsiyet ve doldurulma tarihi görünüyor.
+- KURAL: Her yayında `python3 tools/anket_arsiv.py <sürüm>` çalıştırılır. Araç güncel onanket.html'i (olcek.js gömülü) anket/onanket-<sürüm>.html olarak saklar, anket/liste.json'a ve sw.js önbelleğine ekler.
+
 ## Sürüm 8.2
 - Ön ankete tarama ölçekleri eklendi: son 7 gün sağlık durumu (OSTRC-H2), APSQ; APSQ ≥17 ise GAD-7, PHQ-9, ASSQ, madde kullanımı ve BEDA-Q (SMHAT-1 akışı); alkol kullananlara AUDIT (Türkçe form); 18 yaş üstü kadınlara LEAF-Q, erkeklere LEAM-Q cinsel istek bölümü. Ruh sağlığı bölümü 16 yaş ve üstüne sorulur.
 - Ölçek metinleri, puanlama ve yorum kuralları tek dosyada: olcek.js.

@@ -2456,9 +2456,16 @@ async function obDecryptQR(text) {
   return await obBuild(raw);
 }
 /* QR yalnız ham cevapları taşır; soru metinleri ve döküm, ankette kullanılan aynı sayfa yüklenerek üretilir */
-function obBuild(raw) { return new Promise((res, rej) => { const fr = document.createElement('iframe'); fr.style.cssText = 'position:absolute;left:-9999px;width:10px;height:10px;border:0'; fr.src = 'onanket.html#derle';
+function obBuildAt(url, raw) { return new Promise((res, rej) => { const fr = document.createElement('iframe'); fr.style.cssText = 'position:absolute;left:-9999px;width:10px;height:10px;border:0'; fr.src = url + '#derle';
   const t = setTimeout(() => { fr.remove(); rej(new Error('fmt')); }, 15000);
   fr.onload = async () => { try { const P = await fr.contentWindow.buildFromAsync(raw); clearTimeout(t); fr.remove(); res(JSON.parse(JSON.stringify(P))); } catch (e) { clearTimeout(t); fr.remove(); rej(new Error(e && e.message === 'surum' ? 'surum' : 'fmt')); } }; document.body.appendChild(fr); }); }
+/* Önce güncel anket; kod daha eski bir anket sürümüyle oluşturulmuşsa anket/ klasöründeki arşiv sürümleri sırayla denenir */
+async function obBuild(raw) {
+  try { return await obBuildAt('onanket.html', raw); } catch (e) { if (e.message !== 'surum') throw e; }
+  let L = []; try { L = await (await fetch('anket/liste.json', { cache: 'no-cache' })).json(); } catch (e) { try { L = await (await fetch('anket/liste.json')).json(); } catch (_) { L = []; } }
+  for (const x of Array.isArray(L) ? L : []) { if (!x || !/^onanket-[\w.]+\.html$/.test(x.f)) continue;
+    try { const P = await obBuildAt('anket/' + x.f, raw); P.anketSurum = x.surum; return P; } catch (e) { if (e.message !== 'surum') throw e; } }
+  throw new Error('surum'); }
 function loadJsQR() { if (window.jsQR) return Promise.resolve(); return new Promise((res, rej) => { const e = document.createElement('script'); e.src = './vendor/qr/jsQR.min.js'; e.onload = res; e.onerror = rej; document.head.appendChild(e); }); }
 async function obScan() {
   obBox(`<h3>QR kodu okut</h3><p class="muted small" style="margin:0">Sporcudan telefonundaki kodu kameraya tutmasını isteyin. Ekran parlaklığı yüksek olmalı.</p><video id="obVid" playsinline muted style="width:100%;border-radius:12px;background:#000;transform:scaleX(-1)"></video><div class="small muted" id="obScanSt">Kamera açılıyor…</div><div class="row end"><button class="btn" data-a="obclose">Vazgeç</button></div>`);
@@ -2480,7 +2487,7 @@ function obClean(P) {
   const cap = (x, n) => String(x == null ? '' : x).slice(0, n); const strs = (a, n) => (Array.isArray(a) ? a : []).slice(0, 60).map((x) => cap(x, n));
   const lines = (Array.isArray(P.lines) ? P.lines : []).slice(0, 200).map((x) => ({ s: cap(x && x.s, 80), l: cap(x && x.l, 300), v: cap(x && x.v, 1500) }));
   const a = P.a && typeof P.a === 'object' && !Array.isArray(P.a) ? P.a : {};
-  return { kim: { dosya: no, by, sex }, ts, a, lines, skippedSections: strs(P.skippedSections, 80), skippedQuestions: strs(P.skippedQuestions, 300) };
+  return { kim: { dosya: no, by, sex }, ts, a, lines, skippedSections: strs(P.skippedSections, 80), skippedQuestions: strs(P.skippedQuestions, 300), anketSurum: /^[\d.]{1,8}$/.test(String(P.anketSurum || '')) ? String(P.anketSurum) : '' };
 }
 /* Ön anketteki yanıtlar formun kendi tanımına göre süzülerek kayda ön doldurulur; ölçüm sayılacak alanlar (boy, kilo) doldurulmaz. */
 const OB_NOPRE = new Set(['boy', 'kilo', 'tarih']);
@@ -2508,7 +2515,7 @@ function obPickHTML(err) {
     <div class="row"><button class="btn pri" data-a="obfile">Dosya seç</button></div><div class="small muted">ya da şifreli kodu yapıştırın</div><textarea id="obTxt" placeholder="Şifreli kod" style="min-height:90px"></textarea>
     <div class="row end"><button class="btn" data-a="obclose">Vazgeç</button><button class="btn" data-a="obpaste">Kodu aç</button></div>`;
 }
-const OB_ERR = { fmt: 'Bu bir RANKARA ön anket dosyası değil ya da bozuk.', kid: 'Bu kod bu bilgisayarın anahtarıyla şifrelenmemiş. Sporcu eski ya da başka bir bağlantıyı kullanmış olabilir.', nokey: 'Bu bilgisayarda ön anket anahtarı yok. Ayarlar’dan kontrol edin.', surum: 'Bu kod anketin farklı bir sürümüyle oluşturulmuş. Uygulamayı güncelleyip yeniden okutun.' };
+const OB_ERR = { fmt: 'Bu bir RANKARA ön anket dosyası değil ya da bozuk.', kid: 'Bu kod bu bilgisayarın anahtarıyla şifrelenmemiş. Sporcu eski ya da başka bir bağlantıyı kullanmış olabilir.', nokey: 'Bu bilgisayarda ön anket anahtarı yok. Ayarlar’dan kontrol edin.', surum: 'Bu kod tanınmayan bir anket sürümüyle oluşturulmuş. Uygulamayı güncelleyip yeniden okutun; olmazsa sporcudan anketi yeniden doldurmasını isteyin.' };
 async function obProcess(text) {
   const p = S.pts.get(S.cur); let P;
   try { P = obClean(/^SP2:/.test(String(text).trim()) ? await obDecryptQR(text) : await obDecrypt(obParse(text))); } catch (e) { obBox(obPickHTML(OB_ERR[e && e.message] || 'Dosya açılamadı. Bozulmuş ya da değiştirilmiş olabilir.')); return; }
@@ -2520,7 +2527,7 @@ function obPreviewHTML() {
   const sym = P.a.ek1 && ['s5', 's6', 's7', 's10'].some((k) => P.a.ek1[k] === true); const old = Date.now() - P.ts > 60 * 86400000; const need = noOk && (!byOk || !sexOk);
   return `<h3>Ön anket önizleme</h3>
     <div class="row between"><div><div class="small muted">Ankette yazılan</div><b>${P.kim.dosya ? esc(P.kim.dosya) + ' · ' : ''}${P.kim.by} · ${P.kim.sex === 'K' ? 'Kadın' : 'Erkek'}</b></div><div><div class="small muted">Bu sporcu</div><b>${esc(fileNo(p, c.k))} · ${p.by} · ${p.sex === 'K' ? 'Kadın' : 'Erkek'}</b></div></div>
-    <div class="small muted">Dolduruldu: ${fmtDate(isoOf(P.ts))}</div>
+    <div class="small muted">Dolduruldu: ${fmtDate(isoOf(P.ts))}${P.anketSurum ? ' · anketin ' + esc(P.anketSurum) + ' sürümüyle' : ''}</div>
     ${!noOk ? `<div class="alert bad">Dosya numarası bu sporcuyla eşleşmiyor (${esc(P.kim.dosya)}). Yanlış sporcuya kayıt eklememek için içe aktarılamaz.</div>${other ? `<div class="row"><button class="btn pri" data-a="obgo" data-v="${other.id}">${esc(P.kim.dosya)} numaralı sporcuyu aç</button></div>` : ''}` : ''}
     ${noOk && need ? `<div class="alert warn">${!byOk ? 'Doğum yılı' : ''}${!byOk && !sexOk ? ' ve ' : ''}${!sexOk ? 'cinsiyet' : ''} kayıtla uyuşmuyor. Sporcuya yazım hatası olup olmadığını sorun.</div>` : ''}
     ${old ? '<div class="alert warn">Bu anket 60 günden eski; kayda ön doldurmada kullanılmaz, yalnızca görüntülenir.</div>' : ''}
@@ -2743,7 +2750,7 @@ async function secureExit(force) {
   lock('Güvenli çıkış yapıldı. Sporcu verileri ekrandan ve bellekten silindi.' + (n ? ' Açık formdaki bilgiler kaydedildi.' : ''));
 }
 /* Güncelle: sunucudaki sürümü denetler; yeni sürüm varsa eski önbelleği silip yeni sürümle yeniden açar (kayıtlar etkilenmez) */
-const APP_VER = '8.2';
+const APP_VER = '8.3';
 async function appUpdate() {
   if (S.wiz && !S.wiz.saved) { toast('Önce açık formu kaydedin ya da vazgeçin'); return; }
   if (!navigator.onLine) { toast('Güncelleme için internet bağlantısı gerekir'); return; }

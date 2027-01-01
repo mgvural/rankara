@@ -283,6 +283,7 @@ function qrImg(text) { try { const q = qrcode(0, 'L'); q.addData(text, 'Alphanum
 function qrCard() { const Q = qrStore.get(); if (!Q) return ''; const src = qrImg(Q.q);
   return `<div class="card" style="text-align:center"><h2>Randevuda bu kodu gösterin</h2><p class="small">Hekiminiz dosyanızı açtıktan sonra kodu bilgisayarın kamerasına tutun. Ekran parlaklığını artırın.</p>
     ${src ? `<img src="${src}" alt="Şifreli QR kod" style="width:100%;max-width:420px;image-rendering:pixelated;border:1px solid #ddd;border-radius:12px">` : '<div class="alert bad">Kod çizilemedi; aşağıdaki dosya yolunu kullanın.</div>'}
+    ${Q.by ? `<p style="margin:8px 0 0"><b>Doğum yılı ${esc(Q.by)} · ${Q.sex === 'K' ? 'Kadın' : 'Erkek'}</b><br><span class="small muted">Doldurulma tarihi ${new Date(Q.ts).toLocaleDateString('tr-TR')}</span></p>` : ''}
     <div class="row" style="justify-content:center;margin-top:10px">${src ? `<a class="btn" href="${src}" download="SPORIUM-kod.png">Kodu resim olarak kaydet</a>` : ''}<button class="btn" data-a="qrsil">Kodu sil</button></div>
     <p class="small muted">Sayfayı kapatsanız da kod bu telefonda saklanır; bağlantıyı yeniden açtığınızda görünür. Ekran görüntüsü de alabilirsiniz.</p></div>`; }
 /* QR'a sığması için cevaplar soru sırası ve seçenek sırasıyla kodlanır; çözme yine bu sayfadaki soru tanımlarıyla yapılır */
@@ -510,7 +511,7 @@ document.addEventListener('click', async (e) => {
     case 'mat': { const o = { ...(A[k] && typeof A[k] === 'object' ? A[k] : {}) }; const i = b.dataset.i, n = +v; o[i] = o[i] === n ? undefined : n; A[k] = o; break; }
     case 'lk': { const o = { ...(A[k] && typeof A[k] === 'object' ? A[k] : {}) }; const i = b.dataset.i, n = +v; o[i] = o[i] === n ? undefined : n; A[k] = o; break; }
     case 'make': {
-      try { const P = buildPayload(); const box = await sealFor(KEY, P); const text = JSON.stringify(box); qrStore.set({ q: await makeQR(KEY), ts: Date.now() });
+      try { const P = buildPayload(); const box = await sealFor(KEY, P); const text = JSON.stringify(box); qrStore.set({ q: await makeQR(KEY), ts: Date.now(), by: S.kim.by, sex: S.kim.sex });
         OUT = { payload: P, text, name: `SPORIUM-onanket-${Array.from(crypto.getRandomValues(new Uint8Array(3)), (x) => x.toString(16).padStart(2, '0')).join('')}.json` }; store.clear(); S.cur = 'out'; render();
       } catch (err) { toast('Şifreleme yapılamadı. Tarayıcınızı güncelleyip yeniden deneyin.'); } return; }
     case 'share': { const f = new File([OUT.text], OUT.name, { type: 'application/json' });
