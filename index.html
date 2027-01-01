@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sporium">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#0F2A3A">
+<meta name="theme-color" content="#F4F6F9">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -20,14 +20,14 @@
 @font-face { font-family: "Inter"; src: url(vendor/fonts/inter-latin-wght-normal.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Inter"; src: url(vendor/fonts/inter-latin-ext-wght-normal.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 :root {
-  --bg: #F6F4EF; --surface: #FFFDF9; --surface2: #EFEBE3; --ink: #0F2A3A; --muted: #4A5568; --line: #D9D3C7;
+  --bg: #F4F6F9; --surface: #FFFFFF; --surface2: #EEF2F6; --ink: #0F2A3A; --muted: #4A5568; --line: #DEE3EA; color-scheme: light;
   --pri: #0F2A3A; --pri-ink: #F6F4EF; --acc: #1F7A7A; --ok: #24693F; --warn: #7A4F00; --bad: #A01818;
-  --okbg: #E4F1E8; --warnbg: #FFF3D6; --badbg: #FDE7E5; --shadow: 0 1px 2px rgba(15,42,58,.06), 0 4px 14px rgba(15,42,58,.06);
+  --okbg: #E4F1E8; --warnbg: #FFF3D6; --badbg: #FDE7E5; --shadow: 0 1px 2px rgba(15,42,58,.05), 0 6px 18px rgba(15,42,58,.06);
   --c-genel: #0F2A3A; --c-ph: #6A3FA0; --c-ko: #B0446A; --c-spor: #1F7A7A; --c-kmp: #A0522D; --c-lab: #4A5A8A; --org: #B23A1A; --rk: #FBE3D6; --rkline: #F4A27F;
   --f-body: "Inter", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
   --f-head: "Rubik", "Inter", system-ui, -apple-system, Arial, sans-serif;
 }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+@media (prefers-color-scheme: dark) { :root[data-theme="auto"] {
   --bg: #0F2A3A; --surface: #173A4D; --surface2: #1E4559; --ink: #F6F4EF; --muted: #BFD3DA; --line: #2C4F62;
   --pri: #F4A27F; --pri-ink: #0F2A3A; --acc: #5FB3B3; --ok: #7FD19B; --warn: #F2C14E; --bad: #FF8A80;
   --okbg: #1C3F33; --warnbg: #3D3110; --badbg: #4A1C1A; --shadow: none;
@@ -39,7 +39,7 @@
   --c-genel: #BFD3DA; --c-ph: #B48CE8; --c-ko: #EE86A9; --c-spor: #5FB3B3; --c-kmp: #E59866; --c-lab: #9DB0E0; --org: #F4A27F; --rk: #4A2A1C; --rkline: #B23A1A; color-scheme: dark; }
 html, body { height: 100%; }
 body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 18px; line-height: 1.45; -webkit-tap-highlight-color: transparent; }
-.wrap { max-width: 980px; margin: 0 auto; padding-block: 18px 130px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: min(1280px, 94vw); margin: 0 auto; padding-block: 18px 130px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 h1, h2, h3 { font-family: var(--f-head); text-wrap: balance; margin: 0; }
 h1 { font-size: 26px; } h2 { font-size: 23px; } h3 { font-size: 19px; }
 .muted { color: var(--muted); } .small { font-size: 15px; }
@@ -2771,7 +2771,7 @@ async function secureExit(force) {
   lock('Güvenli çıkış yapıldı. Sporcu verileri ekrandan ve bellekten silindi.' + (n ? ' Açık formdaki bilgiler kaydedildi.' : ''));
 }
 /* Güncelle: sunucudaki sürümü denetler; yeni sürüm varsa eski önbelleği silip yeni sürümle yeniden açar (kayıtlar etkilenmez) */
-const APP_VER = '8.6';
+const APP_VER = '8.7';
 async function appUpdate() {
   if (S.wiz && !S.wiz.saved) { toast('Önce açık formu kaydedin ya da vazgeçin'); return; }
   if (!navigator.onLine) { toast('Güncelleme için internet bağlantısı gerekir'); return; }

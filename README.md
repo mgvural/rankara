@@ -1,4 +1,8 @@
 # rankara
+## Sürüm 8.7
+- Uygulama her zaman açık (beyaz) temada; bilgisayar karanlık moddayken de koyu mavi görünmüyor. Zemin yumuşak kırık beyaz (#F4F6F9), kartlar beyaz.
+- Tüm ekranlar daha geniş (en çok 1280 px; kayıt ekranı ve sporcu listesi 1680 px).
+
 ## Sürüm 8.6
 - Ön ankete "Evde tansiyon ölçümü" bölümü: ilk gün iki koldan, sonra yüksek koldan; sabah ve akşam, 1–2 dk arayla iki ölçüm, 7 gün (en az 3). Ayrı sayfa tansiyon.html: doğru pozisyon şekli, yönerge ve telefonda saklanan/yazdırılabilir çetele. Kaynak: ESC 2024 hasta rehberi, ESH 2021 HBPM görüş yazısı (Kutu 8, 15), ACC/AHA 2017.
 - WhatsApp mesajına ve "yanınızda getirin" listesine tansiyon çetelesi eklendi.
