@@ -396,6 +396,9 @@ const GIY_STEP = (pg) => ({ ad: 'Giyilebilir cihaz verileri', pg, f: [
   num('gcz12', 'Haftalık sürenin 1–2. nabız bölgesindeki oranı', { unit: '%', min: 0, max: 100, start: 70, steps: [1, 10], opt: true, when: GC_ON }),
   num('gcz45', 'Haftalık sürenin 4–5. nabız bölgesindeki oranı', { unit: '%', min: 0, max: 100, start: 15, steps: [1, 10], opt: true, when: GC_ON }),
   num('gcyuk', 'Akut/kronik yük oranı', { min: 0.1, max: 4, start: 1, steps: [0.1, 0.5], dec: 1, opt: true, when: GC_ON }),
+  num('gclt', 'Laktat eşiği nabzı (göğüs kemeriyle)', { unit: '/dk', min: 100, max: 220, start: 160, steps: [1, 5], opt: true, when: GC_ON }),
+  num('gcmaxhr', 'Son 3 ayda görülen en yüksek nabız', { unit: '/dk', min: 120, max: 240, start: 185, steps: [1, 5], opt: true, when: GC_ON }),
+  num('gchazir', 'Antrenmana hazır olma puanı (son 7 gün)', { min: 0, max: 100, start: 60, steps: [1, 10], opt: true, when: GC_ON }),
   num('gcuyku', 'Uyku süresi (son 7 gün ortalaması)', { unit: 'saat', min: 2, max: 14, start: 7, steps: [0.1, 0.5], dec: 1, opt: true, when: GC_ON }),
   single('gcatak', 'Cihazda kaydedilmiş çarpıntı atağı', ['Yok', 'Var'], { when: GC_ON }),
   date('gcatt', 'Atak tarihi', { opt: true, when: GC_AT }),
@@ -406,7 +409,14 @@ const GIY_STEP = (pg) => ({ ad: 'Giyilebilir cihaz verileri', pg, f: [
   multi('gcbel', 'Eşlik eden belirti', ['Çarpıntı hissi', 'Güç kaybı', 'Baş dönmesi', 'Presenkop', 'Göğüs ağrısı', 'Nefes darlığı'], { none: 'Belirti yok', when: GC_AT }),
   single('gctek', 'Tekrarlama', ['Tek atak', 'Farklı antrenmanlarda tekrarladı'], { when: GC_AT }),
   multi('gckay', 'Kayıt kaynağı', ['Göğüs kemeri nabız eğrisi', 'Bilek nabız eğrisi', 'Saatin EKG kaydı'], { when: GC_AT }),
-  single('gcekg', 'Saatin EKG kaydının sonucu', ['Sinüs ritmi', 'Atriyal fibrilasyon', 'Sonuçsuz', 'Yüksek kalp hızı'], { when: (d) => GC_AT(d) && (d.gckay || []).includes('Saatin EKG kaydı') })] });
+  single('gcekg', 'Saatin EKG kaydının sonucu', ['Sinüs ritmi', 'Atriyal fibrilasyon', 'Sonuçsuz', 'Yüksek kalp hızı'], { when: (d) => GC_AT(d) && (d.gckay || []).includes('Saatin EKG kaydı') }),
+  single('stvar', 'Strava', ['Evet', 'Hayır'], { opt: true }),
+  num('st7km', 'Strava: son 7 gün mesafe', { unit: 'km', min: 0, max: 1500, start: 40, steps: [1, 10], opt: true, when: (d) => d.stvar === 'Evet' }),
+  num('st4km', 'Strava: son 4 hafta haftalık ortalama', { unit: 'km', min: 0, max: 1500, start: 40, steps: [1, 10], opt: true, when: (d) => d.stvar === 'Evet' }),
+  calc('stacwr', 'Mesafeye göre akut/kronik oran', (ctx) => { const d = ctx.d; if (!isNum(d.st7km) || !isNum(d.st4km) || d.st4km <= 0) return null; const r = Math.round(100 * d.st7km / d.st4km) / 100; return { v: trn(r), t: 'Son 7 gün / son 4 haftanın haftalık ortalaması' }; }, { when: (d) => d.stvar === 'Evet' }),
+  num('stuzun', 'Strava: son 4 haftadaki en uzun antrenman', { unit: 'km', min: 0, max: 400, start: 15, steps: [0.5, 5], dec: 1, opt: true, when: (d) => d.stvar === 'Evet' }),
+  num('stre', 'Strava: haftalık göreli efor (Relative Effort)', { min: 0, max: 3000, start: 150, steps: [5, 50], opt: true, when: (d) => d.stvar === 'Evet' }),
+  text('stpr', 'En iyi dereceler', { line: true, ph: 'ör. 5 km 24:30, 10 km 51:10', opt: true, when: (d) => d.stvar === 'Evet' })] });
 const C_LOAD = (ctx) => { const L = loadOf(ctx.d); if (L == null) return null; const P = ctx.prev ? loadOf(ctx.prev.d) : null; const ch = P ? Math.round(100 * (L - P) / P) : null; return { v: L + ' AU', t: `Haftada yaklaşık ${trn(Math.round(+ctx.d.gun * +ctx.d.sure / 6) / 10)} saat · ` + (P ? `önceki ${P} AU, değişim ${ch > 0 ? '+' : ''}${ch}%` : 'gün × süre (dk) × zorluk'), l: ch != null && ch >= 50 ? 'warn' : 'ok' }; };
 
 // PH: 4 basamaklı risk, EKO olasılığı, SKK
@@ -2441,7 +2451,7 @@ function obFlat(ck, fk) { const f = formOf(ck, fk); const out = []; if (!f) retu
 function obPrefill(p, fk, rec) {
   const ob = p.ob; if (!ob || ob.used || S.clinic !== 'spor' || !ob.a) return;
   if (Date.now() - ob.ts > 60 * 86400000) return;
-  const A = ob.a; const keys = []; const seen = new Set();
+  const A = { ...ob.a }; if (A.lisansvar && !A.lisvar) A.lisvar = A.lisansvar === 'Lisansım var' ? 'Lisansı var' : A.lisansvar === 'Lisans yok' ? 'Lisans yok' : undefined; const keys = []; const seen = new Set();
   for (const f of obFlat('spor', fk)) {
     if (!f.k || seen.has(f.k) || OB_NOPRE.has(f.k) || !Object.prototype.hasOwnProperty.call(A, f.k) || rec.d[f.k] != null) continue; seen.add(f.k);
     const v = A[f.k]; let ok = null;
@@ -2646,7 +2656,7 @@ async function secureExit(force) {
   lock('Güvenli çıkış yapıldı. Sporcu verileri ekrandan ve bellekten silindi.' + (n ? ' Açık formdaki bilgiler kaydedildi.' : ''));
 }
 /* Güncelle: sunucudaki sürümü denetler; yeni sürüm varsa eski önbelleği silip yeni sürümle yeniden açar (kayıtlar etkilenmez) */
-const APP_VER = '7.5';
+const APP_VER = '7.6';
 async function appUpdate() {
   if (S.wiz && !S.wiz.saved) { toast('Önce açık formu kaydedin ya da vazgeçin'); return; }
   if (!navigator.onLine) { toast('Güncelleme için internet bağlantısı gerekir'); return; }

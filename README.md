@@ -1,4 +1,8 @@
 # rankara
+## Sürüm 7.6
+- Sporcu ön anketi yenilendi: başvuru nedeni (uygulamadaki seçeneklerle aynı), federasyon, çay ve kahve ayrı, kadın sporcuda menopoz ve hormon tedavisi, yeni "Akıllı saat ve Strava" bölümü (dinlenme nabzı, gece HRV ve durumu, VO₂maks tahmini, göğüs kemeriyle laktat eşiği nabzı, son 3 ayda en yüksek nabız, antrenmana hazır olma puanı, uyku, saatin kaydettiği atak; Strava'dan son 7 gün ve son 4 hafta ortalama mesafe, en uzun antrenman, göreli efor, en iyi dereceler). Görünen ad SPORIUM.
+- Uygulamada Giyilebilir cihaz sayfasına aynı alanlar eklendi; Strava mesafelerinden akut/kronik oran hesaplanır (eşik uyarısı yok). Ön anketteki yanıtlar ilk değerlendirme formuna kendiliğinden aktarılır (eski anketlerdeki lisans yanıtı da).
+
 ## Sürüm 7.5
 - EKG ve EKO sonucu seçilmemişse ve patoloji işaretlenmemişse özet ve sporcu raporunda "normal" yazılır; sporcu EKG'si / sporcu kalbi yalnız seçilince.
 - Toplu bakıştaki EKG/EKO sonucu ve ileri tetkik seçimi hatırlatmaları kaldırıldı.

@@ -94,10 +94,12 @@ const FAM_HER = ['HKMP', 'DKMP', 'ARVK', 'Uzun QT / Brugada / KPVT', 'Marfan / a
 /* t: single | multi | yn | likert | num | text ; o: seçenekler ; none: "hiçbiri" seçeneği ; neg: açık "yanıtlamak istemiyorum" düğmesi */
 const SECTIONS = [
   { id: 'spor', ad: 'Spor öykünüz', ne: 'Ne kadar ve hangi sporu yaptığınızı bilmek, muayene ve EKG/eko sonuçlarını doğru yorumlamamızı sağlar.', q: [
+    { t: 'multi', k: 'neden', l: 'Bu randevuyu neden aldınız?', o: ['Kendi isteği / tarama', 'Spora dönüş', 'Kalp hastalığı, spora devam', 'Kulüp taramasında bulgu', '35 yaş üstü, risk faktörlü'], help: 'Spora dönüş: hastalık, ameliyat ya da sakatlık sonrası. Kalp hastalığı, spora devam: bilinen bir kalp hastalığınız var ve spora devam etmek istiyorsunuz. Kulüp taramasında bulgu: kulüp ya da federasyon muayenesinde size bir bulgu söylendi.' },
     { t: 'single', k: 'spor', l: 'Birincil spor dalınız', o: SPORTS },
     { t: 'multi', k: 'spordiger', l: 'Yaptığınız diğer spor dalları', o: SPORTS, none: 'Yok' },
     { t: 'single', k: 'duzey', l: 'Spor düzeyiniz', o: ['Rekreasyonel', 'Amatör yarışmacı', 'Profesyonel / milli'], help: 'Rekreasyonel: sağlık ve keyif için, yarışma amacı olmadan.' },
     { t: 'single', k: 'lisansvar', l: 'Lisansınız var mı?', o: ['Lisans yok', 'Lisansım var', 'Bilmiyorum'] },
+    { t: 'text', k: 'federasyon', l: 'Hangi federasyon?', when: (a) => a.lisansvar === 'Lisansım var' },
     { t: 'num', k: 'yil', l: 'Kaç yıldır düzenli spor yapıyorsunuz?', unit: 'yıl', min: 0, max: 60 },
     { t: 'single', k: 'yaris', l: 'Yarışmalara katılıyor musunuz?', o: ['Yok', 'Ulusal', 'Uluslararası'] },
     { t: 'text', k: 'sonyaris', l: 'En son katıldığınız yarışın adı', when: (a) => a.yaris === 'Ulusal' || a.yaris === 'Uluslararası' },
@@ -149,7 +151,8 @@ const SECTIONS = [
     { t: 'multi', k: 'ilacsin', l: 'Düzenli ya da sık kullandığınız ilaçlar', o: ['Tansiyon ilacı', 'Kolesterol ilacı', 'Astım / alerji ilacı ya da spreyi', 'Dikkat eksikliği (DEHB) ilacı', 'Ağrı kesici / iltihap giderici (reçetesiz dahil)', 'Burun açıcı / grip ilacı', 'Hormon / doğum kontrol', 'Antidepresan / uyku ilacı', 'Kan sulandırıcı', 'Diğer'], none: 'Hiçbiri', neg: true },
     { t: 'text', k: 'ilacnot', l: 'İlaç adlarını bilirseniz yazın (isteğe bağlı)' },
     { t: 'multi', k: 'takviye', l: 'Takviyeler', o: ['Protein', 'Kreatin', 'Vitamin / mineral', 'Kilo verme ürünü', 'Kafein / pre-workout'], none: 'Kullanmıyor', neg: true },
-    { t: 'single', k: 'caf', l: 'Günde kaç fincan kahve ya da çay içiyorsunuz?', o: ['0', '1', '2', '3', '4', '5', '6+'] },
+    { t: 'single', k: 'cay', l: 'Günde kaç bardak çay içiyorsunuz?', o: ['0', '1', '2', '3', '4', '5', '6–9', '10+'] },
+    { t: 'single', k: 'kahve', l: 'Günde kaç fincan kahve içiyorsunuz?', o: ['0', '1', '2', '3', '4', '5', '6+'] },
     { t: 'single', k: 'enerji', l: 'Enerji içeceği', o: ['Hiç', 'Haftada 1–3', 'Hemen her gün'] },
     { t: 'single', k: 'alkol', l: 'Alkol', o: ['Hiç', 'Ayda birkaç kez', 'Haftada 1–2', 'Haftada 3 ve üzeri'], neg: true },
     { t: 'single', k: 'ped', l: 'Performans artırıcı madde (anabolik steroid, büyüme hormonu, uyarıcı gibi) kullandınız mı?', o: ['Hayır', 'Evet'], neg: true,
@@ -166,9 +169,34 @@ const SECTIONS = [
   { id: 'iyilik', ad: 'Uyku ve iyilik hali', ne: 'Son bir haftada nasıl hissettiğinizi bilmek istiyoruz. Bu kısım tanı koymaz.', uyari: 'Kendinizi çok kötü hissediyor ve güvende olmadığınızı düşünüyorsanız randevuyu beklemeyin; 112’yi arayın.', q: [
     { t: 'likert', k: 'well', l: 'Son 7 gün (1 en iyi, 7 en kötü)', items: WELL },
     { t: 'single', k: 'uykus', l: 'Gece ortalama kaç saat uyuyorsunuz?', o: ['<6 saat', '6–7 saat', '7–9 saat', '>9 saat'] },
-    { t: 'single', k: 'destek', l: 'Son zamanlarda zorlandığınız ve biriyle konuşmak isteyeceğiniz bir konu var mı?', o: ['Evet', 'Hayır'], neg: true }
+    { t: 'single', k: 'destek', l: 'Son zamanlarda zorlandığınız ve biriyle konuşmak isteyeceğiniz bir konu var mı?', o: ['Evet', 'Hayır'], neg: true },
+    { t: 'single', k: 'menop', l: 'Menopoz durumunuz', o: ['Premenopoz', 'Perimenopoz', 'Postmenopoz', 'Cerrahi menopoz', 'Bilinmiyor'], when: () => S.kim.sex === 'K', help: 'Premenopoz: adetleriniz düzenli; perimenopoz: adetleriniz düzensizleşti; postmenopoz: 12 aydır adet görmüyorsunuz.' },
+    { t: 'single', k: 'hrt', l: 'Menopoz için hormon tedavisi kullanıyor musunuz?', o: ['Kullanmıyor', 'Kullanıyor'], when: (a) => S.kim.sex === 'K' && ['Perimenopoz', 'Postmenopoz', 'Cerrahi menopoz'].includes(a.menop) }
+  ] },
+  { id: 'saat', ad: 'Akıllı saat ve Strava', ne: 'Saatiniz ya da antrenman uygulamanız varsa, aşağıdaki değerleri oradan bakarak yazın. Bilmediğiniz değeri boş bırakın.', q: [
+    { t: 'single', k: 'gccihaz', l: 'Akıllı saat ya da bileklik kullanıyor musunuz?', o: ['Kullanmıyor', 'Garmin', 'Apple Watch', 'Polar', 'Suunto', 'Coros', 'Diğer'] },
+    { t: 'text', k: 'gcmodel', l: 'Modeli', when: GCON },
+    { t: 'single', k: 'gckaynak', l: 'Antrenmanda nabzı nereden ölçüyorsunuz?', o: ['Bilek', 'Göğüs kemeri', 'Kol bandı'], when: GCON },
+    { t: 'num', k: 'gcrhr', l: 'Dinlenme nabzı (son 7 gün ortalaması)', unit: '/dk', min: 25, max: 120, when: GCON },
+    { t: 'num', k: 'gchrv', l: 'Gece HRV (son 7 gün ortalaması)', unit: 'ms', min: 5, max: 250, when: GCON, help: 'Garmin’de “HRV durumu” ekranında haftalık ortalama olarak görünür.' },
+    { t: 'single', k: 'gchrvd', l: 'HRV durumu', o: ['Dengeli', 'Dengesiz', 'Düşük', 'Zayıf', 'Durum yok'], when: GCON },
+    { t: 'num', k: 'gcvo2', l: 'Saatin VO₂maks tahmini', unit: 'mL/kg/dk', min: 15, max: 90, when: GCON },
+    { t: 'num', k: 'gclt', l: 'Laktat eşiği nabzı', unit: '/dk', min: 100, max: 220, when: (a) => GCON(a) && a.gckaynak === 'Göğüs kemeri', help: 'Garmin’de göğüs kemeriyle ölçülür; “Performans ölçümleri > Laktat eşiği” ekranındadır.' },
+    { t: 'num', k: 'gcmaxhr', l: 'Son 3 ayda antrenmanda gördüğünüz en yüksek nabız', unit: '/dk', min: 120, max: 240, when: GCON },
+    { t: 'num', k: 'gchazir', l: 'Antrenmana hazır olma puanı (son 7 gün ortalaması, 0–100)', unit: '', min: 0, max: 100, when: GCON },
+    { t: 'num', k: 'gcuyku', l: 'Uyku süresi (son 7 gün ortalaması)', unit: 'saat', min: 2, max: 14, dec: true, when: GCON },
+    { t: 'single', k: 'gcatak', l: 'Saatiniz hiç çarpıntı, çok yüksek nabız ya da düzensiz ritim kaydetti mi?', o: ['Yok', 'Var'], when: GCON },
+    { t: 'num', k: 'gcatnb', l: 'O sırada görülen en yüksek nabız', unit: '/dk', min: 100, max: 300, when: (a) => GCON(a) && a.gcatak === 'Var' },
+    { t: 'single', k: 'stvar', l: 'Strava kullanıyor musunuz?', o: ['Evet', 'Hayır'] },
+    { t: 'num', k: 'st7km', l: 'Son 7 günde toplam mesafe', unit: 'km', min: 0, max: 1500, when: STON },
+    { t: 'num', k: 'st4km', l: 'Son 4 haftanın haftalık ortalama mesafesi', unit: 'km', min: 0, max: 1500, when: STON, help: 'Strava’da profilinizdeki haftalık grafikte son 4 haftayı toplayıp 4’e bölün.' },
+    { t: 'num', k: 'stuzun', l: 'Son 4 haftadaki en uzun antrenmanınız', unit: 'km', min: 0, max: 400, dec: true, when: STON },
+    { t: 'num', k: 'stre', l: 'Bu haftanın göreli efor (Relative Effort) toplamı', unit: '', min: 0, max: 3000, when: STON, help: 'Abonelikte görünür; yoksa boş bırakın.' },
+    { t: 'text', k: 'stpr', l: 'En iyi dereceleriniz (ör. 5 km 24:30, 10 km 51:10, yarı maraton 1:55)', when: STON }
   ] }
 ];
+function GCON(a) { return !!a.gccihaz && a.gccihaz !== 'Kullanmıyor'; }
+function STON(a) { return a.stvar === 'Evet'; }
 const SECID = Object.fromEntries(SECTIONS.map((s) => [s.id, s]));
 const FLOW = ['intro', 'kim', ...SECTIONS.map((s) => s.id), 'review', 'out'];
 
@@ -262,7 +290,7 @@ function buildPayload() {
 
 /* ------------------------------ ekranlar ------------------------------ */
 const LOGO = '<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#E8711A"/><path d="M32 51 L14.5 33.5 C8.5 27.5 9.5 17.5 17 14.6 C22.6 12.5 28.4 14.6 32 19.6 C35.6 14.6 41.4 12.5 47 14.6 C54.5 17.5 55.5 27.5 49.5 33.5 Z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="M5 34 H20.5 L24.5 27 L29.5 42.5 L35 18.5 L39.5 34 H59" fill="none" stroke="#E8711A" stroke-width="10" stroke-linejoin="round"/><path d="M5 34 H20.5 L24.5 27 L29.5 42.5 L35 18.5 L39.5 34 H59" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const hdrBar = () => `<div class="top">${LOGO}<div><b>RANKARA · ${esc(CLINIC.pol)}</b><small>${esc(CLINIC.ad)}</small></div></div>`;
+const hdrBar = () => `<div class="top">${LOGO}<div><b>SPORIUM · ${esc(CLINIC.pol)}</b><small>${esc(CLINIC.ad)}</small></div></div>`;
 const prog = () => { const i = FLOW.indexOf(S.cur); return `<div class="bar" aria-hidden="true"><i style="width:${Math.round(100 * i / (FLOW.length - 1))}%"></i></div>`; };
 
 function vIntro() {
@@ -329,7 +357,7 @@ function vReview() {
 }
 function vOut() {
   const P = OUT.payload;
-  const bring = ['Kimliğiniz ve randevu bilginiz', 'Daha önce yaptırdığınız EKG, kalp ultrasonu (eko), efor testi, Holter, kan tahlili ve görüntüleme sonuçları (varsa CD’leri)', 'Kullandığınız ilaçların kutuları ya da listesi, kullandığınız takviye ürünleri', 'Akıllı saat ya da bileklik kullanıyorsanız dinlenme nabzı ve antrenman özetinizin ekran görüntüleri', 'Lisanslı sporcuysanız lisansınız ve kulüp sağlık raporunuz', 'Varsa daha önce size söylenen spor kısıtlamasına ilişkin belge'];
+  const bring = ['Kimliğiniz ve randevu bilginiz', 'Daha önce yaptırdığınız EKG, kalp ultrasonu (eko), efor testi, Holter, kan tahlili ve görüntüleme sonuçları (varsa CD’leri)', 'Kullandığınız ilaçların kutuları ya da listesi, kullandığınız takviye ürünleri', 'Akıllı saat kullanıyorsanız telefonunuzda: saatle alınmış EKG kayıtları ve sabah dinlenirken yapılmış bir “Health Snapshot” (sağlık anlık görüntüsü) raporu', 'Lisanslı sporcuysanız lisansınız ve kulüp sağlık raporunuz', 'Varsa daha önce size söylenen spor kısıtlamasına ilişkin belge'];
   return `${hdrBar()}<h1>Dosyanız hazır</h1>
   <div class="alert ok">Cevaplarınız şifrelendi. Dosya yalnızca kliniğin iPad’inde açılabilir.</div>
   <div class="card"><h2>Dosyayı kliniğe iletin</h2>
@@ -390,10 +418,10 @@ document.addEventListener('click', async (e) => {
     case 'lk': { const o = { ...(A[k] && typeof A[k] === 'object' ? A[k] : {}) }; const i = b.dataset.i, n = +v; o[i] = o[i] === n ? undefined : n; A[k] = o; break; }
     case 'make': {
       try { const P = buildPayload(); const box = await sealFor(KEY, P); const text = JSON.stringify(box);
-        OUT = { payload: P, text, name: `RANKARA-onanket-${Array.from(crypto.getRandomValues(new Uint8Array(3)), (x) => x.toString(16).padStart(2, '0')).join('')}.json` }; store.clear(); S.cur = 'out'; render();
+        OUT = { payload: P, text, name: `SPORIUM-onanket-${Array.from(crypto.getRandomValues(new Uint8Array(3)), (x) => x.toString(16).padStart(2, '0')).join('')}.json` }; store.clear(); S.cur = 'out'; render();
       } catch (err) { toast('Şifreleme yapılamadı. Tarayıcınızı güncelleyip yeniden deneyin.'); } return; }
     case 'share': { const f = new File([OUT.text], OUT.name, { type: 'application/json' });
-      if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: 'RANKARA ön anket' }); } catch (err) { if (!err || err.name !== 'AbortError') toast('Paylaşılamadı; “Telefona kaydet”i deneyin'); } }
+      if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: 'SPORIUM ön anket' }); } catch (err) { if (!err || err.name !== 'AbortError') toast('Paylaşılamadı; “Telefona kaydet”i deneyin'); } }
       else toast('Bu telefon dosya paylaşımını desteklemiyor; “Telefona kaydet”i kullanın');
       return; }
     case 'dl': { const bl = new Blob([OUT.text], { type: 'application/json' }); const u = URL.createObjectURL(bl); const an = document.createElement('a'); an.href = u; an.download = OUT.name; document.body.appendChild(an); an.click(); setTimeout(() => { URL.revokeObjectURL(u); an.remove(); }, 4000); toast('Dosya kaydedildi'); return; }
