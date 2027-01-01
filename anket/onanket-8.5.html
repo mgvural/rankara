@@ -1,0 +1,798 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#E8711A">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Spor Kardiyolojisi Ön Değerlendirme Anketi</title>
+<style>
+:root { --bg:#F2F5F8; --surface:#fff; --surface2:#E9EFF5; --ink:#13263A; --muted:#5A6D80; --line:#D3DDE7; --pri:#1F4E79; --org:#E8711A; --ok:#1E8E4F; --okbg:#E3F3EA; --warn:#B86E00; --warnbg:#FFF1DA; --bad:#C0392B; --badbg:#FBE6E3; --rk:#FFE6CF; }
+* { box-sizing: border-box; }
+html, body { margin:0; }
+body { background:var(--bg); color:var(--ink); font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif; font-size:18px; line-height:1.45; -webkit-tap-highlight-color:transparent; }
+.wrap { max-width:720px; margin:0 auto; padding:16px 16px 120px; }
+.top { display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+.top svg { width:44px; height:44px; flex:none; }
+.top b { display:block; font-size:17px; letter-spacing:.02em; }
+.top small { color:var(--muted); font-size:14px; }
+h1 { font-size:24px; margin:4px 0 10px; line-height:1.25; }
+h2 { font-size:21px; margin:0 0 8px; line-height:1.25; }
+h3 { font-size:18px; margin:0 0 6px; }
+p { margin:0 0 10px; }
+.muted { color:var(--muted); } .small { font-size:15px; }
+.card { background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:16px; margin-bottom:14px; box-shadow:0 1px 2px rgba(19,38,58,.06); }
+.card.purpose { border-left:6px solid var(--org); }
+.bar { height:8px; background:var(--surface2); border-radius:8px; overflow:hidden; margin:0 0 14px; }
+.bar i { display:block; height:100%; background:var(--org); transition:width .25s; }
+.steplabel { font-size:14px; color:var(--muted); margin-bottom:6px; }
+.q { margin:0 0 20px; }
+.ql { font-weight:600; margin:0 0 8px; }
+.help { color:var(--muted); font-size:15px; margin:-4px 0 8px; }
+.chips { display:flex; flex-wrap:wrap; gap:8px; }
+.chip { min-height:52px; padding:8px 16px; border-radius:14px; border:2px solid var(--line); background:var(--surface); font:inherit; font-weight:600; font-size:17px; color:var(--ink); cursor:pointer; text-align:center; }
+.chip[aria-pressed="true"] { background:var(--pri); border-color:var(--pri); color:#fff; }
+.chip.atla { font-weight:500; color:var(--muted); border-style:dashed; }
+.chip.atla[aria-pressed="true"] { background:var(--surface2); color:var(--ink); border-color:var(--muted); }
+.yn { display:grid; gap:10px; }
+.yn .it { border:1px solid var(--line); border-radius:12px; padding:10px 12px; }
+.yn .it .t { margin:0 0 8px; }
+.lk { display:grid; gap:12px; }
+.lk .it .t { margin:0 0 4px; font-weight:600; }
+.lk .ends { display:flex; justify-content:space-between; font-size:13px; color:var(--muted); margin-top:3px; }
+.lk .row7 { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; }
+.lk .row7 .chip { min-width:0; padding:6px 0; min-height:48px; }
+input[type=text], input[type=number], select, textarea { width:100%; font:inherit; font-size:18px; padding:12px 14px; border:2px solid var(--line); border-radius:12px; background:var(--surface); color:var(--ink); }
+textarea { min-height:84px; resize:vertical; }
+.num { display:flex; align-items:center; gap:10px; } .num input { max-width:160px; }
+.btn { min-height:56px; padding:0 22px; border-radius:14px; border:2px solid var(--line); background:var(--surface); font:inherit; font-weight:700; font-size:18px; color:var(--ink); cursor:pointer; }
+.btn.pri { background:var(--pri); border-color:var(--pri); color:#fff; }
+.btn.org { background:var(--org); border-color:var(--org); color:#fff; }
+.btn.sm { min-height:44px; font-size:16px; padding:0 14px; }
+.btn:disabled { opacity:.4; cursor:default; }
+.nav { position:fixed; left:0; right:0; bottom:0; background:rgba(255,255,255,.96); border-top:1px solid var(--line); padding:10px 16px calc(10px + env(safe-area-inset-bottom)); }
+.nav .in { max-width:720px; margin:0 auto; display:flex; gap:10px; justify-content:space-between; }
+.nav .btn { flex:1; }
+.alert { border-radius:12px; padding:12px 14px; margin:0 0 14px; font-size:16px; }
+.alert.warn { background:var(--warnbg); color:#6B4100; } .alert.bad { background:var(--badbg); color:#7A1F14; } .alert.ok { background:var(--okbg); color:#14502D; }
+.check { display:flex; gap:12px; align-items:flex-start; padding:10px 0; }
+.check input { width:28px; height:28px; flex:none; margin-top:2px; accent-color:var(--pri); }
+ul.tick { margin:0 0 10px; padding-left:22px; } ul.tick li { margin-bottom:6px; }
+dl { margin:0; } dt { font-weight:600; font-size:15px; color:var(--muted); margin-top:8px; } dd { margin:0 0 2px; }
+.sec { border-top:1px solid var(--line); padding-top:10px; margin-top:12px; }
+.code { font-family:ui-monospace,Menlo,monospace; font-size:13px; word-break:break-all; background:var(--surface2); border-radius:10px; padding:10px; max-height:110px; overflow:auto; }
+.row { display:flex; gap:10px; flex-wrap:wrap; }
+@media print { .nav, .top { display:none; } body { background:#fff; } }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="nav" id="nav" hidden><div class="in" id="navin"></div></div>
+<script src="../vendor/qr/qrcode.min.js"></script>
+<script>
+/* =====================================================================
+   SPORIUM tarama ölçekleri: soru metinleri, puanlama ve yorum kuralları.
+   Tek kaynak: ön anket (onanket.html), hekim ekranı (index.html) ve Word formu bu dosyayı kullanır.
+   Kaynaklar:
+   - SMHAT-1 (IOC Sport Mental Health Assessment Tool 1; Gouttebarge ve ark., Br J Sports Med 2021):
+     APSQ, GAD-7, PHQ-9, ASSQ (uyku güçlüğü puanı), madde kullanımı, BEDA-Q ve eşikleri.
+   - GAD-7 Türkçe madde metinleri: Konkan ve ark., Nöropsikiyatri Arşivi 2013 (YAB-7), Tablo 1.
+   - AUDIT: hekimin kullandığı Türkçe "Alkol Kullanım Bozukluklarını Tanıma Testi" formu, olduğu gibi.
+   - LEAF-Q: Melin ve ark., Br J Sports Med 2014; form ve puanlama anahtarı (Supplemental Digital Content 1–2, 30.10.2013).
+   - LEAM-Q: Lundy ve ark., Nutrients 2022; Supplementary File S2 (son form ve puanlama anahtarı).
+   - OSTRC-H2: Clarsen ve ark., Br J Sports Med 2020 (şiddet puanı A=0, B=8, C=17, D=25; kapı bekçisi mantığı).
+   - Seans-RPE: Haddad ve ark., Front Neurosci 2017 (Foster CR-10; yük = RPE × süre).
+   Türkçe metinler APSQ, PHQ-9, ASSQ, madde kullanımı, BEDA-Q, LEAF-Q, LEAM-Q ve OSTRC-H2 için kliniğin
+   kendi çevirisidir; geçerliği sınanmış Türkçe sürüm değildir.
+   ===================================================================== */
+(function (G) {
+  'use strict';
+  const SIK4 = ['Hiç', 'Birkaç gün', 'Günlerin yarısından fazlası', 'Hemen her gün'];
+  const APSQ_O = ['Hiçbir zaman', 'Arada bir', 'Bazen', 'Çoğu zaman', 'Her zaman'];
+  const BEDA_O = ['Her zaman', 'Genellikle', 'Sık sık', 'Bazen', 'Nadiren', 'Hiçbir zaman'];
+  const EH = ['Evet', 'Hayır'];
+
+  /* ---------------- soru tanımları (ön anket biçimi) ---------------- */
+  const Q = {
+    apsq: { t: 'mat', k: 'apsq', l: 'Aşağıdaki ifadeler son 30 gün içinde nasıl hissettiğinizle ilgilidir. Her ifade için size en uygun cevabı seçin.', o: APSQ_O, items: [
+      ['a1', 'Takım arkadaşlarımla bir arada olmakta zorlandım'],
+      ['a2', 'Yapmam gerekenleri yapmakta zorlandım'],
+      ['a3', 'İsteğim (motivasyonum) azaldı'],
+      ['a4', 'Sinirli, öfkeli ya da saldırgan oldum'],
+      ['a5', 'Sakatlanma ya da performansımla ilgili endişelerimi durduramadım'],
+      ['a6', 'Antrenmanlar bana daha stresli geldi'],
+      ['a7', 'Takıma ya da kadroya seçilme baskısıyla baş etmekte zorlandım'],
+      ['a8', 'Spor hayatım bittikten sonraki yaşamım için endişelendim'],
+      ['a9', 'Rahatlamak için alkole ya da başka maddelere ihtiyaç duydum'],
+      ['a10', 'Spor dışında alışılmadık riskler aldım']] },
+    gad7: { t: 'mat', k: 'gad7', l: 'Son 2 hafta içinde aşağıdaki sorunlar sizi ne sıklıkla rahatsız etti?', o: SIK4, items: [
+      ['g1', 'Sinirli, kaygılı ya da endişeli hissetme'],
+      ['g2', 'Endişelerinizi kontrol edememe ya da durduramama'],
+      ['g3', 'Farklı konularda çok fazla endişelenme'],
+      ['g4', 'Gevşeyip rahatlayamama'],
+      ['g5', 'Yerinizde duramayacak kadar kıpır kıpır, huzursuz olma'],
+      ['g6', 'Çabuk sinirlenme, kızma ya da huzursuz olma'],
+      ['g7', 'Çok kötü bir şey olacak diye korkma']] },
+    phq9: { t: 'mat', k: 'phq9', l: 'Son 2 hafta içinde aşağıdaki sorunlar sizi ne sıklıkla rahatsız etti?', o: SIK4, items: [
+      ['p1', 'Bir şeyler yapmaya karşı ilgi ya da zevk duymama'],
+      ['p2', 'Kendini çökkün, moralsiz ya da umutsuz hissetme'],
+      ['p3', 'Uykuya dalmada ya da uykuyu sürdürmede güçlük ya da çok fazla uyuma'],
+      ['p4', 'Kendini yorgun hissetme ya da enerjinin az olması'],
+      ['p5', 'İştahsızlık ya da aşırı yeme'],
+      ['p6', 'Kendini kötü hissetme; başarısız olduğunu ya da kendini veya aileni hayal kırıklığına uğrattığını düşünme'],
+      ['p7', 'Gazete okumak ya da televizyon izlemek gibi işlere dikkatini vermekte güçlük'],
+      ['p8', 'Başkalarının fark edebileceği kadar yavaş hareket etme ya da konuşma; ya da tersine, her zamankinden çok daha fazla hareket edecek kadar kıpır kıpır ve huzursuz olma'],
+      ['p9', 'Ölmüş olmanın daha iyi olacağını düşünme ya da kendine bir şekilde zarar verme düşünceleri']],
+      uyari: (v) => (v && v.p9 != null && v.p9 >= 1 ? 'Son madde için verdiğiniz cevap önemlidir. Bu düşünceler şu anda da varsa randevuyu beklemeyin; 112’yi arayın ya da en yakın acil servise başvurun.' : '') },
+    assq: [
+      { t: 'single', k: 'as1', l: 'Son dönemde gece gerçekte kaç saat uyudunuz? (Yatakta geçirdiğiniz süreden farklı olabilir.)', o: ['5–6 saat', '6–7 saat', '7–8 saat', '8–9 saat', '9 saatten fazla'] },
+      { t: 'single', k: 'as2', l: 'Uykunuzun kalitesinden ne kadar memnunsunuz?', o: ['Çok memnunum', 'Biraz memnunum', 'Ne memnunum ne memnun değilim', 'Biraz memnun değilim', 'Hiç memnun değilim'] },
+      { t: 'single', k: 'as3', l: 'Son dönemde her gece uykuya dalmanız genellikle ne kadar sürdü?', o: ['15 dakika ya da daha kısa', '16–30 dakika', '31–60 dakika', '60 dakikadan uzun'] },
+      { t: 'single', k: 'as4', l: 'Uykunuzu sürdürmekte ne sıklıkla güçlük çekiyorsunuz?', o: ['Hiç', 'Haftada bir-iki kez', 'Haftada üç-dört kez', 'Haftada beş-yedi gün'] },
+      { t: 'single', k: 'as5', l: 'Son dönemde uyumak için ne sıklıkla ilaç aldınız (reçeteli ya da reçetesiz)?', o: ['Hiç', 'Haftada bir-iki kez', 'Haftada üç-dört kez', 'Haftada beş-yedi kez'] }],
+    madde: { t: 'mat', k: 'madde', l: 'Aşağıdaki sorular son 3 ayda madde kullanımınızla ilgilidir. Kafein ya da nikotin gibi yasal maddeleri, yasa dışı maddeleri (yasal olduğu ülkelerde de esrar dahil) ve reçete edildiğinden farklı biçimde (daha yüksek dozda, ezerek, koklayarak ya da enjekte ederek) kullanılan ilaçları düşünün. Alkolü dahil etmeyin.', o: EH, neg: true, items: [
+      ['m1', 'Son 3 ayda madde kullanımını azaltmanız ya da bırakmanız gerektiğini düşündünüz mü?'],
+      ['m2', 'Son 3 ayda biri, madde kullanımını azaltmanızı ya da bırakmanızı söyleyerek canınızı sıktı mı?'],
+      ['m3', 'Son 3 ayda madde kullanma miktarınız nedeniyle kendinizi suçlu ya da kötü hissettiniz mi?'],
+      ['m4', 'Son 3 ayda madde kullanma isteğiyle uyandığınız oldu mu?']] },
+    maddeler: { t: 'multi', k: 'maddeler', l: 'Son 3 ayda aşağıdaki madde ya da maddelerden hangisi hayatınızda endişeye ya da soruna yol açtı? (Stres, moral bozukluğu, uykusuzluk, maddi sıkıntı, ilişki sorunları, aşırı kullanım, yoksunluk, kavga, işe ya da okula gidememe, tıbbi sorunlar gibi.)', none: 'Hiçbiri', neg: true,
+      o: ['Esrar (marihuana)', 'Esrar yağı', 'Esrarlı yiyecekler', 'Sentetik kannabinoid (bonzai, K2, Spice)', 'Ekstazi (MDMA) ya da GHB', 'Kafein', 'Nikotin', 'Kokain', 'Metamfetamin', 'Metilfenidat (DEHB ilacı)', 'Amfetamin (DEHB ilacı)', 'Ketamin ya da PCP', 'Halüsinojen (LSD, mantar)', 'Uçucu madde (tiner, bali)', 'Eroin ya da afyon', 'Opioid ağrı kesici', 'Sentetik katinon', 'Diğer'] },
+    beda: [
+      { t: 'mat', k: 'beda', l: 'Aşağıdaki ifadeler beslenme alışkanlıklarınız, yemek, kilonuz ve vücudunuzla ilgili düşüncelerinizle ilgilidir. Son 2 hafta içinde her ifade sizin için ne kadar geçerliydi?', o: BEDA_O, items: [
+        ['b1', 'Fazla yedikten sonra kendimi aşırı suçlu hissederim'],
+        ['b2', 'Daha zayıf olma isteği aklımı meşgul eder'],
+        ['b3', 'Karnımın çok büyük olduğunu düşünürüm'],
+        ['b4', 'Vücudumun şeklinden memnunum'],
+        ['b5', 'Ailem benden her konuda mükemmel olmamı bekledi'],
+        ['b6', 'Çocukken anne babamı ve öğretmenlerimi hayal kırıklığına uğratmamak için çok uğraşırdım']] },
+      { t: 'single', k: 'b7', l: 'Şu anda kilo vermeye çalışıyor musunuz?', o: EH },
+      { t: 'single', k: 'b8', l: 'Daha önce kilo vermeye çalıştınız mı?', o: EH },
+      { t: 'single', k: 'b9', l: 'Kaç kez kilo vermeye çalıştınız?', o: ['1–2 kez', '3–5 kez', '5 kezden fazla'], when: (a) => a.b8 === 'Evet' }],
+    audit: [
+      { t: 'single', k: 'au1', l: '1. Alkollü içecekleri ne sıklıkta kullanırsınız?', o: ['Hiçbir zaman', 'Ayda bir veya daha az', 'Haftada bir veya daha az', 'Haftada 2-4 kez', 'Haftada 5 kez veya daha fazla'] },
+      { t: 'single', k: 'au2', l: '2. Alkol aldığınız zaman günde kaç standart içki içersiniz?', o: ['1', '2', '3-4', '5-6', '7 ve daha fazla'] },
+      { t: 'single', k: 'au3', l: '3. Bir seferde 6 veya daha fazla standart içki içme sıklığınız?', o: ['Hiç bir zaman', 'Ayda bir kezden az', 'Her ay', 'Her hafta', 'Her gün veya yaklaşık her gün'] },
+      { t: 'single', k: 'au4', l: '4. Geçtiğimiz yıl içinde kaç kez içmeye başladıktan sonra alkol alımını durduramadınız?', o: ['Hiç bir zaman', 'Ayda bir kezden az', 'Her ay', 'Her hafta', 'Her gün veya yaklaşık her gün'] },
+      { t: 'single', k: 'au5', l: '5. Geçen yıl içinde alkollü içki içmeniz nedeniyle normalde sizden bekleneni yapmakta kaç kez başarısız oldunuz?', o: ['Hiç bir zaman', 'Ayda bir kezden az', 'Her ay', 'Her hafta', 'Hergün veya yaklaşık hergün'] },
+      { t: 'single', k: 'au6', l: '6. Geçen yıl fazla alkollü içki içtiğiniz bir gecenin sabahında kendinize gelebilmek için alkollü bir içki almanız kaç kez gerekti?', o: ['Hiç bir zaman', 'Ayda bir kezden az', 'Her ay', 'Her hafta', 'Hergün veya yaklaşık hergün'] },
+      { t: 'single', k: 'au7', l: '7. Geçen yıl kaç kez alkollü bir içki içtikten sonra suçluluk veya pişmanlık duyduğunuz oldu?', o: ['Hiç bir zaman', 'Ayda bir kezden az', 'Her ay', 'Her hafta', 'Hergün veya yaklaşık hergün'] },
+      { t: 'single', k: 'au8', l: '8. Geçen yıl içinde ne sıklıkta alkollü içki içtiğiniz için ertesi sabah bir önceki gece olanları hatırlayamadınız?', o: ['Hiç bir zaman', 'Ayda bir kezden az', 'Her ay', 'Her hafta', 'Hergün veya yaklaşık hergün'] },
+      { t: 'single', k: 'au9', l: '9. Siz veya bir başkası sizin alkol almanız yüzünden yaralandı mı?', o: ['Hayır', 'Evet, fakat geçen yıl değil', 'Evet, geçen yıl içinde'] },
+      { t: 'single', k: 'au10', l: '10. Bir arkadaşınız, bir doktor veya başka bir sağlık çalışanı size alkol almayı kesmenizi önerdi mi?', o: ['Hayır', 'Evet, fakat geçen yıl değil', 'Evet, geçen yıl içinde'] }],
+    leafq: [
+      { t: 'single', k: 'lq1a', l: 'Son bir yılda sakatlık nedeniyle antrenmana ya da yarışmalara ara verdiğiniz oldu mu?', o: ['Hayır, hiç', 'Evet, bir-iki kez', 'Evet, üç-dört kez', 'Evet, beş kez ya da daha fazla'] },
+      { t: 'single', k: 'lq1a1', l: 'Son bir yılda sakatlık nedeniyle toplam kaç gün antrenmana ya da yarışmaya katılamadınız?', o: ['1–7 gün', '8–14 gün', '15–21 gün', '22 gün ya da daha fazla'], when: (a) => !!a.lq1a && a.lq1a !== 'Hayır, hiç' },
+      { t: 'text', k: 'lq1a2', l: 'Son bir yılda ne tür sakatlıklar geçirdiniz?', when: (a) => !!a.lq1a && a.lq1a !== 'Hayır, hiç' },
+      { t: 'single', k: 'lq2a', l: 'Adet döneminiz dışında da karnınızda gaz ya da şişkinlik hissediyor musunuz?', o: ['Evet, günde birkaç kez', 'Evet, haftada birkaç kez', 'Evet, haftada bir-iki kez ya da daha seyrek', 'Nadiren ya da hiç'] },
+      { t: 'single', k: 'lq2b', l: 'Adetinizle ilişkilendirilemeyen kramp ya da karın ağrınız oluyor mu?', o: ['Evet, günde birkaç kez', 'Evet, haftada birkaç kez', 'Evet, haftada bir-iki kez ya da daha seyrek', 'Nadiren ya da hiç'] },
+      { t: 'single', k: 'lq2c', l: 'Ortalama ne sıklıkla büyük abdest yapıyorsunuz?', o: ['Günde birkaç kez', 'Günde bir kez', 'İki günde bir', 'Haftada iki kez', 'Haftada bir ya da daha seyrek'] },
+      { t: 'single', k: 'lq2d', l: 'Dışkınızı genellikle nasıl tanımlarsınız?', o: ['Normal (yumuşak)', 'İshal gibi (sulu)', 'Sert ve kuru'] },
+      { t: 'single', k: 'lq31a', l: 'Doğum kontrol hapı kullanıyor musunuz?', o: EH },
+      { t: 'single', k: 'lq31a1', l: 'Doğum kontrol hapını neden kullanıyorsunuz?', o: ['Doğum kontrolü için', 'Adet ağrılarını azaltmak için', 'Kanamayı azaltmak için', 'Adet döngüsünü yarışmalara göre ayarlamak için', 'Kullanmazsam adetim kesiliyor', 'Diğer'], when: (a) => a.lq31a === 'Evet' },
+      { t: 'single', k: 'lq31a2', l: 'Daha önce doğum kontrol hapı kullandınız mı?', o: EH, when: (a) => a.lq31a === 'Hayır' },
+      { t: 'text', k: 'lq31a21', l: 'Ne zaman ve ne kadar süreyle kullandınız?', when: (a) => a.lq31a === 'Hayır' && a.lq31a2 === 'Evet' },
+      { t: 'single', k: 'lq31b', l: 'Başka bir hormonlu doğum kontrol yöntemi (hormonlu implant ya da spiral gibi) kullanıyor musunuz?', o: EH },
+      { t: 'single', k: 'lq31b1', l: 'Hangisi?', o: ['Hormon bandı', 'Hormonlu halka', 'Hormonlu spiral', 'Hormonlu implant', 'Diğer'], when: (a) => a.lq31b === 'Evet' },
+      { t: 'single', k: 'lq32a', l: 'İlk adetinizi kaç yaşında gördünüz?', o: ['11 yaş ya da daha küçük', '12–14 yaş', '15 yaş ya da daha büyük', 'Hatırlamıyorum', 'Hiç adet görmedim'], help: '“Hiç adet görmedim” cevabını verdiyseniz bu bölümde başka soru yoktur.' },
+      { t: 'single', k: 'lq32b', l: 'İlk adetiniz kendiliğinden mi geldi?', o: ['Evet', 'Hayır', 'Hatırlamıyorum'], when: LQ_MENS },
+      { t: 'single', k: 'lq32b1', l: 'Adet döngünüzü başlatmak için hangi yöntem kullanıldı?', o: ['Hormon tedavisi', 'Kilo alma', 'Egzersizi azaltma', 'Diğer'], when: (a) => LQ_MENS(a) && a.lq32b === 'Hayır' },
+      { t: 'single', k: 'lq32c', l: 'Adetleriniz normal mi?', o: ['Evet', 'Hayır', 'Bilmiyorum'], when: LQ_MENS },
+      { t: 'single', k: 'lq32c1', l: 'Son adetiniz ne zamandı?', o: ['0–4 hafta önce', '1–2 ay önce', '3–4 ay önce', '5 ay ya da daha önce'], when: (a) => LQ_MENS(a) && a.lq32c === 'Evet' },
+      { t: 'single', k: 'lq32c2', l: 'Adetleriniz düzenli mi (28–34 günde bir)?', o: ['Evet, çoğunlukla', 'Hayır, çoğunlukla değil'], when: (a) => LQ_MENS(a) && a.lq32c === 'Evet' },
+      { t: 'single', k: 'lq32c3', l: 'Kanamanız genellikle kaç gün sürüyor?', o: ['1–2 gün', '3–4 gün', '5–6 gün', '7–8 gün', '9 gün ya da daha fazla'], when: (a) => LQ_MENS(a) && a.lq32c === 'Evet' },
+      { t: 'single', k: 'lq32c4', l: 'Hiç aşırı adet kanaması sorununuz oldu mu?', o: EH, when: (a) => LQ_MENS(a) && a.lq32c === 'Evet' },
+      { t: 'single', k: 'lq32c5', l: 'Son bir yılda kaç kez adet gördünüz?', o: ['12 ya da daha fazla', '9–11', '6–8', '3–5', '0–2'], when: (a) => LQ_MENS(a) && a.lq32c === 'Evet' },
+      { t: 'single', k: 'lq32c6', l: 'Son adetiniz ne zamandı?', o: ['2–3 ay önce', '4–5 ay önce', '6 ay ya da daha önce', 'Hamileyim, bu nedenle adet görmüyorum'], when: (a) => LQ_MENS(a) && (a.lq32c === 'Hayır' || a.lq32c === 'Bilmiyorum') },
+      { t: 'single', k: 'lq32d', l: 'Hamilelik dışında adetleriniz hiç art arda 3 ay ya da daha uzun süre kesildi mi?', o: ['Hayır, hiç', 'Evet, daha önce oldu', 'Evet, şu anda öyle'], when: LQ_MENS },
+      { t: 'single', k: 'lq32e', l: 'Antrenmanınızın yoğunluğunu, sıklığını ya da süresini artırdığınızda adetlerinizin değiştiğini fark ediyor musunuz?', o: EH, when: LQ_MENS },
+      { t: 'multi', k: 'lq32e1', l: 'Nasıl değişiyor? (Birden fazla seçebilirsiniz.)', o: ['Daha az kanıyorum', 'Daha az gün kanıyorum', 'Adetim kesiliyor', 'Daha çok kanıyorum', 'Daha çok gün kanıyorum'], when: (a) => LQ_MENS(a) && a.lq32e === 'Evet' }],
+    leamq: { t: 'mat', k: 'leamq', neg: true, l: 'Cinsel istek, antrenman, dinlenme ve beslenme arasındaki dengenin bir göstergesi olabilir. Sabahları ereksiyonla uyanmak da yaygındır. Durumunuzu en iyi anlatan cevabı seçin.', oi: true, items: [
+      ['l1', 'Genel olarak cinsel isteğimi şöyle değerlendiririm', ['Yüksek', 'Orta', 'Düşük', 'Cinselliğe pek ilgim yok']],
+      ['l2', 'Son bir ayda cinsel isteğim', ['Her zamankinden güçlüydü', 'Her zamanki gibiydi', 'Her zamankinden biraz azdı', 'Her zamankinden çok daha azdı']],
+      ['l3', 'Son bir ayda sabah ereksiyonla uyanma sıklığım', ['Haftada 5–7 kez', 'Haftada 3–4 kez', 'Haftada 1–2 kez', 'Nadiren ya da hiç']],
+      ['l4', 'Bu sıklık, benim için normal saydığıma göre', ['Daha sık', 'Aynı', 'Biraz daha seyrek', 'Çok daha seyrek']]] },
+    ostrc: [
+      { t: 'single', k: 'os1', l: 'Son 7 gün içinde sakatlık, hastalık ya da başka bir sağlık sorunu nedeniyle antrenmana ve yarışmalara katılmakta güçlük çektiniz mi?', o: ['Sağlık sorunu olmadan tam katıldım', 'Tam katıldım, ama bir sağlık sorunum vardı', 'Bir sağlık sorunu nedeniyle daha az katıldım', 'Bir sağlık sorunu nedeniyle katılamadım'], help: 'Birden fazla sağlık sorununuz varsa son 7 gündeki en önemlisini düşünün.' },
+      { t: 'single', k: 'os2', l: 'Son 7 gün içinde sakatlık, hastalık ya da başka bir sağlık sorunu nedeniyle antrenmanınızı ya da yarışmanızı ne ölçüde değiştirdiniz?', o: ['Hiç değiştirmedim', 'Az ölçüde', 'Orta ölçüde', 'Büyük ölçüde'], when: OS_MID },
+      { t: 'single', k: 'os3', l: 'Son 7 gün içinde sakatlık, hastalık ya da başka bir sağlık sorunu performansınızı ne ölçüde etkiledi?', o: ['Hiç etkilemedi', 'Az ölçüde', 'Orta ölçüde', 'Büyük ölçüde'], when: OS_MID },
+      { t: 'single', k: 'os4', l: 'Son 7 gün içinde ne ölçüde belirti ya da sağlık yakınması yaşadınız?', o: ['Belirti ya da yakınmam olmadı', 'Hafif ölçüde', 'Orta ölçüde', 'Şiddetli ölçüde'], when: OS_MID },
+      { t: 'text', k: 'osnot', l: 'Sağlık sorununuz neydi? (kısaca)', when: (a) => !!a.os1 && a.os1 !== 'Sağlık sorunu olmadan tam katıldım' }]
+  };
+  function LQ_MENS(a) { return a.lq32a !== 'Hiç adet görmedim'; }
+  function OS_MID(a) { return !!a.os1 && a.os1 !== 'Sağlık sorunu olmadan tam katıldım' && a.os1 !== 'Bir sağlık sorunu nedeniyle katılamadım'; }
+
+  /* ---------------- puanlama ---------------- */
+  const matVals = (q, v, val) => q.items.map(([k]) => (v && Number.isInteger(v[k]) ? val(v[k], k) : null));
+  const sum = (a) => a.reduce((s, x) => s + (x || 0), 0);
+  const full = (a) => a.every((x) => x != null);
+  const ASSQ_V = { as1: [4, 3, 2, 1, 0], as2: [0, 1, 2, 3, 4], as3: [0, 1, 2, 3], as4: [0, 1, 2, 3], as5: [0, 1, 2, 3] };
+  const AUDIT_V = (i, j) => j; /* Türkçe formdaki puanlar: 1–8. sorular 0–4, 9–10. sorular 0–2 */
+  const LQ_V = { lq1a: [0, 1, 2, 3], lq1a1: [1, 2, 3, 4], lq2a: [3, 2, 1, 0], lq2b: [3, 2, 1, 0], lq2c: [1, 0, 2, 3, 4], lq2d: [0, 1, 2],
+    lq31a1: [0, 0, 0, 0, 1, 0], lq32a: [0, 0, 1, 0, 8], lq32b: [0, 1, 1], lq32b1: [1, 1, 1, 1], lq32c: [0, 2, 1], lq32c1: [0, 1, 2, 3], lq32c2: [0, 1], lq32c3: [1, 0, 0, 0, 0],
+    lq32c4: [0, 0], lq32c5: [0, 1, 2, 3, 4], lq32c6: [1, 2, 3, 0], lq32d: [0, 1, 2], lq32e: [1, 0] };
+  const LQ_E1 = [1, 1, 2, 0, 0];
+  const LM_V = [[0, 1, 2, 3], [0, 0, 1, 2], [0, 0, 1, 2], [0, 0, 1, 2]];
+  const OS_V = [0, 8, 17, 25];
+  const NEG = 'Yanıtlamak istemiyorum';
+  const qOf = (k) => [].concat(...Object.values(Q).map((x) => (Array.isArray(x) ? x : [x]))).find((q) => q.k === k);
+  const single = (a, k) => { const q = qOf(k); const v = a[k]; if (v == null || v === NEG) return -1; return q.o.indexOf(v); };
+
+  /* Sonuç: { id, ad, puan, aralik, durum: 'ok'|'warn'|'bad'|'neu', yorum, eksik } ; yalnız hekim ekranı içindir. */
+  function sonuc(a, opt) {
+    a = a || {}; opt = opt || {}; const R = [];
+    const add = (o) => R.push(o);
+    /* APSQ */
+    let apsq = null;
+    if (a.apsq && typeof a.apsq === 'object') {
+      const v = matVals(Q.apsq, a.apsq, (j) => j + 1); const n = v.filter((x) => x != null).length;
+      if (n) { const s = sum(v); apsq = full(v) ? s : null;
+        add({ id: 'apsq', ad: 'APSQ (psikolojik sıkıntı, SMHAT-1 1. adım)', puan: s, aralik: '10–50', eksik: 10 - n,
+          durum: !full(v) ? 'neu' : s >= 17 ? 'warn' : 'ok',
+          yorum: !full(v) ? `${10 - n} madde cevapsız; puan değerlendirilemez.` : s >= 17 ? 'Puan ≥17: SMHAT-1’e göre 2. adım tarama ölçekleri uygulanır.' : 'Puan 10–16: SMHAT-1’e göre ek işlem gerekmez.' }); } }
+    /* 2. adım ölçekleri */
+    const step2 = [];
+    if (a.gad7 && typeof a.gad7 === 'object') { const v = matVals(Q.gad7, a.gad7, (j) => j); if (v.some((x) => x != null)) { const s = sum(v), f = full(v);
+      const sev = s >= 15 ? 'ağır' : s >= 10 ? 'orta' : s >= 5 ? 'hafif' : 'minimal';
+      step2.push(f && s >= 10); add({ id: 'gad7', ad: 'GAD-7 (kaygı)', puan: s, aralik: '0–21', eksik: v.filter((x) => x == null).length, durum: !f ? 'neu' : s >= 10 ? 'warn' : 'ok',
+        yorum: !f ? 'Eksik madde var; puan değerlendirilemez.' : `Puan ${s}: ${sev} düzey${s >= 10 ? '; eşik (≥10) aşıldı' : ''}.` }); } }
+    if (a.phq9 && typeof a.phq9 === 'object') { const v = matVals(Q.phq9, a.phq9, (j) => j); if (v.some((x) => x != null)) { const s = sum(v), f = full(v), i9 = v[8];
+      const sev = s >= 20 ? 'ağır' : s >= 15 ? 'orta-ağır' : s >= 10 ? 'orta' : s >= 5 ? 'hafif' : 'minimal';
+      step2.push(f && s >= 10); add({ id: 'phq9', ad: 'PHQ-9 (depresyon)', puan: s, aralik: '0–27', eksik: v.filter((x) => x == null).length, durum: !f ? 'neu' : s >= 10 ? 'warn' : 'ok',
+        yorum: !f ? 'Eksik madde var; puan değerlendirilemez.' : `Puan ${s}: ${sev} düzey${s >= 10 ? '; eşik (≥10) aşıldı' : ''}.` });
+      if (i9 != null && i9 >= 1) { step2.push(true); add({ id: 'phq9i9', ad: 'PHQ-9 9. madde (ölüm ya da kendine zarar verme düşünceleri)', puan: i9, aralik: '0–3', durum: 'bad',
+        yorum: 'SMHAT-1: sporcunun güvenliğini sağlamak için hemen harekete geçin; klinik değerlendirme (3b) gerekir.' }); } } }
+    { const ks = ['as1', 'as2', 'as3', 'as4', 'as5']; const v = ks.map((k) => { const j = single(a, k); return j >= 0 ? ASSQ_V[k][j] : null; });
+      if (v.some((x) => x != null)) { const s = sum(v), f = full(v); const sev = s >= 11 ? 'ağır' : s >= 8 ? 'orta' : s >= 5 ? 'hafif' : 'yok';
+        step2.push(f && s >= 8); add({ id: 'assq', ad: 'ASSQ (uyku güçlüğü)', puan: s, aralik: '0–17', eksik: v.filter((x) => x == null).length, durum: !f ? 'neu' : s >= 8 ? 'warn' : 'ok',
+          yorum: !f ? 'Eksik madde var; puan değerlendirilemez.' : `Puan ${s}: ${sev === 'yok' ? 'klinik uyku sorunu yok' : sev + ' uyku güçlüğü'}${s >= 8 ? '; eşik (≥8) aşıldı' : ''}.` }); } }
+    if (a.madde && typeof a.madde === 'object') { const v = matVals(Q.madde, a.madde, (j) => (j === 0 ? 1 : 0)); if (v.some((x) => x != null)) { const s = sum(v), f = full(v);
+      const dr = Array.isArray(a.maddeler) ? a.maddeler.filter((x) => x !== 'Hiçbiri' && x !== NEG) : [];
+      step2.push(f && s >= 2); add({ id: 'madde', ad: 'Madde kullanımı (SMHAT-1 5. tarama)', puan: s, aralik: '0–4', eksik: v.filter((x) => x == null).length, durum: !f ? 'neu' : s >= 2 ? 'warn' : 'ok',
+        yorum: (!f ? 'Eksik madde var. ' : s >= 2 ? 'Eşik (≥2) aşıldı. ' : '') + (dr.length ? 'Soruna yol açan: ' + dr.join(', ') + '.' : 'Soruna yol açan madde bildirilmedi.') }); } }
+    if (a.beda && typeof a.beda === 'object') { const v = matVals(Q.beda[0], a.beda, (j, k) => (k === 'b4' ? [0, 0, 0, 1, 2, 3][j] : [3, 2, 1, 0, 0, 0][j])); if (v.some((x) => x != null)) { const s = sum(v), f = full(v);
+      const ek = [a.b7 === 'Evet' ? 'şu anda kilo vermeye çalışıyor' : '', a.b8 === 'Evet' ? 'daha önce kilo vermeye çalışmış' + (a.b9 ? ' (' + a.b9 + ')' : '') : ''].filter(Boolean);
+      step2.push(f && s >= 4); add({ id: 'beda', ad: 'BEDA-Q (yeme bozukluğu)', puan: s, aralik: '0–18', eksik: v.filter((x) => x == null).length, durum: !f ? 'neu' : s >= 4 ? 'warn' : 'ok',
+        yorum: (!f ? 'Eksik madde var; puan değerlendirilemez.' : `Puan ${s}${s >= 4 ? '; eşik (≥4) aşıldı' : ''}.`) + (ek.length ? ' Sporcu ' + ek.join(', ') + '.' : '') }); } }
+    if (apsq != null && apsq >= 17) {
+      const done = R.some((r) => ['gad7', 'phq9', 'assq', 'madde', 'beda'].includes(r.id));
+      add({ id: 'smhat', ad: 'SMHAT-1 sonucu', durum: !done ? 'warn' : step2.some(Boolean) ? 'bad' : 'warn',
+        yorum: !done ? '2. adım ölçekleri doldurulmamış; vizitte uygulanmalı.' : step2.some(Boolean) ? 'En az bir tarama ölçeği eşikte ya da üzerinde: 3b adımı, klinik değerlendirme (ağırlık, karmaşıklık, tanısal belirsizlik) ve gerekirse ruh sağlığı uzmanına yönlendirme.' : 'Tüm tarama ölçekleri eşiğin altında: 3a adımı, kısa müdahale ve APSQ ile yeniden değerlendirme.' }); }
+    /* AUDIT */
+    { const v = []; for (let i = 0; i < 10; i++) { const j = single(a, 'au' + (i + 1)); v.push(j >= 0 ? AUDIT_V(i, j) : null); }
+      if (v.some((x) => x != null)) { const s = sum(v), f = full(v), r = sum(v.slice(0, 3)), b = sum(v.slice(3, 6)), z = sum(v.slice(6));
+        add({ id: 'audit', ad: 'AUDIT (alkol kullanımı)', puan: s, aralik: '0–36', eksik: v.filter((x) => x == null).length, durum: !f ? 'neu' : s > 8 ? 'warn' : 'ok',
+          yorum: (!f ? 'Eksik madde var. ' : '') + `Riskli kullanım (1–3. sorular) ${r}, bağımlılık (4–6) ${b}, zararlı kullanım (7–10) ${z} puan. ` + (f ? (s > 8 ? 'Formdaki nota göre 8 puanın üzeri alkolle ilgili sorun düşündürür.' : 'Formdaki 8 puan sınırının altında.') : '') }); } }
+    /* LEAF-Q */
+    { const has = Object.keys(LQ_V).some((k) => a[k] != null) || Array.isArray(a.lq32e1);
+      if (has) { const p = (k) => { const j = single(a, k); return j >= 0 ? LQ_V[k][j] : 0; };
+        const never = a.lq32a === 'Hiç adet görmedim';
+        const inj = p('lq1a') + (a.lq1a && a.lq1a !== 'Hayır, hiç' ? p('lq1a1') : 0);
+        const gi = p('lq2a') + p('lq2b') + p('lq2c') + p('lq2d');
+        let md = (a.lq31a === 'Evet' ? p('lq31a1') : 0) + p('lq32a');
+        if (!never) { md += p('lq32b') + (a.lq32b === 'Hayır' ? p('lq32b1') : 0) + p('lq32c') + p('lq32d') + p('lq32e');
+          if (a.lq32c === 'Evet') md += p('lq32c1') + p('lq32c2') + p('lq32c3') + p('lq32c4') + p('lq32c5'); else if (a.lq32c) md += p('lq32c6');
+          if (a.lq32e === 'Evet' && Array.isArray(a.lq32e1)) md += sum(a.lq32e1.map((x) => LQ_E1[qOf('lq32e1').o.indexOf(x)] || 0)); }
+        const tot = inj + gi + md; const sub = [inj >= 2 ? 'sakatlık' : '', gi >= 2 ? 'sindirim' : '', md >= 4 ? 'adet işlevi' : ''].filter(Boolean);
+        const miss = ['lq1a', 'lq2a', 'lq2b', 'lq2c', 'lq2d', 'lq32a'].filter((k) => a[k] == null).length;
+        add({ id: 'leafq', ad: 'LEAF-Q (kadın sporcuda düşük enerji uygunluğu)', puan: tot, aralik: 'toplam', eksik: miss, durum: tot >= 8 ? 'warn' : miss ? 'neu' : 'ok', redsRisk: tot >= 8,
+          yorum: `Sakatlık ${inj} (eşik ≥2), sindirim ${gi} (≥2), adet işlevi ${md} (≥4) puan. ` + (tot >= 8 ? 'Toplam ≥8: triad ve düşük enerji uygunluğu açısından risk; REDs 2023’e göre klinik değerlendirme.' : 'Toplam 8’in altında.') + (sub.length ? ' Eşiği aşan alt bölüm: ' + sub.join(', ') + '.' : '') + (never ? ' Hiç adet görmediğini bildirdi (8 puan).' : '') + (miss ? ` ${miss} temel soru cevapsız.` : '') + ' Doğrulama çalışması 18–39 yaş dayanıklılık sporcusu ve dansçı kadınlarda yapılmıştır.' }); } }
+    /* LEAM-Q */
+    if (a.leamq && typeof a.leamq === 'object') { const v = Q.leamq.items.map(([k], i) => (Number.isInteger(a.leamq[k]) ? LM_V[i][a.leamq[k]] : null));
+      if (v.some((x) => x != null)) { const low = (v[0] != null && v[0] >= 2) || (v[2] != null && v[2] >= 2 && v[3] != null && v[3] >= 1);
+        add({ id: 'leamq', ad: 'LEAM-Q cinsel istek bölümü (erkek sporcuda düşük enerji uygunluğu)', puan: sum(v), aralik: '0–9', eksik: v.filter((x) => x == null).length, durum: low ? 'warn' : 'ok', redsRisk: low,
+          yorum: low ? 'Düşük cinsel istek ölçütü karşılanıyor (A1 ≥2 ya da B1 ≥2 ve B2 ≥1). Lundy 2022’de olguları kontrollerden ayıran tek bulgu; REDs açısından klinik değerlendirme önerilir.' : 'Düşük cinsel istek ölçütü karşılanmıyor.' }); } }
+    /* OSTRC-H2 */
+    { const j1 = single(a, 'os1'); if (j1 >= 0) { let s, t;
+      if (j1 === 0) { s = 0; t = 'Son 7 günde sağlık sorunu yok.'; }
+      else if (j1 === 3) { s = 100; t = 'Sağlık sorunu nedeniyle son 7 günde katılamadı.'; }
+      else { s = OS_V[j1] + ['os2', 'os3', 'os4'].reduce((x, k) => { const j = single(a, k); return x + (j >= 0 ? OS_V[j] : 0); }, 0); t = 'Sağlık sorunuyla katılıyor.'; }
+      add({ id: 'ostrc', ad: 'OSTRC-H2 (son 7 gün sağlık sorunu)', puan: s, aralik: '0–100', durum: s === 100 ? 'warn' : s > 0 ? 'neu' : 'ok',
+        yorum: t + (a.osnot ? ' Sorun: ' + String(a.osnot).slice(0, 200) + '.' : '') + ' Şiddet puanı için doğrulanmış bir eşik yoktur; izlemde değişim için kullanılır.' }); } }
+    /* Seans-RPE haftalık yük */
+    { const g = +a.gun, d = +a.sure, r = +a.rpe; if (isFinite(g) && isFinite(d) && isFinite(r) && a.gun != null && a.sure != null && a.rpe != null) {
+      add({ id: 'srpe', ad: 'Seans-RPE haftalık yük', puan: g * d * r, aralik: 'AU', durum: 'neu', yorum: `${g} gün × ${d} dk × RPE ${r} = ${g * d * r} AU (Foster CR-10; yük = RPE × süre). Olağan hafta beyanına dayanır.` }); } }
+    return R;
+  }
+
+  const OLCEK = { Q, sonuc, NEG, version: '1' };
+  if (typeof module !== 'undefined' && module.exports) module.exports = OLCEK; else G.OLCEK = OLCEK;
+})(typeof window !== 'undefined' ? window : this);
+
+</script>
+<script>
+'use strict';
+/* =====================================================================
+   RANKARA ön değerlendirme anketi (hasta tarafı)
+   Cevaplar yalnızca bu telefonda işlenir. Hiçbir sunucuya gönderilmez.
+   Sonunda kliniğin genel anahtarıyla şifrelenmiş bir dosya üretilir;
+   dosyayı yalnızca kliniğin iPad'indeki özel anahtar açabilir.
+   ===================================================================== */
+const CLINIC = {
+  ad: 'Atatürk Sanatoryum Eğitim ve Araştırma Hastanesi',
+  pol: 'Spor Kardiyolojisi Polikliniği',
+  /* Aşağıdakiler boşsa ekranda gösterilmez; kliniğe göre doldurulur. */
+  adres: '', ulasim: '', tel: '', eposta: '', randevuNot: '', kvkkIletisim: '', hazirlik: ''
+};
+const VERSION = '1';
+
+const SPORTS = ['Koşu', 'Bisiklet', 'Triatlon', 'Yüzme', 'Fitness / ağırlık', 'Crossfit', 'Futbol', 'Basketbol / voleybol', 'Raket sporları', 'Dağcılık / doğa', 'Dövüş sporları', 'Diğer'];
+const ENDURANCE = new Set(['Koşu', 'Bisiklet', 'Triatlon', 'Yüzme']);
+const WELL = [['uyku', 'Uyku kalitesi', 'çok iyi', 'çok kötü'], ['yorg', 'Yorgunluk', 'hiç yok', 'çok yorgun'], ['stres', 'Stres', 'çok rahat', 'çok stresli'], ['agri', 'Kas ağrısı', 'hiç yok', 'çok fazla'], ['ruh', 'Ruh hali', 'çok iyi', 'çok kötü']];
+const NEG = 'Yanıtlamak istemiyorum';
+const FAM_HER = ['HKMP', 'DKMP', 'ARVK', 'Uzun QT / Brugada / KPVT', 'Marfan / aortopati'];
+
+/* t: single | multi | yn | likert | num | text ; o: seçenekler ; none: "hiçbiri" seçeneği ; neg: açık "yanıtlamak istemiyorum" düğmesi */
+const SECTIONS = [
+  { id: 'spor', ad: 'Spor öykünüz', ne: 'Ne kadar ve hangi sporu yaptığınızı bilmek, muayene ve EKG/eko sonuçlarını doğru yorumlamamızı sağlar.', q: [
+    { t: 'multi', k: 'neden', l: 'Bu randevuyu neden aldınız?', o: ['Kendi isteği / tarama', 'Spora dönüş', 'Kalp hastalığı, spora devam', 'Kulüp taramasında bulgu', '35 yaş üstü, risk faktörlü'], help: 'Spora dönüş: hastalık, ameliyat ya da sakatlık sonrası. Kalp hastalığı, spora devam: bilinen bir kalp hastalığınız var ve spora devam etmek istiyorsunuz. Kulüp taramasında bulgu: kulüp ya da federasyon muayenesinde size bir bulgu söylendi.' },
+    { t: 'single', k: 'spor', l: 'Birincil spor dalınız', o: SPORTS },
+    { t: 'multi', k: 'spordiger', l: 'Yaptığınız diğer spor dalları', o: SPORTS, none: 'Yok' },
+    { t: 'single', k: 'duzey', l: 'Spor düzeyiniz', o: ['Rekreasyonel', 'Amatör yarışmacı', 'Profesyonel / milli'], help: 'Rekreasyonel: sağlık ve keyif için, yarışma amacı olmadan.' },
+    { t: 'single', k: 'lisansvar', l: 'Lisansınız var mı?', o: ['Lisans yok', 'Lisansım var', 'Bilmiyorum'] },
+    { t: 'text', k: 'federasyon', l: 'Hangi federasyon?', when: (a) => a.lisansvar === 'Lisansım var' },
+    { t: 'num', k: 'yil', l: 'Kaç yıldır düzenli spor yapıyorsunuz?', unit: 'yıl', min: 0, max: 60 },
+    { t: 'single', k: 'yaris', l: 'Yarışmalara katılıyor musunuz?', o: ['Yok', 'Ulusal', 'Uluslararası'] },
+    { t: 'text', k: 'sonyaris', l: 'En son katıldığınız yarışın adı', when: (a) => a.yaris === 'Ulusal' || a.yaris === 'Uluslararası' },
+    { t: 'text', k: 'sonyariskm', l: 'O yarışın mesafesi (km)', when: (a) => a.yaris === 'Ulusal' || a.yaris === 'Uluslararası' },
+    { t: 'text', k: 'sonyarissure', l: 'Bitirme süreniz (saat:dakika:saniye)', when: (a) => a.yaris === 'Ulusal' || a.yaris === 'Uluslararası' }
+  ] },
+  { id: 'yuk', ad: 'Antrenman yükünüz', ne: 'Son 4 haftadaki olağan haftanızı düşünerek cevaplayın. Yük artışı ya da ani değişiklik kalp açısından önemlidir.', q: [
+    { t: 'single', k: 'gun', l: 'Haftada kaç gün antrenman yapıyorsunuz?', o: ['0', '1', '2', '3', '4', '5', '6', '7'] },
+    { t: 'single', k: 'sure', l: 'Bir antrenman ortalama kaç dakika sürüyor?', o: ['20', '30', '45', '60', '75', '90', '120', '150', '180'] },
+    { t: 'single', k: 'rpe', l: 'Antrenmanlarınız ortalama ne kadar zor? (0 dinlenme, 5 zor, 10 en zor)', o: ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10'] },
+    { t: 'num', k: 'kosukm', l: 'Haftada toplam kaç km koşuyorsunuz?', unit: 'km', min: 0, max: 300, when: (a) => hasSp(a, 'Koşu', 'Triatlon') },
+    { t: 'num', k: 'kosudk', l: 'Haftada toplam kaç dakika koşuyorsunuz?', unit: 'dk', min: 0, max: 2400, when: (a) => hasSp(a, 'Koşu', 'Triatlon') },
+    { t: 'num', k: 'bisikm', l: 'Haftada toplam kaç km bisiklet sürüyorsunuz?', unit: 'km', min: 0, max: 1500, when: (a) => hasSp(a, 'Bisiklet', 'Triatlon') },
+    { t: 'num', k: 'bisidk', l: 'Haftada toplam kaç dakika bisiklet sürüyorsunuz?', unit: 'dk', min: 0, max: 3000, when: (a) => hasSp(a, 'Bisiklet', 'Triatlon') },
+    { t: 'num', k: 'yuzm', l: 'Haftada toplam kaç metre yüzüyorsunuz?', unit: 'm', min: 0, max: 80000, when: (a) => hasSp(a, 'Yüzme', 'Triatlon') },
+    { t: 'num', k: 'yuzdk', l: 'Haftada toplam kaç dakika yüzüyorsunuz?', unit: 'dk', min: 0, max: 2400, when: (a) => hasSp(a, 'Yüzme', 'Triatlon') },
+    { t: 'single', k: 'direnc', l: 'Direnç (ağırlık) egzersizi yapıyor musunuz?', o: ['Evet', 'Hayır'], when: (a) => !hasSp(a, 'Fitness / ağırlık', 'Crossfit') },
+    { t: 'num', k: 'direncdk', l: 'Haftada kaç dakika direnç (ağırlık) egzersizi yapıyorsunuz?', unit: 'dk', min: 0, max: 1200, when: (a) => hasSp(a, 'Fitness / ağırlık', 'Crossfit') || a.direnc === 'Evet' },
+    { t: 'single', k: 'sezon', l: 'Şu an hangi dönemdesiniz?', o: ['Hazırlık', 'Yarışma sezonu', 'Geçiş / dinlenme', 'Belirli bir dönem yok'] },
+    { t: 'single', k: 'degisim', l: 'Son 12 haftada antrenman yükünüz nasıl değişti?', o: ['Belirgin arttı', 'Biraz arttı', 'Değişmedi', 'Azaldı'] },
+    { t: 'single', k: 'ara', l: 'Son 3 ayda hastalık, ateş ya da sakatlık yüzünden antrenmana ara verdiniz mi?', o: ['Hayır', 'Evet, 1 haftadan kısa', 'Evet, 1 hafta ya da daha uzun'] }
+  ] },
+  { id: 'ostrc', ad: 'Son 7 günde sağlık durumunuz', ne: 'Sakatlık, hastalık ya da başka bir sağlık sorununun son bir haftada antrenmanınızı etkileyip etkilemediğini bilmek, değerlendirmeyi ve izlemi kolaylaştırır.', q: OLCEK.Q.ostrc },
+  { id: 'kalp', ad: 'Kalple ilgili yakınmalar', ne: 'Bu bölüm, spor sırasında kalp kaynaklı bir sorun olup olmadığını anlamak için en önemli bölümdür.', uyari: 'Egzersiz sırasında bayılma, göğüs ağrısı ya da şiddetli çarpıntı şu anda da sürüyorsa randevuyu beklemeyin; en yakın acile başvurun ya da 112’yi arayın.', q: [
+    { t: 'yn', k: 'ek1', l: 'Aşağıdakilerden hangileri sizde oldu?', items: [
+      ['s5', 'Egzersiz sırasında ya da hemen sonrasında bayıldınız ya da bayılacak gibi oldunuz'],
+      ['s6', 'Egzersiz sırasında göğsünüzde ağrı, sıkışma ya da baskı hissettiniz'],
+      ['s7', 'Egzersiz sırasında kalbinizin hızlı, düzensiz ya da çok güçlü attığını hissettiniz'],
+      ['s10', 'Egzersizde, benzer düzeydeki kişilere göre alışılmadık nefes darlığı ya da baş dönmesi yaşıyorsunuz'],
+      ['s8', 'Bir doktor size kalbinizle ilgili bir sorununuz olduğunu söyledi'],
+      ['s9', 'Bir doktor daha önce kalbiniz için bir tetkik istedi (EKG, kalp ultrasonu, efor testi gibi)']] },
+    { t: 'yn', k: 'ek', l: 'Bunlar da sizde oldu mu?', items: [
+      ['uf', 'Bir doktor kalbinizde üfürüm olduğunu söyledi'],
+      ['ht', 'Bir doktor yüksek tansiyonunuz olduğunu söyledi'],
+      ['kisit', 'Bir doktor spor yapmanızı sınırladı ya da yasakladı'],
+      ['perf', 'Son dönemde antrenmanda alışılmadık yorgunluk ya da performans düşüşü yaşıyorsunuz']] },
+    { t: 'text', k: 'kalpnot', l: 'Evet dediyseniz kısaca anlatın (ne zaman, ne kadar sürdü, hâlâ oluyor mu?)' }
+  ] },
+  { id: 'oz', ad: 'Özgeçmiş ve aile öyküsü', ne: 'Geçmiş hastalıklarınız ve ailenizdeki kalp hastalıkları, risk değerlendirmesinin temelidir.', q: [
+    { t: 'multi', k: 'oz', l: 'Sizde hiç oldu mu ya da var mı?', o: ['Koroner arter hastalığı', 'Kalp yetersizliği', 'Kardiyomiyopati', 'Kapak hastalığı', 'Doğuştan kalp hastalığı', 'Aritmi (AF, SVT, VT)', 'Senkop öyküsü', 'Miyokardit / perikardit', 'Geçirilmiş viral enfeksiyon (son 3 ay)', 'Kalp girişimi / cerrahi', 'Pil / ICD', 'Hipertansiyon', 'Hiperlipidemi', 'Diyabet', 'Kronik böbrek hastalığı', 'Astım', 'KOAH', 'Tiroid hastalığı', 'Anemi', 'İnme / TİA', 'Diğer'], none: 'Yok', help: 'Miyokardit: kalp kasının virüs gibi bir nedenle iltihaplanması.' },
+    { t: 'text', k: 'ozdig', l: 'Diğer hastalığınız', when: (a) => (a.oz || []).includes('Diğer') },
+    { t: 'single', k: 'nikotin', l: 'Sigara / nikotin', o: ['Hiç', 'Bırakmış', 'Sigara', 'Elektronik sigara', 'Nargile'] },
+    { t: 'num', k: 'sigyil', l: 'Kaç yıl sigara içtiniz?', unit: 'yıl', min: 0, max: 70, when: (a) => a.nikotin === 'Sigara' || a.nikotin === 'Bırakmış' },
+    { t: 'num', k: 'sigpak', l: 'Günde kaç paket içtiniz / içiyorsunuz?', unit: 'paket', min: 0, max: 5, dec: true, when: (a) => a.nikotin === 'Sigara' || a.nikotin === 'Bırakmış' },
+    { t: 'num', k: 'birakyil', l: 'Hangi yıl bıraktınız?', unit: '', min: 1950, max: 2030, when: (a) => a.nikotin === 'Bırakmış' },
+    { t: 'multi', k: 'aile', l: 'Ailenizde (anne, baba, kardeş, çocuk, amca, hala, dayı, teyze, büyükanne ve büyükbaba) şunlardan biri oldu mu?', o: ['<35 yaş ani ölüm', 'HKMP', 'DKMP', 'ARVK', 'Uzun QT / Brugada / KPVT', 'Marfan / aortopati', 'Erken koroner hastalık', '<35 yaş pil / ICD'], none: 'Yok', extra: 'Bilmiyorum',
+      help: '35 yaşından önce ani ve beklenmedik ölüm; HKMP: kalın kalp kası hastalığı; DKMP: genişlemiş kalp kası hastalığı; ARVK: sağ karıncık kas hastalığı; Uzun QT / Brugada / KPVT: kalıtsal ritim hastalıkları; Marfan / aortopati: ana damar genişlemesi; Erken koroner hastalık: erkekte 55, kadında 65 yaşından önce kalp krizi ya da damar hastalığı.' }
+  ] },
+  { id: 'ilac', ad: 'İlaçlar ve takviyeler', ne: 'Bazı ilaç ve takviyeler kalp ritmini, tansiyonu ve EKG’yi etkiler. Cevabınız yalnızca kalp güvenliğiniz için kullanılır.', q: [
+    { t: 'multi', k: 'ilacsin', l: 'Düzenli ya da sık kullandığınız ilaçlar', o: ['Tansiyon ilacı', 'Kolesterol ilacı', 'Astım / alerji ilacı ya da spreyi', 'Dikkat eksikliği (DEHB) ilacı', 'Ağrı kesici / iltihap giderici (reçetesiz dahil)', 'Burun açıcı / grip ilacı', 'Hormon / doğum kontrol', 'Antidepresan / uyku ilacı', 'Kan sulandırıcı', 'Diğer'], none: 'Hiçbiri', neg: true },
+    { t: 'text', k: 'ilacnot', l: 'İlaç adlarını bilirseniz yazın (isteğe bağlı)' },
+    { t: 'multi', k: 'takviye', l: 'Takviyeler', o: ['Protein', 'Kreatin', 'Vitamin / mineral', 'Kilo verme ürünü', 'Kafein / pre-workout'], none: 'Kullanmıyor', neg: true },
+    { t: 'single', k: 'cay', l: 'Günde kaç bardak çay içiyorsunuz?', o: ['0', '1', '2', '3', '4', '5', '6–9', '10+'] },
+    { t: 'single', k: 'kahve', l: 'Günde kaç fincan kahve içiyorsunuz?', o: ['0', '1', '2', '3', '4', '5', '6+'] },
+    { t: 'single', k: 'enerji', l: 'Enerji içeceği', o: ['Hiç', 'Haftada 1–3', 'Hemen her gün'] },
+    { t: 'single', k: 'alkol', l: 'Alkol', o: ['Hiç', 'Ayda birkaç kez', 'Haftada 1–2', 'Haftada 3 ve üzeri'], neg: true },
+    { t: 'single', k: 'ped', l: 'Performans artırıcı madde (anabolik steroid, büyüme hormonu, uyarıcı gibi) kullandınız mı?', o: ['Hayır', 'Evet'], neg: true,
+      help: 'Bu bilgi yalnızca kalp güvenliğiniz içindir. Siz yazılı izin vermedikçe kulübünüzle, antrenörünüzle ya da federasyonla paylaşılmaz.' }
+  ] },
+  { id: 'diyet', ad: 'Beslenme', ne: 'Yetersiz enerji alımı kalp ritmini ve kemik sağlığını etkileyebilir; beslenme alışkanlıklarınızı bilmek değerlendirmeye yardımcı olur.', q: [
+    { t: 'single', k: 'diyet', l: 'Beslenme düzeniniz', o: ['Karma, kısıtlama yok', 'Vejetaryen', 'Vegan', 'Düşük karbonhidrat / ketojenik', 'Aralıklı oruç', 'Diğer'] },
+    { t: 'single', k: 'ogun', l: 'Günde kaç öğün yiyorsunuz?', o: ['1–2', '3', '4', '5 ve üzeri'] },
+    { t: 'single', k: 'kisitla', l: 'Kilo ya da performans için bilerek yemeyi kısıtladığınız dönemler oluyor mu?', o: ['Hayır', 'Bazen', 'Sık sık'], neg: true },
+    { t: 'single', k: 'kilodeg', l: 'Son 3 ayda kilonuz değişti mi?', o: ['Değişmedi (±2 kg)', '3 kg ve üzeri verdim', '3 kg ve üzeri aldım'] },
+    { t: 'num', k: 'boy', l: 'Boyunuz', unit: 'cm', min: 120, max: 230 },
+    { t: 'num', k: 'kilo', l: 'Kilonuz', unit: 'kg', min: 30, max: 220, dec: true }
+  ] },
+  { id: 'iyilik', ad: 'Uyku ve iyilik hali', ne: 'Son bir haftada nasıl hissettiğinizi bilmek istiyoruz. Bu kısım tanı koymaz.', uyari: 'Kendinizi çok kötü hissediyor ve güvende olmadığınızı düşünüyorsanız randevuyu beklemeyin; 112’yi arayın.', q: [
+    { t: 'likert', k: 'well', l: 'Son 7 gün (1 en iyi, 7 en kötü)', items: WELL },
+    { t: 'single', k: 'uykus', l: 'Gece ortalama kaç saat uyuyorsunuz?', o: ['<6 saat', '6–7 saat', '7–9 saat', '>9 saat'] },
+    { t: 'single', k: 'destek', l: 'Son zamanlarda zorlandığınız ve biriyle konuşmak isteyeceğiniz bir konu var mı?', o: ['Evet', 'Hayır'], neg: true },
+    { t: 'single', k: 'menop', l: 'Menopoz durumunuz', o: ['Premenopoz', 'Perimenopoz', 'Postmenopoz', 'Cerrahi menopoz', 'Bilinmiyor'], when: () => S.kim.sex === 'K', help: 'Premenopoz: adetleriniz düzenli; perimenopoz: adetleriniz düzensizleşti; postmenopoz: 12 aydır adet görmüyorsunuz.' },
+    { t: 'single', k: 'hrt', l: 'Menopoz için hormon tedavisi kullanıyor musunuz?', o: ['Kullanmıyor', 'Kullanıyor'], when: (a) => S.kim.sex === 'K' && ['Perimenopoz', 'Postmenopoz', 'Cerrahi menopoz'].includes(a.menop) }
+  ] },
+  { id: 'ruh', ad: 'Ruh sağlığı, uyku ve alışkanlıklar', ne: 'Sporcularda ruh sağlığıyla ilgili yakınmalar sık görülür ve hem sağlığı hem performansı etkileyebilir. Bu sorular Uluslararası Olimpiyat Komitesi’nin sporcu ruh sağlığı değerlendirme aracına dayanır ve tanı koymaz.', uyari: 'Kendinizi çok kötü hissediyor ve güvende olmadığınızı düşünüyorsanız randevuyu beklemeyin; 112’yi arayın ya da en yakın acil servise başvurun.', when: () => yas() >= 16, q: [
+    OLCEK.Q.apsq,
+    { ...OLCEK.Q.gad7, when: STEP2, help: 'Verdiğiniz cevaplara göre birkaç soru daha soruyoruz.' },
+    { ...OLCEK.Q.phq9, when: STEP2 },
+    ...OLCEK.Q.assq.map((q) => ({ ...q, when: STEP2 })),
+    { ...OLCEK.Q.madde, when: STEP2 },
+    { ...OLCEK.Q.maddeler, when: STEP2 },
+    ...OLCEK.Q.beda.map((q) => ({ ...q, when: (a) => STEP2(a) && (!q.when || q.when(a)) })),
+    ...OLCEK.Q.audit.map((q, i) => ({ ...q, when: DRINK, help: i === 0 ? 'Bu sorular alkol kullanan sporculara sorulur.' : undefined }))
+  ] },
+  { id: 'enerji', ad: 'Enerji dengesi', ne: 'Yetersiz enerji alımı sakatlık, sindirim yakınmaları ve hormon dengesindeki değişikliklerle kendini gösterebilir. Bu sorular bu belirtileri taramak için uluslararası kullanılan anketlerden alınmıştır.', when: () => yas() >= 18 && (S.kim.sex === 'E' || (S.kim.sex === 'K' && !['Postmenopoz', 'Cerrahi menopoz'].includes(S.ans.menop))), q: [
+    ...OLCEK.Q.leafq.map((q) => ({ ...q, when: (a) => S.kim.sex === 'K' && (!q.when || q.when(a)) })),
+    { ...OLCEK.Q.leamq, when: () => S.kim.sex === 'E' }
+  ] },
+  { id: 'saat', ad: 'Akıllı saat ve antrenman programı', ne: 'Akıllı saatiniz ya da antrenmanlarınızı kaydettiğiniz bir program varsa, aşağıdaki değerleri oradan bakarak yazın. Bilmediğiniz değeri boş bırakın.', q: [
+    { t: 'single', k: 'gccihaz', l: 'Akıllı saat ya da bileklik kullanıyor musunuz?', o: ['Kullanmıyor', 'Garmin', 'Apple Watch', 'Polar', 'Suunto', 'Coros', 'Diğer'] },
+    { t: 'text', k: 'gcmodel', l: 'Modeli', when: GCON },
+    { t: 'single', k: 'gckaynak', l: 'Antrenmanda nabzı nereden ölçüyorsunuz?', o: ['Bilek', 'Göğüs kemeri', 'Kol bandı'], when: GCON },
+    { t: 'num', k: 'gcrhr', l: 'Dinlenme nabzı (son 7 gün ortalaması)', unit: '/dk', min: 25, max: 120, when: GCON },
+    { t: 'num', k: 'gchrv', l: 'Gece HRV (son 7 gün ortalaması)', unit: 'ms', min: 5, max: 250, when: GCON, help: 'Garmin’de “HRV durumu” ekranında haftalık ortalama olarak görünür.' },
+    { t: 'single', k: 'gchrvd', l: 'HRV durumu', o: ['Dengeli', 'Dengesiz', 'Düşük', 'Zayıf', 'Durum yok'], when: GCON },
+    { t: 'num', k: 'gcvo2', l: 'Saatin VO₂maks tahmini', unit: 'mL/kg/dk', min: 15, max: 90, when: GCON },
+    { t: 'num', k: 'gclt', l: 'Laktat eşiği nabzı', unit: '/dk', min: 100, max: 220, when: (a) => GCON(a) && a.gckaynak === 'Göğüs kemeri', help: 'Garmin’de göğüs kemeriyle ölçülür; “Performans ölçümleri > Laktat eşiği” ekranındadır.' },
+    { t: 'num', k: 'gcmaxhr', l: 'Son 3 ayda antrenmanda gördüğünüz en yüksek nabız', unit: '/dk', min: 120, max: 240, when: GCON },
+    { t: 'num', k: 'gchazir', l: 'Antrenmana hazır olma puanı (son 7 gün ortalaması, 0–100)', unit: '', min: 0, max: 100, when: GCON },
+    { t: 'num', k: 'gcuyku', l: 'Uyku süresi (son 7 gün ortalaması)', unit: 'saat', min: 2, max: 14, dec: true, when: GCON },
+    { t: 'single', k: 'gcatak', l: 'Saatiniz hiç çarpıntı, çok yüksek nabız ya da düzensiz ritim kaydetti mi?', o: ['Yok', 'Var'], when: GCON },
+    { t: 'num', k: 'gcatnb', l: 'O sırada görülen en yüksek nabız', unit: '/dk', min: 100, max: 300, when: (a) => GCON(a) && a.gcatak === 'Var' },
+    { t: 'single', k: 'stvar', l: 'Antrenmanlarınızı bir programa kaydediyor musunuz?', o: ['Evet', 'Hayır'], help: 'Örneğin Strava, Garmin Connect, Nike Run Club ya da antrenörünüzün programı.' },
+    { t: 'num', k: 'st7km', l: 'Son 7 günde toplam mesafe', unit: 'km', min: 0, max: 1500, when: STON },
+    { t: 'num', k: 'st4km', l: 'Son 4 haftanın haftalık ortalama mesafesi', unit: 'km', min: 0, max: 1500, when: STON, help: 'Son 4 haftanın toplam mesafesini 4’e bölün.' },
+    { t: 'num', k: 'stuzun', l: 'Son 4 haftadaki en uzun antrenmanınız', unit: 'km', min: 0, max: 400, dec: true, when: STON },
+    { t: 'num', k: 'stre', l: 'Bu haftanın göreli efor (Strava Relative Effort) toplamı', unit: '', min: 0, max: 3000, when: STON, help: 'Strava aboneliğinde görünür; yoksa boş bırakın.' },
+    { t: 'text', k: 'stpr', l: 'En iyi dereceleriniz (ör. 5 km 24:30, 10 km 51:10, yarı maraton 1:55)', when: STON }
+  ] }
+];
+function yas() { const b = +S.kim.by; return b ? new Date().getFullYear() - b : 0; }
+function APSQ_SUM(a) { const v = a.apsq; if (!v || typeof v !== 'object') return null; const ks = OLCEK.Q.apsq.items.map(([k]) => k); if (!ks.every((k) => Number.isInteger(v[k]))) return null; return ks.reduce((s, k) => s + v[k] + 1, 0); }
+function STEP2(a) { const s = APSQ_SUM(a); return s != null && s >= 17; }
+function DRINK(a) { return a.alkol !== 'Hiç' && a.alkol !== NEG; }
+function GCON(a) { return !!a.gccihaz && a.gccihaz !== 'Kullanmıyor'; }
+function STON(a) { return a.stvar === 'Evet'; }
+const SECID = Object.fromEntries(SECTIONS.map((s) => [s.id, s]));
+const secOn = (sec) => !sec.when || sec.when();
+const FLOWALL = ['intro', 'kim', ...SECTIONS.map((s) => s.id), 'review', 'out'];
+const FLOW = new Proxy([], { get(t, p) { const f = ['intro', 'kim', ...SECTIONS.filter(secOn).map((s) => s.id), 'review', 'out']; const v = f[p]; return typeof v === 'function' ? v.bind(f) : v; } });
+
+function sportsOf(a) { return [a.spor, ...((Array.isArray(a.spordiger) ? a.spordiger : []).filter((x) => x !== 'Yok'))].filter(Boolean); }
+const hasSp = (a, ...n) => sportsOf(a).some((x) => n.includes(x));
+
+/* ------------------------------ durum ------------------------------ */
+const store = { get() { try { return JSON.parse(sessionStorage.getItem('rk_on') || 'null'); } catch (e) { return null; } }, set(o) { try { sessionStorage.setItem('rk_on', JSON.stringify(o)); } catch (e) { } }, clear() { try { sessionStorage.removeItem('rk_on'); } catch (e) { } } };
+let S = store.get() || { step: 0, ans: {}, pick: {}, consent: false, kim: { dosya: '', by: '', sex: '' } };
+let OUT = null; /* üretilen şifreli dosya bilgisi */
+let KEY = null; /* kliniğin genel anahtarı */
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const save = () => store.set(S);
+
+const b64 = (buf) => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+const unb64url = (s) => unb64(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4));
+const enc = new TextEncoder();
+
+/* ------------------------------ şifreleme ------------------------------ */
+async function loadClinicKey() {
+  const m = /[#&]k=([A-Za-z0-9_-]+)/.exec(location.hash || '');
+  if (!m) return null;
+  try {
+    const raw = unb64url(m[1]); if (raw.length !== 65 || raw[0] !== 4) return null;
+    const pub = await crypto.subtle.importKey('raw', raw, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+    const kid = b64(new Uint8Array(await crypto.subtle.digest('SHA-256', raw)).slice(0, 6));
+    return { pub, kid };
+  } catch (e) { return null; }
+}
+async function sealFor(key, obj) {
+  const eph = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'ECDH', public: key.pub }, eph.privateKey, 256);
+  const hk = await crypto.subtle.importKey('raw', bits, 'HKDF', false, ['deriveKey']);
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const aes = await crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt, info: enc.encode('RANKARA-onanket-v1') }, hk, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: enc.encode(key.kid) }, aes, enc.encode(JSON.stringify(obj)));
+  return { app: 'RANKARA-ONANKET', v: 1, kid: key.kid, epk: b64(await crypto.subtle.exportKey('raw', eph.publicKey)), salt: b64(salt), iv: b64(iv), ct: b64(ct) };
+}
+
+/* ------------------------------ QR kod ------------------------------ */
+const B45 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:';
+function b45(u) { let o = ''; for (let i = 0; i < u.length; i += 2) { if (i + 1 < u.length) { let n = u[i] * 256 + u[i + 1]; const c = n % 45; n = (n - c) / 45; const d = n % 45; o += B45[c] + B45[d] + B45[(n - d) / 45]; } else { const n = u[i]; o += B45[n % 45] + B45[Math.floor(n / 45)]; } } return o; }
+async function zip(bytes) { const cs = new CompressionStream('deflate-raw'); const w = cs.writable.getWriter(); w.write(bytes); w.close(); return new Uint8Array(await new Response(cs.readable).arrayBuffer()); }
+async function makeQR(key) {
+  const raw = packAns();
+  const eph = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'ECDH', public: key.pub }, eph.privateKey, 256);
+  const hk = await crypto.subtle.importKey('raw', bits, 'HKDF', false, ['deriveKey']);
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const aes = await crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt, info: enc.encode('SPORIUM-onanket-qr-v2') }, hk, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: enc.encode(key.kid) }, aes, await zip(enc.encode(JSON.stringify(raw)))));
+  const epk = new Uint8Array(await crypto.subtle.exportKey('raw', eph.publicKey)), kid = enc.encode(key.kid);
+  const out = new Uint8Array(2 + kid.length + 65 + 16 + 12 + ct.length); let o = 0; out[o++] = 2; out[o++] = kid.length; out.set(kid, o); o += kid.length; out.set(epk, o); o += 65; out.set(salt, o); o += 16; out.set(iv, o); o += 12; out.set(ct, o);
+  return 'SP2:' + b45(out);
+}
+const QRKEY = 'sporium_qr';
+const qrStore = { get() { try { return JSON.parse(localStorage.getItem(QRKEY) || 'null'); } catch (e) { return null; } }, set(o) { try { localStorage.setItem(QRKEY, JSON.stringify(o)); } catch (e) { } }, clear() { try { localStorage.removeItem(QRKEY); } catch (e) { } } };
+function qrImg(text) { try { const q = qrcode(0, 'L'); q.addData(text, 'Alphanumeric'); q.make(); return q.createDataURL(8, 4); } catch (e) { return ''; } }
+function qrCard() { const Q = qrStore.get(); if (!Q) return ''; const src = qrImg(Q.q);
+  return `<div class="card" style="text-align:center"><h2>Randevuda bu kodu gösterin</h2><p class="small">Hekiminiz dosyanızı açtıktan sonra kodu bilgisayarın kamerasına tutun. Ekran parlaklığını artırın.</p>
+    ${src ? `<img src="${src}" alt="Şifreli QR kod" style="width:100%;max-width:420px;image-rendering:pixelated;border:1px solid #ddd;border-radius:12px">` : '<div class="alert bad">Kod çizilemedi; aşağıdaki dosya yolunu kullanın.</div>'}
+    ${Q.by ? `<p style="margin:8px 0 0"><b>Doğum yılı ${esc(Q.by)} · ${Q.sex === 'K' ? 'Kadın' : 'Erkek'}</b><br><span class="small muted">Doldurulma tarihi ${new Date(Q.ts).toLocaleDateString('tr-TR')}</span></p>` : ''}
+    ${src ? `<div class="row" style="justify-content:center;margin-top:12px"><button class="btn org" data-a="kaydet" style="min-width:240px">Kaydet ve çık</button></div>` : ''}
+    <div class="row" style="justify-content:center;margin-top:8px">${src ? `<a class="btn" href="${src}" download="SPORIUM-kod.png">Kodu resim olarak indir</a>` : ''}<button class="btn" data-a="qrsil">Kodu sil</button></div>
+    <p class="small muted">Sayfayı kapatsanız da kod bu telefonda saklanır; bağlantıyı yeniden açtığınızda görünür. Ekran görüntüsü de alabilirsiniz.</p></div>`; }
+/* QR'a sığması için cevaplar soru sırası ve seçenek sırasıyla kodlanır; çözme yine bu sayfadaki soru tanımlarıyla yapılır */
+const QS = () => SECTIONS.flatMap((sec) => sec.q.map((q) => [sec, q]));
+const QSIG = () => SECTIONS.map((sec) => sec.id + ':' + sec.q.map((q) => q.k + (q.o ? q.o.length : '') + (q.items ? 'i' + q.items.length : '')).join(',')).join(';');
+async function qsHash() { return b64(new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(QSIG()))).slice(0, 4)); }
+let QH = ''; qsHash().then((h) => { QH = h; });
+function packAns() {
+  const a = [], pick = SECTIONS.map((sec) => (S.pick[sec.id] === 'fill' ? 'f' : S.pick[sec.id] ? 's' : '-')).join('');
+  QS().forEach(([sec, q], i) => { if (S.pick[sec.id] !== 'fill') return; const v = S.ans[q.k]; if (v == null || v === '') return; let e;
+    if (v === NEG) e = -1;
+    else if (q.t === 'single') { const j = q.o.indexOf(v); e = j >= 0 ? j : String(v); }
+    else if (q.t === 'multi') { if (!Array.isArray(v) || !v.length) return; e = v.map((x) => (x === q.none ? -2 : x === q.extra ? -3 : q.o.indexOf(x) >= 0 ? q.o.indexOf(x) : String(x))); }
+    else if (q.t === 'yn') { e = q.items.map(([k]) => ({ e: 'e', h: 'h', b: 'b' }[v[k]] || '-')).join(''); if (/^-+$/.test(e)) return; }
+    else if (q.t === 'likert') { e = q.items.map(([k]) => (typeof v[k] === 'number' ? String(v[k]) : '0')).join(''); if (/^0+$/.test(e)) return; }
+    else if (q.t === 'mat') { if (typeof v !== 'object') return; e = q.items.map(([k]) => (Number.isInteger(v[k]) ? String(v[k]) : '-')).join(''); if (/^-+$/.test(e)) return; }
+    else e = v;
+    a.push([i, e]); });
+  return { v: 3, h: QH, t: Math.round(Date.now() / 1000), b: +S.kim.by, s: S.kim.sex, p: pick, a };
+}
+function unpackAns(r) {
+  if (r.h && QH && r.h !== QH) throw new Error('surum'); const L = QS(), ans = {}, pick = {};
+  SECTIONS.forEach((sec, i) => { const c = (r.p || '')[i]; if (c === 'f') pick[sec.id] = 'fill'; else if (c === 's') pick[sec.id] = 'skip'; });
+  for (const [i, e] of r.a || []) { const x = L[i]; if (!x) continue; const q = x[1]; let v;
+    if (e === -1) v = NEG;
+    else if (q.t === 'single') v = typeof e === 'number' ? q.o[e] : e;
+    else if (q.t === 'multi') v = e.map((j) => (j === -2 ? q.none : j === -3 ? q.extra : typeof j === 'number' ? q.o[j] : j));
+    else if (q.t === 'yn') { v = {}; q.items.forEach(([k], j) => { const ch = e[j]; if (ch && ch !== '-') v[k] = ch; }); }
+    else if (q.t === 'likert') { v = {}; q.items.forEach(([k], j) => { const n = +e[j]; if (n) v[k] = n; }); }
+    else if (q.t === 'mat') { v = {}; q.items.forEach(([k], j) => { const ch = e[j]; if (ch && ch !== '-') v[k] = +ch; }); }
+    else v = e;
+    ans[q.k] = v; }
+  return { ts: new Date(r.t * 1000).toISOString(), kim: { by: r.b, sex: r.s }, ans, pick };
+}
+/* klinik uygulaması QR içindeki ham cevaplardan aynı dökümü üretir */
+async function buildFromAsync(raw) { QH = await qsHash(); return buildFrom(raw); }
+function buildFrom(raw) { if (raw && raw.v === 3) raw = unpackAns(raw); const keep = S; try { S = { ...S, ans: raw.ans || {}, pick: raw.pick || {}, kim: { dosya: '', by: raw.kim && raw.kim.by, sex: raw.kim && raw.kim.sex } }; const P = buildPayload(); P.ts = raw.ts; return JSON.parse(JSON.stringify(P)); } finally { S = keep; } }
+
+/* ------------------------------ yardımcılar ------------------------------ */
+const isNone = (q, v) => q.none && v === q.none;
+function answered(q, a) {
+  const v = a[q.k];
+  if (q.t === 'yn') return v && Object.values(v).some((x) => x === 'e' || x === 'h' || x === 'b');
+  if (q.t === 'likert') return v && Object.values(v).some((x) => typeof x === 'number');
+  if (q.t === 'mat') return v === NEG || (v && typeof v === 'object' && Object.values(v).some((x) => Number.isInteger(x)));
+  if (q.t === 'multi') return Array.isArray(v) && v.length > 0;
+  return v !== undefined && v !== null && v !== '';
+}
+const visibleQs = (sec, a) => sec.q.filter((q) => !q.when || q.when(a));
+function valText(q, v) {
+  if (v === NEG) return NEG;
+  if (q.t === 'multi') return v.join(', ');
+  if (q.t === 'yn') return q.items.filter(([k]) => v[k]).map(([k, l]) => `${l}: ${v[k] === 'e' ? 'Evet' : v[k] === 'h' ? 'Hayır' : 'Emin değilim'}`).join(' | ');
+  if (q.t === 'likert') return q.items.filter(([k]) => typeof v[k] === 'number').map(([k, l]) => `${l} ${v[k]}`).join(', ');
+  if (q.t === 'mat') return q.items.filter(([k]) => Number.isInteger(v[k])).map(([k, l, o]) => `${l}: ${(o || q.o)[v[k]]}`).join(' | ');
+  if (q.t === 'num') return v + ' ' + (q.unit || '');
+  return String(v);
+}
+function secDone(id) { return S.pick[id] === 'fill'; }
+
+/* hasta yanıtlarını iPad'in anlayacağı alanlara çevirir */
+function buildPayload() {
+  const a = S.ans, A = {}, lines = [], skipped = [], skippedQ = [];
+  const kim = { dosya: normDosya(S.kim.dosya) || '', by: +S.kim.by, sex: S.kim.sex };
+  for (const sec of SECTIONS) {
+    if (!secOn(sec)) continue;
+    if (!secDone(sec.id)) { skipped.push(sec.ad); continue; }
+    for (const q of visibleQs(sec, a)) {
+      const v = a[q.k];
+      if (!answered(q, a)) { skippedQ.push(q.l); continue; }
+      lines.push({ s: sec.ad, l: q.t === 'yn' ? q.l : q.l, v: valText(q, v) });
+      if (v === NEG) continue;
+      if (q.t === 'yn') {
+        const o = {}; for (const [k] of q.items) if (v[k] === 'e') o[k] = true; else if (v[k] === 'h') o[k] = false;
+        if (q.k === 'ek1') A.ek1 = { ...(A.ek1 || {}), ...o }; else A['ek_' + q.k] = o;
+      } else if (q.t === 'likert') {
+        const o = {}; for (const [k] of q.items) if (typeof v[k] === 'number') o[k] = v[k]; A[q.k] = o;
+      } else if (q.t === 'mat') {
+        const o = {}; for (const [k] of q.items) if (Number.isInteger(v[k])) o[k] = v[k]; A[q.k] = o;
+      } else if (q.t === 'num') A[q.k] = +v;
+      else A[q.k] = v;
+    }
+  }
+  /* aile → EK-1 12, 13, 14 */
+  const fam = a.aile;
+  if (secDone('oz') && Array.isArray(fam) && fam.length && !fam.includes('Bilmiyorum') && fam[0] !== NEG) {
+    A.ek1 = A.ek1 || {};
+    A.ek1.s12 = fam.includes('<35 yaş ani ölüm'); A.ek1.s13 = fam.some((x) => FAM_HER.includes(x)); A.ek1.s14 = fam.includes('<35 yaş pil / ICD');
+  }
+  if (A.aile) { A.aile = A.aile.filter((x) => x !== 'Bilmiyorum'); if (!A.aile.length) delete A.aile; }
+  return { app: 'RANKARA-ONANKET', v: 1, ts: new Date().toISOString(), kim, a: A, lines, skippedSections: skipped, skippedQuestions: skippedQ, surveyVersion: VERSION };
+}
+
+/* ------------------------------ ekranlar ------------------------------ */
+const LOGO = '<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#E8711A"/><path d="M32 51 L14.5 33.5 C8.5 27.5 9.5 17.5 17 14.6 C22.6 12.5 28.4 14.6 32 19.6 C35.6 14.6 41.4 12.5 47 14.6 C54.5 17.5 55.5 27.5 49.5 33.5 Z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="M5 34 H20.5 L24.5 27 L29.5 42.5 L35 18.5 L39.5 34 H59" fill="none" stroke="#E8711A" stroke-width="10" stroke-linejoin="round"/><path d="M5 34 H20.5 L24.5 27 L29.5 42.5 L35 18.5 L39.5 34 H59" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const hdrBar = () => `<div class="top">${LOGO}<div><b>SPORIUM · ${esc(CLINIC.pol)}</b><small>${esc(CLINIC.ad)}</small></div></div>`;
+const prog = () => { const i = FLOW.indexOf(S.cur); return `<div class="bar" aria-hidden="true"><i style="width:${Math.round(100 * i / (FLOW.length - 1))}%"></i></div>`; };
+
+function vIntro() {
+  return `${hdrBar()}<h1>Spor Kardiyolojisi Ön Değerlendirme Anketi</h1>
+  <div class="card purpose"><h2>Bu anket ne için?</h2>
+    <p>Randevunuzdan önce kısa bir anket doldurmanız, hekiminizin vizit süresini muayeneye, EKG’ye ve kalp ultrasonuna ayırmasını sağlar. Cevaplarınız, spor yaparken kalbiniz için bir risk olup olmadığını değerlendirmemize yardım eder.</p>
+    <p><b>Bu anket tanı koymaz, EKG ve muayenenin yerini tutmaz, sağlık raporu yerine geçmez.</b> Bilgileriniz reklam ya da ticari bir amaçla kullanılmaz. Bilimsel bir çalışmada kullanılmaları ancak sizin ayrıca vereceğiniz yazılı onayla olur.</p></div>
+  <div class="card"><h2>Doldurmak tamamen sizin tercihiniz</h2>
+    <ul class="tick"><li>Anketi doldurmak zorunda değilsiniz. Doldurmazsanız aynı sorular randevuda yüz yüze sorulur.</li>
+    <li>Her bölümün başında <b>“Vizitte konuşalım”</b> diyerek o bölümü atlayabilirsiniz.</li>
+    <li>Cevaplamak istemediğiniz soruyu boş bırakabilirsiniz; hassas sorularda ayrıca <b>“Yanıtlamak istemiyorum”</b> seçeneği vardır.</li>
+    <li>Cevaplarınızı randevuda hekiminizle birlikte gözden geçirip düzeltebilirsiniz.</li></ul></div>
+  <div class="card"><h2>Hangi bilgiler isteniyor?</h2>
+    <p>Bu anketteki cevaplar <b>sağlık bilgisidir</b> ve kişisel verilerin korunmasında özel nitelikli veri sayılır. Ad, soyad, T.C. kimlik numarası, telefon ve adres <b>sorulmaz</b>. Cevaplarınız, randevunuzda hekiminizin bilgisayarında açılan dosyanıza <b>QR kod okutularak</b> eklenir. Eşleştirmeyi doğrulamak için yalnızca doğum yılınız ve cinsiyetiniz sorulur.</p></div>
+  <div class="card"><h2>Bilgileriniz nasıl korunur?</h2>
+    <ul class="tick"><li><b>Cevaplarınız yalnızca bu telefonda işlenir.</b> E-postaya, Google’a, bir forma ya da herhangi bir sunucuya gönderilmez.</li>
+    <li>Anketin sonunda cevaplarınız <b>şifreli bir QR koda</b> dönüştürülür. Kodu yalnızca kliniğin bilgisayarındaki anahtar açabilir; kodun görüntüsü başkasının eline geçse bile içi okunamaz.</li>
+    <li>Randevuya geldiğinizde QR kodu telefonunuzdan hekiminize gösterirsiniz; kod okutularak dosyanıza eklenir.</li>
+    <li>Doldururken cevaplarınız bu telefonda yalnızca açık sekmede geçici tutulur. Anket bittiğinde telefonda yalnızca şifreli QR kod saklanır; bu kodu sayfadaki düğmeyle istediğiniz zaman silebilirsiniz.</li>
+    <li>Klinikte kayıtlar şifreli olarak yalnızca poliklinik cihazında saklanır, internete ya da hastane dışındaki bir sisteme aktarılmaz.</li>
+    <li>Bu sayfayı barındıran sunucu yalnızca sayfanın kendisini sunar, cevaplarınız ona ulaşmaz. Sayfayı açarken IP adresiniz barındırıcının teknik günlüklerine düşebilir.</li></ul>
+    <p class="small muted">Kişisel verilerinizin işlenmesine ilişkin aydınlatma metni randevuda size verilecek, açık rızanız yazılı olarak alınacaktır. Kişisel Verilerin Korunması Kanunu’nun 11. maddesindeki haklarınız (bilgi isteme, düzeltme, silme gibi) için hastanemizin veri sorumlusuna başvurabilirsiniz.${CLINIC.kvkkIletisim ? ' ' + esc(CLINIC.kvkkIletisim) : ''}</p></div>
+  <div class="card"><h2>18 yaşından küçükler</h2><p>18 yaşından küçükseniz anketi anne ya da babanızla birlikte doldurun; randevuya da velinizle gelin.</p></div>
+  <div class="card"><label class="check"><input type="checkbox" id="consent" ${S.consent ? 'checked' : ''}><span>Yukarıdakileri okudum. Anketi kendi isteğimle dolduruyorum ve cevaplarımın şifreli olarak bu kliniğin hekimine iletilmesini istiyorum.</span></label></div>`;
+}
+function vKim() {
+  const yr = new Date().getFullYear(); const years = []; for (let y = yr - 14; y >= 1935; y--) years.push(y);
+  const k = S.kim;
+  return `${hdrBar()}${prog()}<div class="steplabel">Kimlik bilgisi içermez</div><h1>Doğum yılınız ve cinsiyetiniz</h1>
+  <div class="card purpose"><p class="small" style="margin:0">Bu iki bilgi, randevuda kodunuz okutulduğunda cevaplarınızın doğru dosyaya eklendiğini doğrulamak için sorulur. Ad ve T.C. kimlik numarası sorulmaz.</p></div>
+  <div class="q"><p class="ql">Doğum yılınız</p><select id="by"><option value="">Seçin</option>${years.map((y) => `<option value="${y}" ${String(k.by) === String(y) ? 'selected' : ''}>${y}</option>`).join('')}</select></div>
+  <div class="q"><p class="ql">Cinsiyetiniz</p><div class="chips">${[['E', 'Erkek'], ['K', 'Kadın']].map(([v, l]) => `<button class="chip" data-a="sex" data-v="${v}" aria-pressed="${k.sex === v}">${l}</button>`).join('')}</div></div>`;
+}
+function qHTML(q) {
+  const v = S.ans[q.k]; const neg = v === NEG; let body = '';
+  const negChip = q.neg ? `<button class="chip atla" data-a="neg" data-k="${q.k}" aria-pressed="${neg}">${NEG}</button>` : '';
+  if (q.t === 'single') body = `<div class="chips">${q.o.map((o) => `<button class="chip" data-a="single" data-k="${q.k}" data-v="${esc(o)}" aria-pressed="${v === o}">${esc(o)}</button>`).join('')}${negChip}</div>`;
+  else if (q.t === 'multi') { const arr = Array.isArray(v) ? v : []; const all = [...q.o, ...(q.none ? [q.none] : []), ...(q.extra ? [q.extra] : [])];
+    body = `<div class="chips">${all.map((o) => `<button class="chip" data-a="multi" data-k="${q.k}" data-v="${esc(o)}" aria-pressed="${arr.includes(o)}">${esc(o)}</button>`).join('')}${negChip}</div>`; }
+  else if (q.t === 'yn') { const o = (v && typeof v === 'object') ? v : {};
+    body = `<div class="yn">${q.items.map(([k, l]) => `<div class="it"><p class="t">${esc(l)}</p><div class="chips">${[['e', 'Evet'], ['h', 'Hayır'], ['b', 'Emin değilim']].map(([c, t]) => `<button class="chip" data-a="yn" data-k="${q.k}" data-i="${k}" data-v="${c}" aria-pressed="${o[k] === c}">${t}</button>`).join('')}</div></div>`).join('')}</div>`; }
+  else if (q.t === 'likert') { const o = (v && typeof v === 'object') ? v : {};
+    body = `<div class="lk">${q.items.map(([k, l, lo, hi]) => `<div class="it"><p class="t">${esc(l)}</p><div class="row7">${[1, 2, 3, 4, 5, 6, 7].map((n) => `<button class="chip" data-a="lk" data-k="${q.k}" data-i="${k}" data-v="${n}" aria-pressed="${o[k] === n}">${n}</button>`).join('')}</div><div class="ends"><span>${esc(lo)}</span><span>${esc(hi)}</span></div></div>`).join('')}</div>`; }
+  else if (q.t === 'mat') { const o = (v && typeof v === 'object') ? v : {};
+    body = `<div class="yn">${q.items.map(([k, l, io]) => `<div class="it"><p class="t">${esc(l)}</p><div class="chips">${(io || q.o).map((t, j) => `<button class="chip" data-a="mat" data-k="${q.k}" data-i="${k}" data-v="${j}" aria-pressed="${o[k] === j}">${esc(t)}</button>`).join('')}</div></div>`).join('')}${negChip ? `<div class="chips">${negChip}</div>` : ''}</div>${q.uyari && q.uyari(o) ? `<div class="alert bad">${esc(q.uyari(o))}</div>` : ''}`; }
+  else if (q.t === 'num') body = `<div class="num"><input type="number" inputmode="${q.dec ? 'decimal' : 'numeric'}" step="${q.dec ? '0.5' : '1'}" min="${q.min}" max="${q.max}" data-a="num" data-k="${q.k}" value="${v ?? ''}"><span>${esc(q.unit || '')}</span></div>`;
+  else if (q.t === 'text') body = `<textarea data-a="text" data-k="${q.k}" maxlength="300" placeholder="İsteğe bağlı">${esc(v ?? '')}</textarea>`;
+  return `<div class="q"><p class="ql">${esc(q.l)}</p>${q.help ? `<p class="help">${esc(q.help)}</p>` : ''}${body}</div>`;
+}
+function vSec(sec) {
+  const p = S.pick[sec.id];
+  const head = `${hdrBar()}${prog()}<div class="steplabel">Bölüm ${SECTIONS.filter(secOn).indexOf(sec) + 1} / ${SECTIONS.filter(secOn).length}</div><h1>${esc(sec.ad)}</h1><div class="card purpose"><p class="small" style="margin:0"><b>Neden soruyoruz?</b> ${esc(sec.ne)}</p></div>${sec.uyari ? `<div class="alert bad">${esc(sec.uyari)}</div>` : ''}`;
+  if (!p) return `${head}<div class="card"><h2>Bu bölümü şimdi doldurmak ister misiniz?</h2><p class="muted">İstemezseniz bu sorular randevuda yüz yüze sorulur.</p><div class="row"><button class="btn pri" data-a="pick" data-id="${sec.id}" data-v="fill">Dolduracağım</button><button class="btn" data-a="pick" data-id="${sec.id}" data-v="skip">Vizitte konuşalım</button></div></div>`;
+  if (p === 'skip') return `${head}<div class="card"><p>Bu bölümü atladınız; sorular randevuda sorulacak.</p><button class="btn sm" data-a="pick" data-id="${sec.id}" data-v="fill">Yine de doldurmak istiyorum</button></div>`;
+  return `${head}<p class="small muted">Cevaplamak istemediğiniz soruyu boş bırakabilirsiniz.</p>${visibleQs(sec, S.ans).map(qHTML).join('')}<div class="row" style="margin-top:6px"><button class="btn sm" data-a="pick" data-id="${sec.id}" data-v="skip">Bu bölümü vizitte konuşalım</button></div>`;
+}
+function vReview() {
+  const P = buildPayload(); const secs = {}; P.lines.forEach((x) => (secs[x.s] = secs[x.s] || []).push(x));
+  const sym = S.ans.ek1 && ['s5', 's6', 's7', 's10'].some((k) => S.ans.ek1[k] === 'e') && secDone('kalp');
+  return `${hdrBar()}${prog()}<h1>Cevaplarınızı gözden geçirin</h1><p class="muted">Bu cevaplar randevuda hekiminizin önüne gelecek. Hatalıysa ilgili bölüme dönüp düzeltebilirsiniz.</p>
+  ${sym ? '<div class="alert warn">Egzersizle ilgili kalp yakınması bildirdiniz. Bunu randevuda öncelikle konuşacağız. Yakınma şu anda sürüyorsa randevuyu beklemeyin; en yakın acile başvurun ya da 112’yi arayın.</div>' : ''}
+  ${Object.keys(secs).length ? Object.entries(secs).map(([s, ls]) => `<div class="card"><h3>${esc(s)}</h3><dl>${ls.map((x) => `<dt>${esc(x.l)}</dt><dd>${esc(x.v)}</dd>`).join('')}</dl><div class="sec"><button class="btn sm" data-a="goto" data-v="${SECTIONS.find((z) => z.ad === s).id}">Düzenle</button></div></div>`).join('') : '<div class="card"><p>Hiçbir bölümü doldurmadınız. İsterseniz yalnızca dosya numaranızı içeren boş bir dosya oluşturabilir ya da anketi randevuda yüz yüze yapabilirsiniz.</p></div>'}
+  ${P.skippedSections.length ? `<div class="card"><h3>Randevuya bıraktığınız bölümler</h3><p class="muted" style="margin:0">${P.skippedSections.map(esc).join(', ')}</p></div>` : ''}
+  <div class="card"><p class="small muted" style="margin:0">“Kodu oluştur” dediğinizde cevaplarınız kliniğin anahtarıyla şifrelenir ve bir QR kod oluşur. Bu kod yalnızca kliniğin bilgisayarında açılabilir.</p></div>`;
+}
+const BRING = ['Kimliğiniz ve randevu bilginiz', 'Daha önce yaptırdığınız EKG, kalp ultrasonu (eko), efor testi, Holter, kan tahlili ve görüntüleme sonuçları (varsa CD’leri)', 'Kullandığınız ilaçların kutuları ya da listesi, kullandığınız takviye ürünleri', 'Akıllı saat kullanıyorsanız telefonunuzda: saatle alınmış EKG kayıtları ve sabah dinlenirken yapılmış bir “Health Snapshot” (sağlık anlık görüntüsü) raporu', 'Lisanslı sporcuysanız lisansınız ve kulüp sağlık raporunuz', 'Varsa daha önce size söylenen spor kısıtlamasına ilişkin belge'];
+function vBitti() { const Q = qrStore.get();
+  return `${hdrBar()}<h1>Kodunuz kaydedildi</h1>
+  <div class="alert ok">${Q ? 'Şifreli kodunuz bu telefonda saklandı.' : 'Kod bu telefonda bulunamadı; anketi yeniden doldurun.'}${S.resimOk ? ' Kodun resmi de kaydedildi.' : ''}</div>
+  <div class="card"><h2>Randevu günü</h2><ul class="tick"><li>Size gönderilen bağlantıyı yeniden açın; kodunuz ekranda görünür.</li><li>Ya da galerinize kaydettiğiniz kod resmini ya da ekran görüntüsünü açın.</li><li>Kodu hekiminize gösterin; kod okutularak dosyanıza eklenir.</li></ul>
+    ${S.resimOk ? '' : '<p class="small muted">Kodun resmini kaydetmediyseniz bağlantıyı yeniden açıp kodun ekran görüntüsünü alabilirsiniz.</p>'}</div>
+  <div class="card"><h2>Randevuya gelirken yanınızda bulundurun</h2><ul class="tick">${BRING.map((b) => `<li>${esc(b)}</li>`).join('')}</ul></div>
+  <div class="card"><p style="margin:0">Bu sayfayı şimdi kapatabilirsiniz.</p></div>
+  ${Q ? '<div class="row"><button class="btn" data-a="kodgoster">Kodu yeniden göster</button></div>' : ''}`; }
+function vOut() {
+  const P = OUT.payload;
+  return `${hdrBar()}<h1>QR kodunuz hazır</h1>
+  <div class="alert ok">Cevaplarınız şifrelendi. Kod yalnızca kliniğin bilgisayarında açılabilir.</div>
+  ${qrCard()}
+  <details class="card"><summary><b>Başka bir yol: dosya olarak gönderin</b></summary>
+    <p>“Dosyayı paylaş”a dokunun, açılan menüden bir yöntem seçin. Hangi yöntemi seçerseniz seçin dosyanın içi şifreli olduğu için okunamaz.</p>
+    <ul class="tick"><li><b>WhatsApp:</b> size bağlantıyı gönderen yazışmaya dosyayı ekleyin.</li><li><b>Android:</b> Quick Share, Bluetooth ya da e-posta.</li>${CLINIC.eposta ? `<li><b>E-posta:</b> dosyayı <b>${esc(CLINIC.eposta)}</b> adresine ek olarak gönderin.</li>` : ''}<li><b>Başka bir yöntem bulamazsanız:</b> “Telefona kaydet”i seçin, randevuda ekibimize gösterin.</li></ul>
+    <div class="row"><button class="btn org" data-a="share">Dosyayı paylaş</button><button class="btn" data-a="dl">Telefona kaydet</button></div>
+    <p class="small muted" style="margin-top:12px">Dosya yalnızca kliniğin cihazında açılabilir. Kliniğin dışında kimseye göndermenize gerek yok.</p>
+    <p class="small"><a href="#" data-a="copy">Şifreli kodu kopyala</a> (paylaşım menüsü çalışmazsa)</p></details>
+  <div class="card"><h2>Randevuya gelirken yanınızda bulundurun</h2><ul class="tick">${BRING.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>
+    <p class="small muted">Efor testi ya da başka bir tetkik planlanmışsa kıyafet, ayakkabı, yemek ve kafein ile ilgili hazırlık bilgisi randevu verilirken ayrıca söylenir.${CLINIC.hazirlik ? ' ' + esc(CLINIC.hazirlik) : ''}</p></div>
+  <div class="card"><h2>Nasıl geleceksiniz?</h2><ul class="tick"><li>Randevu saatinden yaklaşık 15 dakika önce gelin.</li><li>Vizitte sırasıyla görüşme, muayene, EKG ve kalp ultrasonu yapılır; gerekirse ek tetkik planlanır.</li><li>Gerekirse bazı kısa ölçekleri (uyku, ruh hali, beslenme) ekibimiz sizinle yüz yüze uygular.</li>
+    ${CLINIC.adres ? `<li>Adres: ${esc(CLINIC.adres)}</li>` : ''}${CLINIC.ulasim ? `<li>Ulaşım: ${esc(CLINIC.ulasim)}</li>` : ''}${CLINIC.tel ? `<li>Telefon: ${esc(CLINIC.tel)}</li>` : ''}${CLINIC.randevuNot ? `<li>${esc(CLINIC.randevuNot)}</li>` : ''}</ul>
+    <p class="small muted" style="margin:0">${esc(CLINIC.ad)} · ${esc(CLINIC.pol)}</p></div>
+  <div class="card"><h3>Kendi kopyanız</h3><p class="small muted">İsterseniz verdiğiniz cevapların okunabilir bir kopyasını alabilirsiniz. Kopya şifrelenmez; telefonunuzda nerede saklanacağı size aittir.</p><div class="row"><button class="btn sm" data-a="copytxt">Cevaplarımı metin olarak kopyala</button><button class="btn sm" data-a="wipe">Telefondaki taslağı sil</button></div></div>`;
+}
+function vError(m) { return `${hdrBar()}<h1>Bağlantı eksik</h1><div class="alert bad">${esc(m)}</div><p class="muted">Lütfen kliniğin size gönderdiği bağlantının tamamını açın. Sorun sürerse randevuda anketi yüz yüze yapabiliriz.</p>`; }
+
+/* ------------------------------ çizim ------------------------------ */
+function validKim() { return !!S.kim.by && !!S.kim.sex; }
+function normDosya(x) { const m = /^\s*([A-Za-z]{2})\s*-?\s*(\d{1,4})\s*$/.exec(x || ''); return m ? m[1].toUpperCase() + '-' + m[2].padStart(4, '0') : null; }
+function render() {
+  const nav = $('#nav'), nin = $('#navin'); let html = '', navHTML = ''; S.cur = S.cur || FLOW[S.step || 0];
+  const cur = S.cur;
+  if (!KEY) { $('#app').innerHTML = vError('Bu bağlantıda kliniğin şifreleme anahtarı yok ya da bozuk.'); nav.hidden = true; return; }
+  if (cur === 'intro' && !S.kodGec && qrStore.get() && !OUT) { S.cur = 'kod'; }
+  if (S.cur === 'kod') { html = `${hdrBar()}<h1>Daha önce oluşturduğunuz kod</h1>${qrCard()}<div class="card"><button class="btn" data-a="qryeni">Anketi yeniden doldur</button></div>`; navHTML = ''; }
+  else if (cur === 'intro') { html = vIntro(); navHTML = `<button class="btn pri" data-a="next" ${S.consent ? '' : 'disabled'}>Başla</button>`; }
+  else if (cur === 'kim') { html = vKim(); navHTML = `<button class="btn" data-a="prev">‹ Geri</button><button class="btn pri" data-a="next" ${validKim() ? '' : 'disabled'}>Devam</button>`; }
+  else if (cur === 'review') { html = vReview(); navHTML = `<button class="btn" data-a="prev">‹ Geri</button><button class="btn org" data-a="make">Kodu oluştur</button>`; }
+  else if (cur === 'out') { html = vOut(); navHTML = ''; }
+  else if (cur === 'bitti') { html = vBitti(); navHTML = ''; }
+  else { const sec = SECID[cur]; html = vSec(sec); navHTML = `<button class="btn" data-a="prev">‹ Geri</button><button class="btn pri" data-a="next">${S.pick[cur] ? 'Devam' : 'Atla'}</button>`; }
+  const y = window.scrollY; $('#app').innerHTML = html; nin.innerHTML = navHTML; nav.hidden = !navHTML;
+  if (S.keepScroll) { window.scrollTo(0, y); S.keepScroll = false; } else window.scrollTo(0, 0);
+}
+function go(id) { S.cur = id; S.step = FLOW.indexOf(id); save(); render(); }
+const toast = (m) => { const t = document.createElement('div'); t.textContent = m; t.style.cssText = 'position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#13263A;color:#fff;padding:12px 18px;border-radius:12px;z-index:9;font-size:16px'; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); };
+
+function plainText() { const P = OUT ? OUT.payload : buildPayload(); const g = {}; P.lines.forEach((x) => (g[x.s] = g[x.s] || []).push(x)); return `Spor Kardiyolojisi Ön Değerlendirme Anketi\nDosya: ${P.kim.dosya}\n\n` + Object.entries(g).map(([s, ls]) => s + '\n' + ls.map((x) => `- ${x.l}: ${x.v}`).join('\n')).join('\n\n') + (P.skippedSections.length ? '\n\nRandevuya bırakılan bölümler: ' + P.skippedSections.join(', ') : ''); }
+
+/* ------------------------------ olaylar ------------------------------ */
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-a]'); if (!b || b.disabled || b.tagName === 'INPUT' || b.tagName === 'TEXTAREA') return;
+  const a = b.dataset.a, k = b.dataset.k, v = b.dataset.v, A = S.ans;
+  const q = k ? SECTIONS.flatMap((s) => s.q).find((x) => x.k === k) : null;
+  S.keepScroll = true;
+  switch (a) {
+    case 'next': { const i = FLOW.indexOf(S.cur); go(FLOW[Math.min(i + 1, FLOW.length - 1)]); return; }
+    case 'prev': { const i = FLOW.indexOf(S.cur); go(FLOW[Math.max(i - 1, 0)]); return; }
+    case 'goto': go(v); return;
+    case 'sex': S.kim.sex = v; break;
+    case 'pick': S.pick[b.dataset.id] = v; break;
+    case 'single': A[k] = A[k] === v ? undefined : v; break;
+    case 'neg': A[k] = A[k] === NEG ? undefined : NEG; break;
+    case 'multi': { let arr = Array.isArray(A[k]) ? [...A[k]] : []; if (A[k] === NEG) arr = [];
+      if (arr.includes(v)) arr = arr.filter((x) => x !== v);
+      else if (v === q.none || v === q.extra) arr = [v];
+      else arr = [...arr.filter((x) => x !== q.none && x !== q.extra), v];
+      A[k] = arr.length ? arr : undefined; break; }
+    case 'yn': { const o = { ...(A[k] && typeof A[k] === 'object' ? A[k] : {}) }; const i = b.dataset.i; o[i] = o[i] === v ? undefined : v; A[k] = o; break; }
+    case 'mat': { const o = { ...(A[k] && typeof A[k] === 'object' ? A[k] : {}) }; const i = b.dataset.i, n = +v; o[i] = o[i] === n ? undefined : n; A[k] = o; break; }
+    case 'lk': { const o = { ...(A[k] && typeof A[k] === 'object' ? A[k] : {}) }; const i = b.dataset.i, n = +v; o[i] = o[i] === n ? undefined : n; A[k] = o; break; }
+    case 'make': {
+      try { const P = buildPayload(); const box = await sealFor(KEY, P); const text = JSON.stringify(box); qrStore.set({ q: await makeQR(KEY), ts: Date.now(), by: S.kim.by, sex: S.kim.sex });
+        OUT = { payload: P, text, name: `SPORIUM-onanket-${Array.from(crypto.getRandomValues(new Uint8Array(3)), (x) => x.toString(16).padStart(2, '0')).join('')}.json` }; store.clear(); S.cur = 'out'; render();
+      } catch (err) { toast('Şifreleme yapılamadı. Tarayıcınızı güncelleyip yeniden deneyin.'); } return; }
+    case 'share': { const f = new File([OUT.text], OUT.name, { type: 'application/json' });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: 'SPORIUM ön anket' }); } catch (err) { if (!err || err.name !== 'AbortError') toast('Paylaşılamadı; “Telefona kaydet”i deneyin'); } }
+      else toast('Bu telefon dosya paylaşımını desteklemiyor; “Telefona kaydet”i kullanın');
+      return; }
+    case 'dl': { const bl = new Blob([OUT.text], { type: 'application/json' }); const u = URL.createObjectURL(bl); const an = document.createElement('a'); an.href = u; an.download = OUT.name; document.body.appendChild(an); an.click(); setTimeout(() => { URL.revokeObjectURL(u); an.remove(); }, 4000); toast('Dosya kaydedildi'); return; }
+    case 'kaydet': { const Q = qrStore.get(); let ok = false;
+      if (Q) { try { const src = qrImg(Q.q); const bl = await (await fetch(src)).blob(); const f = new File([bl], 'SPORIUM-kod.png', { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: 'SPORIUM ön anket kodu' }); ok = true; } catch (err) { ok = false; } }
+        else { const u = URL.createObjectURL(bl); const an = document.createElement('a'); an.href = u; an.download = 'SPORIUM-kod.png'; document.body.appendChild(an); an.click(); setTimeout(() => { URL.revokeObjectURL(u); an.remove(); }, 4000); ok = true; } } catch (err) { ok = false; } }
+      store.clear(); OUT = null; S = { step: 0, ans: {}, pick: {}, consent: false, kim: { dosya: '', by: '', sex: '' }, cur: 'bitti', resimOk: ok }; render(); return; }
+    case 'kodgoster': S.cur = 'kod'; render(); return;
+    case 'qrsil': qrStore.clear(); toast('Kod bu telefondan silindi'); if (S.cur === 'kod') { S.cur = 'intro'; } render(); return;
+    case 'qryeni': S.cur = 'intro'; S.kodGec = true; render(); return;
+    case 'copy': try { await navigator.clipboard.writeText(OUT.text); toast('Şifreli kod kopyalandı'); } catch (err) { toast('Kopyalanamadı'); } return;
+    case 'copytxt': try { await navigator.clipboard.writeText(plainText()); toast('Cevaplarınız kopyalandı'); } catch (err) { toast('Kopyalanamadı'); } return;
+    case 'wipe': store.clear(); S = { step: 0, ans: {}, pick: {}, consent: false, kim: { dosya: '', by: '', sex: '' } }; toast('Telefondaki taslak silindi'); return;
+  }
+  save(); render();
+});
+document.addEventListener('change', (e) => {
+  const t = e.target;
+  if (t.id === 'consent') { S.consent = t.checked; save(); S.keepScroll = true; render(); return; }
+  if (t.id === 'by') { S.kim.by = t.value; save(); S.keepScroll = true; render(); return; }
+  if (t.id === 'dosya') { S.kim.dosya = t.value; save(); S.keepScroll = true; render(); return; }
+});
+document.addEventListener('input', (e) => {
+  const t = e.target; const k = t.dataset && t.dataset.k; if (!k) return;
+  const q = SECTIONS.flatMap((s) => s.q).find((x) => x.k === k);
+  if (t.dataset.a === 'text') S.ans[k] = t.value.slice(0, 300) || undefined;
+  else if (t.dataset.a === 'num') { const n = parseFloat(String(t.value).replace(',', '.')); S.ans[k] = (isFinite(n) && n >= q.min && n <= q.max) ? n : undefined; }
+  save();
+});
+document.addEventListener('input', (e) => { if (e.target.id === 'dosya') { S.kim.dosya = e.target.value; save(); const nb = document.querySelector('#navin .pri'); if (nb) nb.disabled = !validKim(); } });
+
+(async function boot() {
+  KEY = await loadClinicKey();
+  if (S.cur && !FLOWALL.includes(S.cur)) S.cur = 'intro';
+  if (S.cur === 'out') S.cur = qrStore.get() ? 'kod' : 'review';
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,4 +1,7 @@
 # rankara
+## Sürüm 8.5
+- Kayıt ekranında bölümler solda, numaralı bir liste halinde; bulunulan bölüm turuncu, tamamlananlar yeşil onay işaretiyle görünür. Dar ekranda eskisi gibi üstte kayan satır.
+
 ## Sürüm 8.4
 - Ön ankette kod oluşunca "Kaydet ve çık" düğmesi: kodun resmi telefona kaydedilir (paylaşım menüsünden galeriye ya da indirme), cevaplar tarayıcıdan silinir, "Kodunuz kaydedildi" ekranı ve randevu günü yapılacaklar gösterilir. Kod telefonda saklanmaya devam eder.
 

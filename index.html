@@ -96,6 +96,16 @@ body.wizwide .wrap, body.wizwide .navbar .inner { max-width: 1320px; }
 .stepnav button.done { color: var(--ink, inherit); border-color: var(--rkline); }
 .stepnav button[aria-current="true"] { background: var(--org); border-color: var(--org); color: #fff; }
 .stepnav button:disabled { opacity: .45; cursor: not-allowed; }
+.stepnav button .n { flex: none; min-width: 22px; height: 22px; border-radius: 999px; background: var(--surface2); color: var(--muted); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; padding: 0 4px; }
+.stepnav button.done .n { background: #E3F1E8; color: #1E7A45; }
+.stepnav button[aria-current="true"] .n { background: #fff; color: var(--org); }
+.wizlay { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 20px; align-items: start; }
+.wizlay > .stepnav { flex-direction: column; gap: 4px; position: sticky; top: 12px; max-height: calc(100vh - 130px); overflow-x: hidden; overflow-y: auto; margin: 0; padding: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
+.wizlay > .stepnav button { display: flex; gap: 10px; align-items: flex-start; text-align: left; white-space: normal; border: 0; border-radius: 10px; padding: 9px 10px; line-height: 1.3; }
+.wizlay > .stepnav button:not([aria-current="true"]):not(:disabled):hover { background: var(--surface2); }
+.wizlay > .stepnav button[aria-current="true"] { box-shadow: 0 2px 8px rgba(232, 113, 26, .3); }
+.wizmain { min-width: 0; }
+@media (max-width: 900px) { .wizlay { display: block; } .wizlay > .stepnav { flex-direction: row; position: static; max-height: none; overflow-x: auto; overflow-y: hidden; background: none; border: 0; padding: 2px 2px 10px; margin: 4px 0 6px; } .wizlay > .stepnav button { white-space: nowrap; border: 1.5px solid var(--line); border-radius: 999px; } }
 .pgsub { font-size: 18px; margin: 18px 0 8px; color: var(--muted); }
 @media (min-width: 1000px) { .wizcols { column-count: 2; column-gap: 36px; } .wizcols > * { break-inside: avoid; -webkit-column-break-inside: avoid; } .wizcols > .fld { border-bottom: 1px solid var(--line); } }
 .steplabel { font-size: 14px; color: var(--muted); font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
@@ -2726,6 +2736,7 @@ function render() {
   const views = { loading: vLoading, nodb: vNoDb, setup: vSetup, lock: vLock, home: vHome, data: vData, grp: vGroup, clinic: vClinic, newp: vNewP, patient: vPatient, wiz: vWiz, trend: vTrend, report: vReport, settings: vSettings, forms: vForms, cam: vCam, plist: vPList, kalp: vKalp };
   document.body.classList.toggle('rkmode', !!(S.cur && ['patient', 'wiz', 'report', 'trend', 'kalp'].includes(S.view) && (S.pts.get(S.cur) || {}).rankara === 'Evet'));
   $('#app').innerHTML = (views[S.view] || vLoading)(); renderNav();
+  { const cur = document.querySelector('.wizlay > .stepnav [aria-current="true"]'); if (cur) { const nv = cur.parentElement; if (cur.offsetTop < nv.scrollTop + 8 || cur.offsetTop + cur.offsetHeight > nv.scrollTop + nv.clientHeight - 8) nv.scrollTop = Math.max(0, cur.offsetTop - nv.clientHeight / 3); } }
 }
 function topbar(right = '', sub = 'SPORIUM EKOSİSTEMİ · Spor kardiyolojisi kayıt ve izlem') {
   const noBack = ['home', 'lock', 'setup', 'loading', 'nodb', 'wiz'].includes(S.view);
@@ -2750,7 +2761,7 @@ async function secureExit(force) {
   lock('Güvenli çıkış yapıldı. Sporcu verileri ekrandan ve bellekten silindi.' + (n ? ' Açık formdaki bilgiler kaydedildi.' : ''));
 }
 /* Güncelle: sunucudaki sürümü denetler; yeni sürüm varsa eski önbelleği silip yeni sürümle yeniden açar (kayıtlar etkilenmez) */
-const APP_VER = '8.4';
+const APP_VER = '8.5';
 async function appUpdate() {
   if (S.wiz && !S.wiz.saved) { toast('Önce açık formu kaydedin ya da vazgeçin'); return; }
   if (!navigator.onLine) { toast('Güncelleme için internet bağlantısı gerekir'); return; }
@@ -3095,13 +3106,14 @@ function vWiz() {
   if (!ozet && pages[pi] && pages[pi][0] !== W.step) W.step = pages[pi][0];
   const nPg = pages.length + 1; const page = ozet ? null : pages[pi];
   let gateBefore = false; const nav = pages.map((pg, i) => { const dis = gateBefore; if (pg.some((j) => f.steps[j].gate && f.steps[j].gate(D, ctx))) gateBefore = true;
-    return `<button data-a="wizgo" data-v="${pg[0]}" ${i === pi ? 'aria-current="true"' : ''} class="${i < pi ? 'done' : ''}" ${dis && i > pi ? 'disabled' : ''}>${esc(pageLabel(f, pg))}</button>`; }).join('') + `<button data-a="wizgo" data-v="${f.steps.length}" ${ozet ? 'aria-current="true"' : ''} ${gateBefore ? 'disabled' : ''}>Özet ve rapor</button>`;
+    return `<button data-a="wizgo" data-v="${pg[0]}" ${i === pi ? 'aria-current="true"' : ''} class="${i < pi ? 'done' : ''}" ${dis && i > pi ? 'disabled' : ''}><span class="n">${i < pi ? '✓' : i + 1}</span><span>${esc(pageLabel(f, pg))}</span></button>`; }).join('') + `<button data-a="wizgo" data-v="${f.steps.length}" ${ozet ? 'aria-current="true"' : ''} ${gateBefore ? 'disabled' : ''}><span class="n">${pages.length + 1}</span><span>Özet ve rapor</span></button>`;
   const title = ozet ? 'Özet ve rapor' : pageLabel(f, page);
   const nestBar = W.nested ? `<div class="alert ok" style="margin-bottom:10px">Geçmiş ${esc(String(W.rec.d.gtur || 'tetkik').toLocaleLowerCase('tr-TR'))} sonucu giriliyor. Tarihini seçip değerleri girin ve Kaydet’e basın; ana kayda aynı sayfaya dönülür.</div>` : '';
-  const hdr = `${topbar(`<button class="btn" data-a="wizcancel">${W.edit && W.saved ? 'Kapat' : 'Vazgeç'}</button>${W.edit && !ozet ? `<button class="btn pri" data-a="wizsave">${W.saved ? 'Kaydedildi ✓' : 'Kaydet'}</button>` : ''}`, c.ad)}<div id="asv" class="small muted" style="text-align:right;margin:-6px 0 6px">${W.lastJ ? 'Otomatik kaydedildi' : 'Form 3 dakikada bir otomatik kaydedilir'}</div>${W.edit ? '<div class="small muted" style="margin:-4px 0 8px">Kayıt düzenleniyor. Üstteki bölümlerden istediğinize geçin, değeri girin ve Kaydet’e basın.</div>' : ''}<div class="row between"><div class="steplabel">${f.ad} · Bölüm ${pi + 1} / ${nPg} · ${esc(fileNo(p, c.k))}</div></div><div class="progress"><i style="width:${Math.round(100 * (pi + 1) / nPg)}%"></i></div><div class="stepnav" role="navigation" aria-label="Bölümler">${nav}</div><h2 style="margin-bottom:12px">${esc(title)}</h2>${nestBar}${alertsHTML(ctx)}`;
-  if (ozet) return hdr + `<div class="card row between"><span class="muted small">Raporu kontrol edin. Kaydet’e basınca kayıt şifrelenerek saklanır.</span><div class="row"><button class="btn pri big" data-a="wizsave">${W.saved ? 'Kaydedildi ✓' : 'Kaydet'}</button><button class="btn big" data-a="pdf" ${S.dl ? '' : 'hidden'}>PDF rapor</button><button class="btn big" data-a="ozetdocx" ${S.dl ? '' : 'hidden'}>Özet (Word)</button></div></div><div class="sheetwrap" style="margin-top:14px">${reportHTML(p, c.k, W.rec)}</div>`;
+  const hdr = `${topbar(`<button class="btn" data-a="wizcancel">${W.edit && W.saved ? 'Kapat' : 'Vazgeç'}</button>${W.edit && !ozet ? `<button class="btn pri" data-a="wizsave">${W.saved ? 'Kaydedildi ✓' : 'Kaydet'}</button>` : ''}`, c.ad)}<div id="asv" class="small muted" style="text-align:right;margin:-6px 0 6px">${W.lastJ ? 'Otomatik kaydedildi' : 'Form 3 dakikada bir otomatik kaydedilir'}</div>${W.edit ? '<div class="small muted" style="margin:-4px 0 8px">Kayıt düzenleniyor. Soldaki bölümlerden istediğinize geçin, değeri girin ve Kaydet’e basın.</div>' : ''}<div class="row between"><div class="steplabel">${f.ad} · Bölüm ${pi + 1} / ${nPg} · ${esc(fileNo(p, c.k))}</div></div><div class="progress"><i style="width:${Math.round(100 * (pi + 1) / nPg)}%"></i></div><div class="wizlay"><nav class="stepnav" role="navigation" aria-label="Bölümler">${nav}</nav><div class="wizmain"><h2 style="margin-bottom:12px">${esc(title)}</h2>${nestBar}${alertsHTML(ctx)}`;
+  const END = '</div></div>';
+  if (ozet) return hdr + `<div class="card row between"><span class="muted small">Raporu kontrol edin. Kaydet’e basınca kayıt şifrelenerek saklanır.</span><div class="row"><button class="btn pri big" data-a="wizsave">${W.saved ? 'Kaydedildi ✓' : 'Kaydet'}</button><button class="btn big" data-a="pdf" ${S.dl ? '' : 'hidden'}>PDF rapor</button><button class="btn big" data-a="ozetdocx" ${S.dl ? '' : 'hidden'}>Özet (Word)</button></div></div><div class="sheetwrap" style="margin-top:14px">${reportHTML(p, c.k, W.rec)}</div>` + END;
   const st0 = f.steps[page[0]];
-  if (st0.segFirst && (D.skip || {})[st0.seg]) return hdr + `<div class="card stack"><h3>${esc(st0.segAd)} bölümü atlandı</h3><p class="muted" style="margin:0">Bu bölüm raporda yer almaz. Devam ederek sonraki bölüme geçebilirsiniz.</p><div class="row"><button class="btn" data-a="segundo" data-v="${st0.seg}">Bu bölümü doldur</button></div></div>`;
+  if (st0.segFirst && (D.skip || {})[st0.seg]) return hdr + `<div class="card stack"><h3>${esc(st0.segAd)} bölümü atlandı</h3><p class="muted" style="margin:0">Bu bölüm raporda yer almaz. Devam ederek sonraki bölüme geçebilirsiniz.</p><div class="row"><button class="btn" data-a="segundo" data-v="${st0.seg}">Bu bölümü doldur</button></div></div>` + END;
   const gecList = st0.segFirst && W.rec.f !== 'gecmis' && GEC_TUR.some((x) => x[0] === st0.seg) ? (() => { const ad = GEC_TUR.find((x) => x[0] === st0.seg)[1]; const gs = recsOf(p, c.k).filter((r) => r.f === 'gecmis' && r.d.gtur === ad);
     return gs.length ? `<div class="row" style="gap:8px;margin:-4px 0 12px"><span class="small muted">Geçmiş ${esc(ad.toLocaleLowerCase('tr-TR'))} sonuçları:</span>${gs.map((r) => `<button class="chip sm" data-a="gecmisac" data-v="${r.id}">${fmtDate(r.d.tarih)}</button>`).join('')}</div>` : ''; })() : '';
   const segbar = st0.segFirst ? `<div class="segbar"><div><div class="steplabel" style="margin:0">Bölüm</div><b style="font-size:20px">${esc(st0.segAd)}</b></div><div class="row">${GEC_TUR.some((x) => x[0] === st0.seg) && W.rec.f !== 'gecmis' ? `<button class="btn" data-a="gecmisseg" data-v="${st0.seg}">Geçmiş sonuç ekle</button>` : ''}<button class="btn" data-a="segskip" data-v="${st0.seg}">Bu bölümü atla</button></div></div>${gecList}` : '';
@@ -3109,7 +3121,7 @@ function vWiz() {
     const oaN = W.rec.oa && st.f.flatMap((x) => (x.t === 'view' ? x.f : [x])).some((x) => W.rec.oa.keys.includes(x.k)) ? `<div class="alert warn" style="margin-bottom:12px">Bu bölümdeki bazı yanıtlar sporcunun ön anketinden dolduruldu (${fmtDate(isoOf(W.rec.oa.ts))}). Sporcuyla birlikte gözden geçirin, gerekirse düzeltin.</div>` : '';
     const sub = page.length > 1 ? `<h3 class="pgsub">${esc(st.seg ? st.ad.replace(st.segAd + ' · ', '') : st.ad)}</h3>` : '';
     return sub + oaN + viewSummary(st, ctx) + `<div class="card wizcols">${st.f.map((fl) => fieldHTML(fl, ctx)).join('')}</div>` + (gate ? `<div class="alert ${gate.l || 'warn'}" style="margin-top:12px">${esc(gate.t)}</div>` : ''); }).join('');
-  return hdr + segbar + body;
+  return hdr + segbar + body + END;
 }
 function wizPages(f, d, ctx) {
   const pages = []; let cur = null, key = null;
