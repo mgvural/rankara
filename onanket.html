@@ -284,7 +284,8 @@ function qrCard() { const Q = qrStore.get(); if (!Q) return ''; const src = qrIm
   return `<div class="card" style="text-align:center"><h2>Randevuda bu kodu gösterin</h2><p class="small">Hekiminiz dosyanızı açtıktan sonra kodu bilgisayarın kamerasına tutun. Ekran parlaklığını artırın.</p>
     ${src ? `<img src="${src}" alt="Şifreli QR kod" style="width:100%;max-width:420px;image-rendering:pixelated;border:1px solid #ddd;border-radius:12px">` : '<div class="alert bad">Kod çizilemedi; aşağıdaki dosya yolunu kullanın.</div>'}
     ${Q.by ? `<p style="margin:8px 0 0"><b>Doğum yılı ${esc(Q.by)} · ${Q.sex === 'K' ? 'Kadın' : 'Erkek'}</b><br><span class="small muted">Doldurulma tarihi ${new Date(Q.ts).toLocaleDateString('tr-TR')}</span></p>` : ''}
-    <div class="row" style="justify-content:center;margin-top:10px">${src ? `<a class="btn" href="${src}" download="SPORIUM-kod.png">Kodu resim olarak kaydet</a>` : ''}<button class="btn" data-a="qrsil">Kodu sil</button></div>
+    ${src ? `<div class="row" style="justify-content:center;margin-top:12px"><button class="btn org" data-a="kaydet" style="min-width:240px">Kaydet ve çık</button></div>` : ''}
+    <div class="row" style="justify-content:center;margin-top:8px">${src ? `<a class="btn" href="${src}" download="SPORIUM-kod.png">Kodu resim olarak indir</a>` : ''}<button class="btn" data-a="qrsil">Kodu sil</button></div>
     <p class="small muted">Sayfayı kapatsanız da kod bu telefonda saklanır; bağlantıyı yeniden açtığınızda görünür. Ekran görüntüsü de alabilirsiniz.</p></div>`; }
 /* QR'a sığması için cevaplar soru sırası ve seçenek sırasıyla kodlanır; çözme yine bu sayfadaki soru tanımlarıyla yapılır */
 const QS = () => SECTIONS.flatMap((sec) => sec.q.map((q) => [sec, q]));
@@ -445,9 +446,17 @@ function vReview() {
   ${P.skippedSections.length ? `<div class="card"><h3>Randevuya bıraktığınız bölümler</h3><p class="muted" style="margin:0">${P.skippedSections.map(esc).join(', ')}</p></div>` : ''}
   <div class="card"><p class="small muted" style="margin:0">“Kodu oluştur” dediğinizde cevaplarınız kliniğin anahtarıyla şifrelenir ve bir QR kod oluşur. Bu kod yalnızca kliniğin bilgisayarında açılabilir.</p></div>`;
 }
+const BRING = ['Kimliğiniz ve randevu bilginiz', 'Daha önce yaptırdığınız EKG, kalp ultrasonu (eko), efor testi, Holter, kan tahlili ve görüntüleme sonuçları (varsa CD’leri)', 'Kullandığınız ilaçların kutuları ya da listesi, kullandığınız takviye ürünleri', 'Akıllı saat kullanıyorsanız telefonunuzda: saatle alınmış EKG kayıtları ve sabah dinlenirken yapılmış bir “Health Snapshot” (sağlık anlık görüntüsü) raporu', 'Lisanslı sporcuysanız lisansınız ve kulüp sağlık raporunuz', 'Varsa daha önce size söylenen spor kısıtlamasına ilişkin belge'];
+function vBitti() { const Q = qrStore.get();
+  return `${hdrBar()}<h1>Kodunuz kaydedildi</h1>
+  <div class="alert ok">${Q ? 'Şifreli kodunuz bu telefonda saklandı.' : 'Kod bu telefonda bulunamadı; anketi yeniden doldurun.'}${S.resimOk ? ' Kodun resmi de kaydedildi.' : ''}</div>
+  <div class="card"><h2>Randevu günü</h2><ul class="tick"><li>Size gönderilen bağlantıyı yeniden açın; kodunuz ekranda görünür.</li><li>Ya da galerinize kaydettiğiniz kod resmini ya da ekran görüntüsünü açın.</li><li>Kodu hekiminize gösterin; kod okutularak dosyanıza eklenir.</li></ul>
+    ${S.resimOk ? '' : '<p class="small muted">Kodun resmini kaydetmediyseniz bağlantıyı yeniden açıp kodun ekran görüntüsünü alabilirsiniz.</p>'}</div>
+  <div class="card"><h2>Randevuya gelirken yanınızda bulundurun</h2><ul class="tick">${BRING.map((b) => `<li>${esc(b)}</li>`).join('')}</ul></div>
+  <div class="card"><p style="margin:0">Bu sayfayı şimdi kapatabilirsiniz.</p></div>
+  ${Q ? '<div class="row"><button class="btn" data-a="kodgoster">Kodu yeniden göster</button></div>' : ''}`; }
 function vOut() {
   const P = OUT.payload;
-  const bring = ['Kimliğiniz ve randevu bilginiz', 'Daha önce yaptırdığınız EKG, kalp ultrasonu (eko), efor testi, Holter, kan tahlili ve görüntüleme sonuçları (varsa CD’leri)', 'Kullandığınız ilaçların kutuları ya da listesi, kullandığınız takviye ürünleri', 'Akıllı saat kullanıyorsanız telefonunuzda: saatle alınmış EKG kayıtları ve sabah dinlenirken yapılmış bir “Health Snapshot” (sağlık anlık görüntüsü) raporu', 'Lisanslı sporcuysanız lisansınız ve kulüp sağlık raporunuz', 'Varsa daha önce size söylenen spor kısıtlamasına ilişkin belge'];
   return `${hdrBar()}<h1>QR kodunuz hazır</h1>
   <div class="alert ok">Cevaplarınız şifrelendi. Kod yalnızca kliniğin bilgisayarında açılabilir.</div>
   ${qrCard()}
@@ -457,7 +466,7 @@ function vOut() {
     <div class="row"><button class="btn org" data-a="share">Dosyayı paylaş</button><button class="btn" data-a="dl">Telefona kaydet</button></div>
     <p class="small muted" style="margin-top:12px">Dosya yalnızca kliniğin cihazında açılabilir. Kliniğin dışında kimseye göndermenize gerek yok.</p>
     <p class="small"><a href="#" data-a="copy">Şifreli kodu kopyala</a> (paylaşım menüsü çalışmazsa)</p></details>
-  <div class="card"><h2>Randevuya gelirken yanınızda bulundurun</h2><ul class="tick">${bring.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>
+  <div class="card"><h2>Randevuya gelirken yanınızda bulundurun</h2><ul class="tick">${BRING.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>
     <p class="small muted">Efor testi ya da başka bir tetkik planlanmışsa kıyafet, ayakkabı, yemek ve kafein ile ilgili hazırlık bilgisi randevu verilirken ayrıca söylenir.${CLINIC.hazirlik ? ' ' + esc(CLINIC.hazirlik) : ''}</p></div>
   <div class="card"><h2>Nasıl geleceksiniz?</h2><ul class="tick"><li>Randevu saatinden yaklaşık 15 dakika önce gelin.</li><li>Vizitte sırasıyla görüşme, muayene, EKG ve kalp ultrasonu yapılır; gerekirse ek tetkik planlanır.</li><li>Gerekirse bazı kısa ölçekleri (uyku, ruh hali, beslenme) ekibimiz sizinle yüz yüze uygular.</li>
     ${CLINIC.adres ? `<li>Adres: ${esc(CLINIC.adres)}</li>` : ''}${CLINIC.ulasim ? `<li>Ulaşım: ${esc(CLINIC.ulasim)}</li>` : ''}${CLINIC.tel ? `<li>Telefon: ${esc(CLINIC.tel)}</li>` : ''}${CLINIC.randevuNot ? `<li>${esc(CLINIC.randevuNot)}</li>` : ''}</ul>
@@ -479,6 +488,7 @@ function render() {
   else if (cur === 'kim') { html = vKim(); navHTML = `<button class="btn" data-a="prev">‹ Geri</button><button class="btn pri" data-a="next" ${validKim() ? '' : 'disabled'}>Devam</button>`; }
   else if (cur === 'review') { html = vReview(); navHTML = `<button class="btn" data-a="prev">‹ Geri</button><button class="btn org" data-a="make">Kodu oluştur</button>`; }
   else if (cur === 'out') { html = vOut(); navHTML = ''; }
+  else if (cur === 'bitti') { html = vBitti(); navHTML = ''; }
   else { const sec = SECID[cur]; html = vSec(sec); navHTML = `<button class="btn" data-a="prev">‹ Geri</button><button class="btn pri" data-a="next">${S.pick[cur] ? 'Devam' : 'Atla'}</button>`; }
   const y = window.scrollY; $('#app').innerHTML = html; nin.innerHTML = navHTML; nav.hidden = !navHTML;
   if (S.keepScroll) { window.scrollTo(0, y); S.keepScroll = false; } else window.scrollTo(0, 0);
@@ -519,6 +529,12 @@ document.addEventListener('click', async (e) => {
       else toast('Bu telefon dosya paylaşımını desteklemiyor; “Telefona kaydet”i kullanın');
       return; }
     case 'dl': { const bl = new Blob([OUT.text], { type: 'application/json' }); const u = URL.createObjectURL(bl); const an = document.createElement('a'); an.href = u; an.download = OUT.name; document.body.appendChild(an); an.click(); setTimeout(() => { URL.revokeObjectURL(u); an.remove(); }, 4000); toast('Dosya kaydedildi'); return; }
+    case 'kaydet': { const Q = qrStore.get(); let ok = false;
+      if (Q) { try { const src = qrImg(Q.q); const bl = await (await fetch(src)).blob(); const f = new File([bl], 'SPORIUM-kod.png', { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: 'SPORIUM ön anket kodu' }); ok = true; } catch (err) { ok = false; } }
+        else { const u = URL.createObjectURL(bl); const an = document.createElement('a'); an.href = u; an.download = 'SPORIUM-kod.png'; document.body.appendChild(an); an.click(); setTimeout(() => { URL.revokeObjectURL(u); an.remove(); }, 4000); ok = true; } } catch (err) { ok = false; } }
+      store.clear(); OUT = null; S = { step: 0, ans: {}, pick: {}, consent: false, kim: { dosya: '', by: '', sex: '' }, cur: 'bitti', resimOk: ok }; render(); return; }
+    case 'kodgoster': S.cur = 'kod'; render(); return;
     case 'qrsil': qrStore.clear(); toast('Kod bu telefondan silindi'); if (S.cur === 'kod') { S.cur = 'intro'; } render(); return;
     case 'qryeni': S.cur = 'intro'; S.kodGec = true; render(); return;
     case 'copy': try { await navigator.clipboard.writeText(OUT.text); toast('Şifreli kod kopyalandı'); } catch (err) { toast('Kopyalanamadı'); } return;

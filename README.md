@@ -1,4 +1,7 @@
 # rankara
+## Sürüm 8.4
+- Ön ankette kod oluşunca "Kaydet ve çık" düğmesi: kodun resmi telefona kaydedilir (paylaşım menüsünden galeriye ya da indirme), cevaplar tarayıcıdan silinir, "Kodunuz kaydedildi" ekranı ve randevu günü yapılacaklar gösterilir. Kod telefonda saklanmaya devam eder.
+
 ## Sürüm 8.3
 - Eski anket sürümleriyle oluşturulmuş QR kodlar da okunuyor: SPORIUM önce güncel anketi, olmazsa anket/ klasöründeki arşiv sürümlerini dener; önizlemede hangi sürümle doldurulduğu yazılır.
 - Sporcunun telefonundaki QR kodun altında doğum yılı, cinsiyet ve doldurulma tarihi görünüyor.
