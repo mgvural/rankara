@@ -1575,7 +1575,7 @@ const CLINICS = [
           single('ped', 'Performans artırıcı madde', ['Hayır', 'Evet']), text('pedne', 'Kullandığı madde', { line: true, ph: 'Maddenin adı, dozu, ne zamandan beri', when: (d) => d.ped === 'Evet' })] },
         GIY_STEP('a4'),
         { ad: 'Muayene', f: [num('ta_s', 'Sistolik TA (sağ kol)', { unit: 'mmHg', min: 60, max: 260, start: 120, steps: [1, 10] }), num('ta_d', 'Diyastolik TA (sağ kol)', { unit: 'mmHg', min: 30, max: 160, start: 80, steps: [1, 10] }), num('ta_sol', 'Sistolik TA (sol kol)', { unit: 'mmHg', min: 60, max: 260, start: 120, steps: [1, 10], opt: true }), num('ta_sol_d', 'Diyastolik TA (sol kol)', { unit: 'mmHg', min: 30, max: 160, start: 80, steps: [1, 10], opt: true }), num('nabiz', 'Nabız', { unit: '/dk', min: 25, max: 220, start: 60, steps: [1, 10] }),
-          ...ANTROPO, num('yag', 'Tanita yağ oranı', { unit: '%', min: 3, max: 60, start: 18, steps: [0.5, 5], dec: 1, opt: true }), num('yagsiz', 'Yağsız kitle', { unit: 'kg', min: 20, max: 120, start: 55, steps: [0.5, 5], dec: 1, opt: true }),
+          ...ANTROPO, num('yag', 'Tanita yağ oranı', { unit: '%', min: 3, max: 60, start: 18, steps: [0.5, 5], dec: 1, opt: true, when: (d) => isNum(d.yag) }), num('yagsiz', 'Yağsız kitle', { unit: 'kg', min: 20, max: 120, start: 55, steps: [0.5, 5], dec: 1, opt: true, when: (d) => isNum(d.yagsiz) }),
           multi('fm', 'Bulgular', ['Üfürüm (≥2/6)', 'Anormal S2', 'Klik', 'Düzensiz ritim', 'Femoral nabız zayıf', 'Marfan bulgusu', 'Diğer'], { none: 'Normal' }), text('fmdig', 'Diğer muayene bulgusu', { line: true, ph: 'Bulguyu yazın', when: (d) => (d.fm || []).includes('Diğer') }),
           multi('ek2', 'Muayene bulgusu (EK-2)', ['Marfan şüphesi', 'Anormal S2', '≥2/6 üfürüm', 'Düzensiz ritim', 'TA >140/90', 'Femoral nabız alınamıyor', 'Ödem', 'Solukluk', 'Siyanoz', 'Çomak parmak', 'Diğer'], { none: 'Yok' }), text('ek2dig', 'Diğer muayene bulgusu', { line: true, ph: 'Bulguyu yazın', when: (d) => (d.ek2 || []).includes('Diğer') })] },
         { ad: 'EKG ve EKO', f: [single('ekgs', 'EKG (2017 uluslararası ölçütleri)', ['Antrenmana bağlı normal', 'Sınırda', 'Anormal']), multi('ekgb', 'EKG bulguları', ['T negatifliği', 'ST çökmesi', 'Patolojik Q', 'Sol dal bloğu', 'Preeksitasyon', 'Uzun QT', 'Brugada tip 1', '≥2 VES', 'Bradikardi <30', 'Aks sapması', 'Atriyum genişlemesi', 'Komplet sağ dal bloğu'], { none: 'Yok' }),
@@ -1846,7 +1846,8 @@ const KAG_STEPS = [
 /* geçmiş tetkik: her tetkik kendi tarihiyle ayrı kayıt olarak girilir */
 const GEC_TUR = [['ekg', 'EKG'], ['eko', 'Ekokardiyografi'], ['lab', 'Laboratuvar'], ['stres', 'Treadmill efor testi'], ['holter', 'Ritim Holter'], ['tah', 'TA Holter'], ['bt', 'Koroner BT'], ['dop', 'Arteriyel / venöz Doppler USG'], ['kar', 'Karotis / vertebral dupleks USG'], ['tomo', 'Tomografi'], ['kpet', 'KPET'], ['mr', 'Kardiyak MR'], ['tee', 'TEE'], ['kag', 'Koroner anjiyografi']];
 /* sık kullanılmayan tetkikler: yalnız seçilince (ya da verisi varsa) açılır */
-const ILERI = [['bt', 'Koroner BT anjiyografi'], ['dop', 'Arteriyel / venöz Doppler USG'], ['kar', 'Karotis / vertebral dupleks USG'], ['tomo', 'Tomografi (çeşitli)'], ['kpet', 'KPET'], ['mr', 'Kardiyak MRG'], ['tee', 'TEE'], ['kag', 'Koroner anjiyografi'], ['mikro', 'Bağırsak mikrobiyotası']];
+const ILERI = [['stres', 'Treadmill efor testi'], ['holter', 'Ritim Holter'], ['tah', 'TA Holter'], ['kpet', 'KPET'], ['bt', 'Koroner BT anjiyografi'], ['vk', 'Vücut kompozisyonu'], ['mr', 'Kardiyak MRG'], ['dop', 'Arteriyel / venöz Doppler USG'], ['kar', 'Karotis / vertebral dupleks USG'], ['tomo', 'Tomografi (çeşitli)'], ['tee', 'TEE'], ['kag', 'Koroner anjiyografi'], ['mikro', 'Bağırsak mikrobiyotası'], ['egz', 'Egzersiz reçetesi']];
+const ILERI_SHARED = new Set(['hrrest', 'hrmax', 'boy', 'kilo', 'bmi', 'yag', 'yagsiz']);
 let ILERI_KEYS = {};
 const ileriOf = (d) => { const sel = new Set(Array.isArray(d.ileri) ? d.ileri : []); for (const [k, ad] of ILERI) if (!sel.has(ad) && (ILERI_KEYS[k] || []).some((x) => d[x] != null && d[x] !== '' && !(Array.isArray(d[x]) && !d[x].length) && !/^(Yapılmadı|Yapılmadı \/ bilinmiyor)$/.test(d[x]))) sel.add(ad); return sel; };
 /* Spor kardiyolojisi: ayrı formlar yerine tek akış; her bölüm sırayla gelir ve atlanabilir */
@@ -1856,22 +1857,23 @@ const ileriOf = (d) => { const sel = new Set(Array.isArray(d.ileri) ? d.ileri : 
   const drop = (st, keys) => ({ ...st, f: st.f.filter((x) => !keys.includes(x.k)) });
   const seg = (k, ad, steps) => steps.map((st, i) => ({ ...st, ad: steps.length > 1 ? `${ad} · ${st.ad}` : ad, seg: k, segAd: ad, segFirst: i === 0, when: i === 0 ? st.when : (d, c) => !((d.skip || {})[k]) && (!st.when || st.when(d, c)) }));
   const lvm = by(F.ilk, 'EKG ve EKO').f.find((x) => x.k === 'lvm');
-  const eko = [{ ...F.ileko.steps[0], ad: 'Boyut ve hacim', f: [...F.ileko.steps[0].f.filter((x) => x.t !== 'calc'), lvm, ...F.ileko.steps[0].f.filter((x) => x.t === 'calc')] }, ...F.ileko.steps.slice(1)];
+  const EKO_ILERI = new Set(['rvedv', 'rvfws', 'rvgls', 'lasr', 'lascd', 'lasct', 'mdisp', 'gwi', 'gwe']);
+  const ekoC = (f) => (EKO_ILERI.has(f.k) ? { ...f, when: (d, c) => (d.ekoileri === 'Evet' || d[f.k] != null) && (!f.when || f.when(d, c)) } : f);
+  const eko = [{ ...F.ileko.steps[0], ad: 'Boyut ve hacim', f: [...F.ileko.steps[0].f.filter((x) => x.t !== 'calc'), lvm, ...F.ileko.steps[0].f.filter((x) => x.t === 'calc')].map(ekoC) },
+    ...F.ileko.steps.slice(1).map((st) => (st.f.some((x) => x.k === 'gls') ? { ...st, f: [st.f[0], single('ekoileri', 'RV / LA strain, miyokard işi ve 3B RV hacmi girilecek mi?', ['Evet', 'Hayır'], { opt: true }), ...st.f.slice(1).map(ekoC)] } : { ...st, f: st.f.map(ekoC) }))];
   const fx = (k) => F.slab.steps.flatMap((st) => st.f).find((x) => x.k === k);
   const TIT = multi('tit', 'Tam idrar tetkiki', ['Normal', 'Proteinüri', 'Hematüri', 'Lökositüri', 'Glukozüri', 'Ketonüri', 'Diğer'], { opt: true });
   const labSteps = () => { const LF = labFields(); const byK = (k) => LF.find((x) => x.k === k); const calcs = { lym: [calc('nlr', 'Nötrofil/lenfosit oranı', (ctx) => { const d = ctx.d; return isNum(d.neu) && isNum(d.lym) && d.lym > 0 ? { v: trn(Math.round(d.neu / d.lym * 100) / 100), t: 'Nötrofil # / lenfosit #', l: 'neu' } : null; })], kreat: [calc('egfrc', 'eGFR (CKD-EPI 2021, uygulama)', C_EGFR), calc('crclc', 'Kreatinin klirensi', C_CRCL)], tsat: [calc('demir', 'Demir durumu', C_DEMIR)], ldl: [calc('score2c', 'SCORE2 / SCORE2-OP', C_SCORE2)] };
     return LAB_GRUP.map(([ad, list], i) => ({ ad, f: [...(i === 0 ? [{ t: 'labocr' }, date('labtarih', 'Laboratuvar sonuç tarihi', { opt: true }), fx('lzaman')].filter(Boolean) : []), ...list.flatMap(([k]) => [byK(k), ...(calcs[k] || [])]), ...(i === LAB_GRUP.length - 1 ? [TIT, fx('slabnot')].filter(Boolean) : [])] })); };
   const slabX = { ad: 'Sporcuya özel tetkikler', f: [...drop(F.slab.steps[0], ['hb', 'ferritin', 'tsat']).f, ...F.slab.steps[1].f.filter((x) => ['trop', 'ck', 'tg', 'mg', 'slabnot'].includes(x.k))] };
   const egz = [drop(F.egz.steps[0], []), (() => { const st = drop(F.egz.steps[1], ['kontrol', 'not']); return { ...st, f: st.f.map((x) => (x.k === 'oneriler' ? { ...x, label: 'Önceki öneriler', when: (d) => !!String(d.oneriler || '').trim() } : x)) }; })()];
-  const ISTEPS = { bt: F.kbt.steps, dop: DOP_STEPS, kar: KAR_STEPS, tomo: TOMO_STEPS, kpet: F.kpet.steps, mr: F.skmr.steps, tee: TEE_SP, kag: KAG_STEPS, mikro: F.mikro.steps };
-  for (const [k] of ILERI) ILERI_KEYS[k] = ISTEPS[k].flatMap((st) => st.f).flatMap((x) => (x.t === 'view' ? x.f : [x])).filter((x) => x.k && x.t !== 'calc' && x.t !== 'date').map((x) => x.k);
-  const ileriStep = { ad: 'İleri tetkikler', f: [multi('ileri', 'Yapılan ileri tetkikler', ILERI.map((x) => x[1]), { none: 'Yok', cols: 2 })] };
-  const ileriSegs = () => ILERI.flatMap(([k, ad]) => seg(k, ad.replace(' (çeşitli)', ''), ISTEPS[k]).map((st) => ({ ...st, when: (d, c) => ileriOf(d).has(ad) && (!st.when || st.when(d, c)) })));
+  const ISTEPS = (izlem) => ({ stres: F.stres.steps, holter: F.holter.steps, tah: F.tah.steps, vk: [drop(F.vk.steps[0], izlem ? ['boy', 'kilo', 'bmi'] : ['boy', 'kilo', 'bmi', 'yag', 'yagsiz'])], egz, bt: F.kbt.steps, dop: DOP_STEPS, kar: KAR_STEPS, tomo: TOMO_STEPS, kpet: F.kpet.steps, mr: F.skmr.steps, tee: TEE_SP, kag: KAG_STEPS, mikro: F.mikro.steps });
+  { const I0 = ISTEPS(false); for (const [k] of ILERI) ILERI_KEYS[k] = I0[k].flatMap((st) => st.f).flatMap((x) => (x.t === 'view' ? x.f : [x])).filter((x) => x.k && x.t !== 'calc' && x.t !== 'date' && !ILERI_SHARED.has(x.k)).map((x) => x.k); }
+  const ileriStep = { ad: 'İleri tetkikler', f: [multi('ileri', 'Bu değerlendirmede açılacak tetkik ve bölümler', ILERI.map((x) => x[1]), { none: 'Yok', cols: 2 })] };
+  const ileriSegs = (izlem) => { const I = ISTEPS(izlem); return ILERI.flatMap(([k, ad]) => seg(k, ad.replace(' (çeşitli)', ''), I[k]).map((st) => ({ ...st, when: (d, c) => ileriOf(d).has(ad) && (!st.when || st.when(d, c)) }))); };
   const segs = (izlem) => [
-    ...seg('ekg', 'Sporcu EKG’si', F.sekg.steps), ...seg('eko', 'EKO (strain dahil)', eko), ...seg('lab', 'Laboratuvar', labSteps()), ...seg('stres', 'Treadmill efor testi', F.stres.steps),
-    ...seg('holter', 'Ritim Holter', F.holter.steps), ...seg('tah', 'TA Holter', F.tah.steps),
-    ...seg('vk', 'Vücut kompozisyonu', [drop(F.vk.steps[0], izlem ? ['boy', 'kilo', 'bmi'] : ['boy', 'kilo', 'bmi', 'yag', 'yagsiz'])]),
-    ileriStep, ...ileriSegs(), ...seg('egz', 'Egzersiz önerisi', egz)];
+    ...seg('ekg', 'Sporcu EKG’si', F.sekg.steps), ...seg('eko', 'EKO (strain dahil)', eko), ...seg('lab', 'Laboratuvar', labSteps()),
+    ileriStep, ...ileriSegs(izlem)];
   const ilk = F.ilk.steps; const izl = F.izlem.steps;
   const REV = { ad: 'Toplu bakış', f: [{ t: 'review' }] };
   const ilkNew = { ...F.ilk, steps: [...ilk.filter((x) => !['EKG ve EKO', 'Laboratuvar ve ilaçlar', 'Laboratuvar', 'Tanı ve karar'].includes(x.ad)), ...segs(false), REV, by(F.ilk, 'Tanı ve karar')] };
@@ -2388,7 +2390,7 @@ async function loadAll() {
   if (!S.obk) { try { await obKeyCreate(); } catch (e) { /* ön anket anahtarı sonra yeniden denenir */ } }
 }
 function normP(p) { for (const m of Object.values(p.mod || {})) for (const r of m.recs || []) { if (!r.d) continue; if (/^Değerlendirme sürüyor \(/.test(r.d.karar || '')) r.d.karar = 'Değerlendirme sürüyor';
-    if ((r.f === 'ilk' || r.f === 'izlem') && !Array.isArray(r.d.ileri) && Object.keys(ILERI_KEYS).length) { const sel = [...ileriOf(r.d)]; if (sel.length) r.d.ileri = sel; } } return p; }
+    if ((r.f === 'ilk' || r.f === 'izlem') && Object.keys(ILERI_KEYS).length) { const sel = [...ileriOf(r.d)].filter((x) => x !== 'Yok'); const old = Array.isArray(r.d.ileri) ? r.d.ileri : null; if (sel.length && (!old || sel.some((x) => !old.includes(x)))) r.d.ileri = sel; } } return p; }
 async function saveP(p) { normP(p); p.updated = Date.now(); const box = await seal(S.key, p); await S.db.doc(P_(p.id)).set({ ...box, u: p.updated }); S.pts.set(p.id, p); }
 async function savePhoto(pid, img) { const box = await seal(S.key, { img }); await S.db.doc(P_('f_' + pid)).set({ ...box, u: Date.now() }); S.photos.set(pid, img); }
 
@@ -2560,6 +2562,12 @@ function reviewHTML(ctx) {
   const W = S.wiz; if (!W) return ''; const p = S.pts.get(S.cur); const ck = S.clinic; const rec = W.rec; const d = rec.d; const f = formOf(ck, rec.f); const groups = new Map(); const add = (g, t, lv) => { if (!groups.has(g)) groups.set(g, []); groups.get(g).push([t, lv]); };
   const yes = Object.entries(d.ek1 || {}).filter(([, v]) => v === true).map(([k]) => (((fieldByKey('ek1') || {}).items || []).find((q) => q[0] === k) || [k, k])[1].replace(/^\d+\.\s*/, '')); if (yes.length) add('Yakınma ve öykü', 'EK-1: ' + yes.join('; '), 'bad');
   if (String(d.yaknot || '').trim()) add('Yakınma ve öykü', 'Yakınma: ' + d.yaknot.trim(), 'warn');
+  if (ck === 'spor' && (rec.f === 'ilk' || rec.f === 'izlem')) { const sk = d.skip || {}; const E = [];
+    if (!sk.ekg && (isNum(d.ekhr) || isNum(d.qtc)) && !d.ekgyorum) E.push('EKG sonucu seçilmedi');
+    if (!sk.eko && (isNum(d.lvedd) || isNum(d.lvef)) && !d.ekos) E.push('EKO sonucu seçilmedi');
+    if (!sk.lab && LAB_ALL.some(([k]) => isNum(d[k])) && !d.labtarih) E.push('Laboratuvar sonuç tarihi girilmedi');
+    if (!Array.isArray(d.ileri)) E.push('İleri tetkikler sayfasında seçim yapılmadı');
+    E.forEach((t) => add('Eksik kalanlar', t, 'warn')); }
   for (const st of f.steps) { if (st.f.some((x) => x.t === 'review')) break; if (st.when && !st.when(d, ctx)) continue; if (st.seg && (d.skip || {})[st.seg]) continue; const g = st.segAd || st.ad;
     for (const fl of st.f.flatMap((x) => (x.t === 'view' ? x.f : [x]))) { if (!fl.k || !vis(fl, ctx)) continue; const v = d[fl.k];
       if (fl.t === 'num' && isNum(v)) { const rs = refState(fl.k, v, ctx); const gr = fl.grade ? fl.grade(v, ctx) : null; if (rs && rs.s) add(g, `${fl.label}: ${trn(v)} ${fl.unit || ''} ${rs.s > 0 ? '↑' : '↓'} (referans ${refTxt(rs.r)})`, 'warn'); else if (gr && gr[0] !== 'ok') add(g, `${fl.label}: ${trn(v)} ${fl.unit || ''} · ${gr[1]}`, gr[0] === '1' ? 'warn' : 'bad'); }
@@ -2641,7 +2649,7 @@ async function secureExit(force) {
   lock('Güvenli çıkış yapıldı. Sporcu verileri ekrandan ve bellekten silindi.' + (n ? ' Açık formdaki bilgiler kaydedildi.' : ''));
 }
 /* Güncelle: sunucudaki sürümü denetler; yeni sürüm varsa eski önbelleği silip yeni sürümle yeniden açar (kayıtlar etkilenmez) */
-const APP_VER = '7.2';
+const APP_VER = '7.3';
 async function appUpdate() {
   if (S.wiz && !S.wiz.saved) { toast('Önce açık formu kaydedin ya da vazgeçin'); return; }
   if (!navigator.onLine) { toast('Güncelleme için internet bağlantısı gerekir'); return; }
@@ -2702,14 +2710,14 @@ function pRows() {
 function vPList() {
   const pl = S.pl || (S.pl = { ck: 'all', f: 'all', names: false }); const all = pRows(); const cks = [...new Set(all.map((r) => r.ck))];
   let rows = all.filter((r) => pl.ck === 'all' || r.ck === pl.ck);
-  rows = rows.filter((r) => pl.f === 'all' || (pl.f === 'gec' && r.st === 'bad') || (pl.f === 'yak' && r.st === 'warn') || (pl.f === 'bek' && r.bek.length) || (pl.f === 'rk' && r.p.rankara === 'Evet'));
+  rows = rows.filter((r) => pl.f === 'all' || (pl.f === 'gec' && r.st === 'bad') || (pl.f === 'yak' && r.st === 'warn') || (pl.f === 'bek' && r.bek.length) || (pl.f === 'kb' && r.ck === 'spor' && r.lr && !r.karar) || (pl.f === 'rk' && r.p.rankara === 'Evet'));
   rows.sort((a, b) => a.no.localeCompare(b.no, 'tr', { numeric: true }));
   const dups = [...dupNos()]; const nm = (p) => (pl.names && p.kimRiza === 'Alındı' && p.kim && p.kim.ad ? p.kim.ad : '');
-  const cnt = (f) => all.filter((r) => (pl.ck === 'all' || r.ck === pl.ck) && (f === 'gec' ? r.st === 'bad' : f === 'yak' ? r.st === 'warn' : f === 'bek' ? r.bek.length : r.p.rankara === 'Evet')).length;
+  const cnt = (f) => all.filter((r) => (pl.ck === 'all' || r.ck === pl.ck) && (f === 'gec' ? r.st === 'bad' : f === 'yak' ? r.st === 'warn' : f === 'bek' ? r.bek.length : f === 'kb' ? r.ck === 'spor' && r.lr && !r.karar : r.p.rankara === 'Evet')).length;
   return `${topbar(`<button class="btn" data-a="plword" ${S.dl ? '' : 'hidden'}>Word olarak kaydet</button>`, 'Sporcu listesi')}<div class="stack">
     ${dups.length ? `<div class="alert bad"><b>Aynı dosya numarası birden fazla kayıtta:</b> ${esc(dups.join(', '))}. Bu kayıtlar listede kırmızı zeminle gösterilir.</div>` : ''}
     <div class="card stack"><div class="chips"><button class="chip sm" data-a="plck" data-v="all" aria-pressed="${pl.ck === 'all'}">Tüm poliklinikler</button>${cks.map((k) => `<button class="chip sm" data-a="plck" data-v="${k}" aria-pressed="${pl.ck === k}">${esc(CL[k].ad)}</button>`).join('')}</div>
-      <div class="chips"><button class="chip sm" data-a="plf" data-v="all" aria-pressed="${pl.f === 'all'}">Tümü</button><button class="chip sm" data-a="plf" data-v="gec" aria-pressed="${pl.f === 'gec'}">Kontrolü geçenler (${cnt('gec')})</button><button class="chip sm" data-a="plf" data-v="yak" aria-pressed="${pl.f === 'yak'}">30 gün içinde kontrol (${cnt('yak')})</button><button class="chip sm" data-a="plf" data-v="bek" aria-pressed="${pl.f === 'bek'}">Bekleyen tetkik (${cnt('bek')})</button><button class="chip sm" data-a="plf" data-v="rk" aria-pressed="${pl.f === 'rk'}">RANKARA çalışması (${cnt('rk')})</button><button class="chip sm" data-a="plnames" aria-pressed="${pl.names}">Adları göster</button></div></div>
+      <div class="chips"><button class="chip sm" data-a="plf" data-v="all" aria-pressed="${pl.f === 'all'}">Tümü</button><button class="chip sm" data-a="plf" data-v="gec" aria-pressed="${pl.f === 'gec'}">Kontrolü geçenler (${cnt('gec')})</button><button class="chip sm" data-a="plf" data-v="yak" aria-pressed="${pl.f === 'yak'}">30 gün içinde kontrol (${cnt('yak')})</button><button class="chip sm" data-a="plf" data-v="bek" aria-pressed="${pl.f === 'bek'}">Bekleyen tetkik (${cnt('bek')})</button><button class="chip sm" data-a="plf" data-v="kb" aria-pressed="${pl.f === 'kb'}">Kararı verilmemiş (${cnt('kb')})</button><button class="chip sm" data-a="plf" data-v="rk" aria-pressed="${pl.f === 'rk'}">RANKARA çalışması (${cnt('rk')})</button><button class="chip sm" data-a="plnames" aria-pressed="${pl.names}">Adları göster</button></div></div>
     <div class="card" style="overflow-x:auto;padding:0"><table class="ptab"><thead><tr><th>Dosya no</th><th>Poliklinik</th><th>Sporcu</th><th>Son kayıt</th><th>Karar</th><th>Sonraki kontrol</th><th>Bekleyen tetkik</th></tr></thead><tbody>
     ${rows.length ? rows.map((r) => `<tr class="prow ${r.p.rankara === 'Evet' ? 'rk' : ''} ${r.dup ? 'dup' : ''}" data-a="openp" data-v="${r.p.id}" data-c="${r.ck}"><td><b>${esc(r.no)}</b></td><td>${esc(CL[r.ck].ad)}</td><td>${nm(r.p) ? '<b>' + esc(nm(r.p)) + '</b><br>' : ''}${r.p.sex === 'K' ? 'Kadın' : 'Erkek'}, ${ageOf(r.p) ?? '?'} yaş${r.spor ? '<br><span class="small muted">' + esc(r.spor) + '</span>' : ''}</td>
       <td>${r.lr ? esc(formOf(r.ck, r.lr.f).ad) + '<br><span class="small muted">' + fmtDate(r.lr.d.tarih) + '</span>' : '<span class="muted">Kayıt yok</span>'}</td><td>${esc(r.karar)}</td><td>${r.due ? `<span class="pill ${r.st}">${fmtDate(r.due)}</span>` : '<span class="muted">—</span>'}</td><td>${esc(r.bek.join(', '))}</td></tr>`).join('') : '<tr><td colspan="7" class="muted">Bu seçimde sporcu yok.</td></tr>'}</tbody></table></div></div>`;

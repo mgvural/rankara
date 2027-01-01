@@ -1,4 +1,12 @@
 # rankara
+## Sürüm 7.3 (15 sporcunun kullanım verisine göre)
+- Formun sabit akışı: başvuru, özgeçmiş, spor öyküsü, antrenman yükü, iyilik hali, kafein/takviye, giyilebilir cihaz, muayene, EKG, EKO, laboratuvar, İleri tetkikler, toplu bakış, tanı ve karar.
+- Efor testi, ritim Holter, TA Holter, vücut kompozisyonu ve egzersiz reçetesi de İleri tetkikler seçimine alındı; yalnız seçilince (ya da verisi varsa) açılır.
+- EKO'da RV/LA strain, miyokard işi ve 3B RVEDV yalnız "girilecek" denirse görünür.
+- Muayenedeki Tanita yağ/yağsız kitle alanları yalnız doluysa görünür.
+- Toplu bakışta "Eksik kalanlar": EKG sonucu, EKO sonucu, laboratuvar tarihi, ileri tetkik seçimi.
+- Sporcu listesinde "Kararı verilmemiş" süzgeci.
+
 ## Sürüm 7.2
 - Kullanım analizi ve "Kullanım verisini kopyala" Veri ve istatistik sayfasının en üstüne taşındı.
 
