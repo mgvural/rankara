@@ -1,4 +1,9 @@
 # rankara
+## Sürüm 9.4
+- Ön anket yalnız ilk değerlendirme formunun anamnez sorularını içerir (başvuru ve yakınmalar, özgeçmiş ve ilaçlar, aile öyküsü, spor öyküsü ve kulüp, antrenman yükü, iyilik hali, kafein-takviye-madde, giyilebilir cihaz). Tarama ölçekleri, beslenme, OSTRC ve evde tansiyon bölümü çıkarıldı. Cevaplar formun aynı alanlarına dolar.
+- Sporcu raporunda kalp görseli tek ve diyastol sonunda; ölçümler değerleriyle oklu etiketlerle, bütün kapak yetersizlikleri aynı görselde. Görsel, eko ölçümleri ve kapaklar aynı sayfada.
+- Rapor sayfaları boşluk bırakmadan akar; uzun öneri listeleri sığmazsa madde madde sonraki sayfaya bölünür.
+
 ## Sürüm 9.3
 - Karar sayfasındaki "Klinik değerlendirme" yazısı, sporcu raporunda "Hekim önerileri" kutusunun başında, hekime özette (Word/PDF) ÖNERİLER listesinin başında çıkar; her satır bir öneridir.
 - Sporcu raporunda kan değerleri tek sayfada, iki sütunlu tek tabloda (değer, birim, normal aralık, aralık dışıysa ok).

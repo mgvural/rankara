@@ -87,22 +87,42 @@ const CLINIC = {
 };
 const VERSION = '1';
 
-const SPORTS = ['Koşu', 'Bisiklet', 'Triatlon', 'Yüzme', 'Fitness / ağırlık', 'Crossfit', 'Futbol', 'Basketbol / voleybol', 'Raket sporları', 'Dağcılık / doğa', 'Dövüş sporları', 'Diğer'];
+const SPORTS = ['Koşu', 'Bisiklet', 'Triatlon', 'Yüzme', 'Hyrox', 'Fitness / ağırlık', 'Crossfit', 'Futbol', 'Basketbol / voleybol', 'Raket sporları', 'Dağcılık / doğa', 'Dövüş sporları', 'Diğer'];
 const ENDURANCE = new Set(['Koşu', 'Bisiklet', 'Triatlon', 'Yüzme']);
 const WELL = [['uyku', 'Uyku kalitesi', 'çok iyi', 'çok kötü'], ['yorg', 'Yorgunluk', 'hiç yok', 'çok yorgun'], ['stres', 'Stres', 'çok rahat', 'çok stresli'], ['agri', 'Kas ağrısı', 'hiç yok', 'çok fazla'], ['ruh', 'Ruh hali', 'çok iyi', 'çok kötü']];
 const NEG = 'Yanıtlamak istemiyorum';
 const FAM_HER = ['HKMP', 'DKMP', 'ARVK', 'Uzun QT / Brugada / KPVT', 'Marfan / aortopati'];
 
 /* t: single | multi | yn | likert | num | text ; o: seçenekler ; none: "hiçbiri" seçeneği ; neg: açık "yanıtlamak istemiyorum" düğmesi */
-const TA_BILGI = `<div class="card"><h2 style="margin-top:0">Nasıl ölçeceksiniz?</h2><ul class="tick"><li>İlk gün iki koldan ölçün; sonraki günlerde daha yüksek çıkan koldan ve hep aynı koldan ölçün.</li><li>Her gün sabah (kahvaltıdan ve ilaçtan önce) ve akşam (yatmadan önce), 1–2 dakika arayla iki kez ölçün.</li><li>7 gün sürdürün; randevunuz daha yakınsa en az 3 gün ölçün.</li><li>Ölçümden önce 5 dakika sırtınız dayalı, ayaklarınız yere basar, kolunuz masada ve manşon kalp hizasında oturarak dinlenin.</li></ul><p class="small muted" style="margin:8px 0 0">Doğru pozisyonu gösteren şekil, ayrıntılı yönerge ve ölçümlerinizi yazacağınız çetele aşağıdaki bağlantıdadır. Çeteleyi randevuya gelirken getiriniz.</p>${'<a href="tansiyon.html" target="_blank" rel="noopener" class="btn org" style="display:inline-block;text-decoration:none;margin-top:8px">Ölçüm yönergesi ve çetele</a>'}</div>`;
 const SECTIONS = [
-  { id: 'spor', ad: 'Spor öykünüz', ne: 'Ne kadar ve hangi sporu yaptığınızı bilmek, muayene ve EKG/eko sonuçlarını doğru yorumlamamızı sağlar.', q: [
+  { id: 'kalp', ad: 'Başvuru nedeni ve yakınmalar', ne: 'Bu bölüm, spor sırasında kalp kaynaklı bir sorun olup olmadığını anlamak için en önemli bölümdür.', uyari: 'Egzersiz sırasında bayılma, göğüs ağrısı ya da şiddetli çarpıntı şu anda da sürüyorsa randevuyu beklemeyin; en yakın acile başvurun ya da 112’yi arayın.', q: [
     { t: 'multi', k: 'neden', l: 'Bu randevuyu neden aldınız?', o: ['Kendi isteği / tarama', 'Spora dönüş', 'Kalp hastalığı, spora devam', 'Kulüp taramasında bulgu', '35 yaş üstü, risk faktörlü'], help: 'Spora dönüş: hastalık, ameliyat ya da sakatlık sonrası. Kalp hastalığı, spora devam: bilinen bir kalp hastalığınız var ve spora devam etmek istiyorsunuz. Kulüp taramasında bulgu: kulüp ya da federasyon muayenesinde size bir bulgu söylendi.' },
+    { t: 'yn', k: 'ek1', l: 'Aşağıdakilerden hangileri sizde oldu?', items: [
+      ['s5', 'Egzersiz sırasında ya da hemen sonrasında bayıldınız ya da bayılacak gibi oldunuz'],
+      ['s6', 'Egzersiz sırasında göğsünüzde ağrı, sıkışma ya da baskı hissettiniz'],
+      ['s7', 'Egzersiz sırasında kalbinizin hızlı, düzensiz ya da çok güçlü attığını hissettiniz'],
+      ['s10', 'Egzersizde, benzer düzeydeki kişilere göre alışılmadık nefes darlığı ya da baş dönmesi yaşıyorsunuz'],
+      ['s8', 'Bir doktor size kalbinizle ilgili bir sorununuz olduğunu söyledi'],
+      ['s9', 'Bir doktor daha önce kalbiniz için bir tetkik istedi (EKG, kalp ultrasonu, efor testi gibi)']] },
+    { t: 'text', k: 'yaknot', l: 'Evet dediyseniz kısaca anlatın (ne zaman, ne kadar sürdü, hâlâ oluyor mu?)' }
+  ] },
+  { id: 'oz', ad: 'Özgeçmiş, ilaçlar ve aile öyküsü', ne: 'Geçmiş hastalıklarınız ve ailenizdeki kalp hastalıkları, risk değerlendirmesinin temelidir.', q: [
+    { t: 'multi', k: 'oz', l: 'Sizde hiç oldu mu ya da var mı?', o: ['Koroner arter hastalığı', 'Kalp yetersizliği', 'Kardiyomiyopati', 'Kapak hastalığı', 'Doğuştan kalp hastalığı', 'Aritmi (AF, SVT, VT)', 'Senkop öyküsü', 'Miyokardit / perikardit', 'Geçirilmiş viral enfeksiyon (son 3 ay)', 'Kalp girişimi / cerrahi', 'Pil / ICD', 'Hipertansiyon', 'Hiperlipidemi', 'Diyabet', 'Kronik böbrek hastalığı', 'Astım', 'KOAH', 'Tiroid hastalığı', 'Anemi', 'İnme / TİA', 'Diğer'], none: 'Yok', help: 'Miyokardit: kalp kasının virüs gibi bir nedenle iltihaplanması.' },
+    { t: 'text', k: 'ozdig', l: 'Diğer hastalığınız', when: (a) => (a.oz || []).includes('Diğer') },
+    { t: 'single', k: 'ilacvar', l: 'Düzenli kullandığınız bir ilaç var mı?', o: ['Hayır', 'Evet'] },
+    { t: 'text', k: 'ilacad', l: 'Kullandığınız ilaçların adları ve dozları', when: (a) => a.ilacvar === 'Evet' },
+    { t: 'multi', k: 'aile', l: 'Ailenizde (anne, baba, kardeş, çocuk, amca, hala, dayı, teyze, büyükanne ve büyükbaba) şunlardan biri oldu mu?', o: ['<35 yaş ani ölüm', 'HKMP', 'DKMP', 'ARVK', 'Uzun QT / Brugada / KPVT', 'Marfan / aortopati', 'Erken koroner hastalık', '<35 yaş pil / ICD'], none: 'Yok', extra: 'Bilmiyorum',
+      help: '35 yaşından önce ani ve beklenmedik ölüm; HKMP: kalın kalp kası hastalığı; DKMP: genişlemiş kalp kası hastalığı; ARVK: sağ karıncık kas hastalığı; Uzun QT / Brugada / KPVT: kalıtsal ritim hastalıkları; Marfan / aortopati: ana damar genişlemesi; Erken koroner hastalık: erkekte 55, kadında 65 yaşından önce kalp krizi ya da damar hastalığı.' },
+    { t: 'single', k: 'menop', l: 'Menopoz durumunuz', o: ['Premenopoz', 'Perimenopoz', 'Postmenopoz', 'Cerrahi menopoz', 'Bilinmiyor'], when: () => S.kim.sex === 'K', help: 'Premenopoz: adetleriniz düzenli; perimenopoz: adetleriniz düzensizleşti; postmenopoz: 12 aydır adet görmüyorsunuz.' },
+    { t: 'single', k: 'hrt', l: 'Menopoz için hormon tedavisi kullanıyor musunuz?', o: ['Kullanmıyor', 'Kullanıyor'], when: (a) => S.kim.sex === 'K' && ['Perimenopoz', 'Postmenopoz', 'Cerrahi menopoz'].includes(a.menop) }
+  ] },
+  { id: 'spor', ad: 'Spor öykünüz', ne: 'Ne kadar ve hangi sporu yaptığınızı bilmek, muayene ve EKG/eko sonuçlarını doğru yorumlamamızı sağlar.', q: [
     { t: 'single', k: 'spor', l: 'Birincil spor dalınız', o: SPORTS },
     { t: 'multi', k: 'spordiger', l: 'Yaptığınız diğer spor dalları', o: SPORTS, none: 'Yok' },
-    { t: 'single', k: 'duzey', l: 'Spor düzeyiniz', o: ['Rekreasyonel', 'Amatör yarışmacı', 'Profesyonel / milli'], help: 'Rekreasyonel: sağlık ve keyif için, yarışma amacı olmadan.' },
+    { t: 'single', k: 'duzey', l: 'Spor düzeyiniz', o: ['Sporcu değil', 'Rekreasyonel', 'Amatör yarışmacı', 'Profesyonel / milli'], help: 'Sporcu değil: düzenli spor yapıyorsunuz ama kendinizi sporcu olarak görmüyorsunuz. Rekreasyonel: sağlık ve keyif için, yarışma amacı olmadan.' },
     { t: 'single', k: 'lisansvar', l: 'Lisansınız var mı?', o: ['Lisans yok', 'Lisansım var', 'Bilmiyorum'] },
     { t: 'text', k: 'federasyon', l: 'Hangi federasyon?', when: (a) => a.lisansvar === 'Lisansım var' },
+    { t: 'text', k: 'spkulup', l: 'Üyesi olduğunuz spor kulübü ya da topluluk (ör. Adım Adım)' },
     { t: 'num', k: 'yil', l: 'Kaç yıldır düzenli spor yapıyorsunuz?', unit: 'yıl', min: 0, max: 60 },
     { t: 'single', k: 'yaris', l: 'Yarışmalara katılıyor musunuz?', o: ['Yok', 'Ulusal', 'Uluslararası'] },
     { t: 'text', k: 'sonyaris', l: 'En son katıldığınız yarışın adı', when: (a) => a.yaris === 'Ulusal' || a.yaris === 'Uluslararası' },
@@ -121,78 +141,26 @@ const SECTIONS = [
     { t: 'num', k: 'yuzdk', l: 'Haftada toplam kaç dakika yüzüyorsunuz?', unit: 'dk', min: 0, max: 2400, when: (a) => hasSp(a, 'Yüzme', 'Triatlon') },
     { t: 'single', k: 'direnc', l: 'Direnç (ağırlık) egzersizi yapıyor musunuz?', o: ['Evet', 'Hayır'], when: (a) => !hasSp(a, 'Fitness / ağırlık', 'Crossfit') },
     { t: 'num', k: 'direncdk', l: 'Haftada kaç dakika direnç (ağırlık) egzersizi yapıyorsunuz?', unit: 'dk', min: 0, max: 1200, when: (a) => hasSp(a, 'Fitness / ağırlık', 'Crossfit') || a.direnc === 'Evet' },
-    { t: 'single', k: 'sezon', l: 'Şu an hangi dönemdesiniz?', o: ['Hazırlık', 'Yarışma sezonu', 'Geçiş / dinlenme', 'Belirli bir dönem yok'] },
-    { t: 'single', k: 'degisim', l: 'Son 12 haftada antrenman yükünüz nasıl değişti?', o: ['Belirgin arttı', 'Biraz arttı', 'Değişmedi', 'Azaldı'] },
-    { t: 'single', k: 'ara', l: 'Son 3 ayda hastalık, ateş ya da sakatlık yüzünden antrenmana ara verdiniz mi?', o: ['Hayır', 'Evet, 1 haftadan kısa', 'Evet, 1 hafta ya da daha uzun'] }
+    { t: 'single', k: 'sezon', l: 'Şu an hangi dönemdesiniz?', o: ['Hazırlık', 'Yarışma sezonu', 'Geçiş / dinlenme', 'Belirli bir dönem yok'] }
   ] },
-  { id: 'ostrc', ad: 'Son 7 günde sağlık durumunuz', ne: 'Sakatlık, hastalık ya da başka bir sağlık sorununun son bir haftada antrenmanınızı etkileyip etkilemediğini bilmek, değerlendirmeyi ve izlemi kolaylaştırır.', q: OLCEK.Q.ostrc },
-  { id: 'kalp', ad: 'Kalple ilgili yakınmalar', ne: 'Bu bölüm, spor sırasında kalp kaynaklı bir sorun olup olmadığını anlamak için en önemli bölümdür.', uyari: 'Egzersiz sırasında bayılma, göğüs ağrısı ya da şiddetli çarpıntı şu anda da sürüyorsa randevuyu beklemeyin; en yakın acile başvurun ya da 112’yi arayın.', q: [
-    { t: 'yn', k: 'ek1', l: 'Aşağıdakilerden hangileri sizde oldu?', items: [
-      ['s5', 'Egzersiz sırasında ya da hemen sonrasında bayıldınız ya da bayılacak gibi oldunuz'],
-      ['s6', 'Egzersiz sırasında göğsünüzde ağrı, sıkışma ya da baskı hissettiniz'],
-      ['s7', 'Egzersiz sırasında kalbinizin hızlı, düzensiz ya da çok güçlü attığını hissettiniz'],
-      ['s10', 'Egzersizde, benzer düzeydeki kişilere göre alışılmadık nefes darlığı ya da baş dönmesi yaşıyorsunuz'],
-      ['s8', 'Bir doktor size kalbinizle ilgili bir sorununuz olduğunu söyledi'],
-      ['s9', 'Bir doktor daha önce kalbiniz için bir tetkik istedi (EKG, kalp ultrasonu, efor testi gibi)']] },
-    { t: 'yn', k: 'ek', l: 'Bunlar da sizde oldu mu?', items: [
-      ['uf', 'Bir doktor kalbinizde üfürüm olduğunu söyledi'],
-      ['ht', 'Bir doktor yüksek tansiyonunuz olduğunu söyledi'],
-      ['kisit', 'Bir doktor spor yapmanızı sınırladı ya da yasakladı'],
-      ['perf', 'Son dönemde antrenmanda alışılmadık yorgunluk ya da performans düşüşü yaşıyorsunuz']] },
-    { t: 'text', k: 'kalpnot', l: 'Evet dediyseniz kısaca anlatın (ne zaman, ne kadar sürdü, hâlâ oluyor mu?)' }
+  { id: 'iyilik', ad: 'İyilik hali ve uyku', ne: 'Son bir haftada nasıl hissettiğinizi bilmek istiyoruz. Bu kısım tanı koymaz.', uyari: 'Kendinizi çok kötü hissediyor ve güvende olmadığınızı düşünüyorsanız randevuyu beklemeyin; 112’yi arayın.', q: [
+    { t: 'likert', k: 'well', l: 'Son 7 gün (1 en iyi, 7 en kötü)', items: WELL },
+    { t: 'single', k: 'uykus', l: 'Gece ortalama kaç saat uyuyorsunuz?', o: ['<6 saat', '6–7 saat', '7–9 saat', '>9 saat'] }
   ] },
-  { id: 'oz', ad: 'Özgeçmiş ve aile öyküsü', ne: 'Geçmiş hastalıklarınız ve ailenizdeki kalp hastalıkları, risk değerlendirmesinin temelidir.', q: [
-    { t: 'multi', k: 'oz', l: 'Sizde hiç oldu mu ya da var mı?', o: ['Koroner arter hastalığı', 'Kalp yetersizliği', 'Kardiyomiyopati', 'Kapak hastalığı', 'Doğuştan kalp hastalığı', 'Aritmi (AF, SVT, VT)', 'Senkop öyküsü', 'Miyokardit / perikardit', 'Geçirilmiş viral enfeksiyon (son 3 ay)', 'Kalp girişimi / cerrahi', 'Pil / ICD', 'Hipertansiyon', 'Hiperlipidemi', 'Diyabet', 'Kronik böbrek hastalığı', 'Astım', 'KOAH', 'Tiroid hastalığı', 'Anemi', 'İnme / TİA', 'Diğer'], none: 'Yok', help: 'Miyokardit: kalp kasının virüs gibi bir nedenle iltihaplanması.' },
-    { t: 'text', k: 'ozdig', l: 'Diğer hastalığınız', when: (a) => (a.oz || []).includes('Diğer') },
+  { id: 'ilac', ad: 'Kafein, takviye ve madde kullanımı', ne: 'Kafein, bazı takviyeler ve maddeler kalp ritmini, tansiyonu ve EKG’yi etkiler. Cevabınız yalnızca kalp güvenliğiniz için kullanılır.', q: [
+    { t: 'single', k: 'cay', l: 'Günde kaç bardak çay içiyorsunuz?', o: ['0', '1', '2', '3', '4', '5', '6–9', '10+'] },
+    { t: 'single', k: 'kahve', l: 'Günde kaç fincan kahve içiyorsunuz?', o: ['0', '1', '2', '3', '4', '5', '6+'] },
+    { t: 'single', k: 'enerji', l: 'Enerji içeceği', o: ['Hiç', 'Haftada 1–3', 'Hemen her gün'] },
+    { t: 'multi', k: 'takviye', l: 'Takviyeler', o: ['Protein', 'Kreatin', 'Vitamin / mineral', 'Kilo verme ürünü', 'Kafein / pre-workout', 'Diğer'], none: 'Kullanmıyor', neg: true },
+    { t: 'text', k: 'takdig', l: 'Kullandığınız diğer takviye', when: (a) => (a.takviye || []).includes('Diğer') },
+    { t: 'single', k: 'alkol', l: 'Alkol', o: ['Hiç', 'Sosyal', 'Ayda birkaç kez', 'Haftada 1–2', 'Haftada 3 ve üzeri'], neg: true },
     { t: 'single', k: 'nikotin', l: 'Sigara / nikotin', o: ['Hiç', 'Bırakmış', 'Sigara', 'Elektronik sigara', 'Nargile'] },
     { t: 'num', k: 'sigyil', l: 'Kaç yıl sigara içtiniz?', unit: 'yıl', min: 0, max: 70, when: (a) => a.nikotin === 'Sigara' || a.nikotin === 'Bırakmış' },
     { t: 'num', k: 'sigpak', l: 'Günde kaç paket içtiniz / içiyorsunuz?', unit: 'paket', min: 0, max: 5, dec: true, when: (a) => a.nikotin === 'Sigara' || a.nikotin === 'Bırakmış' },
     { t: 'num', k: 'birakyil', l: 'Hangi yıl bıraktınız?', unit: '', min: 1950, max: 2030, when: (a) => a.nikotin === 'Bırakmış' },
-    { t: 'multi', k: 'aile', l: 'Ailenizde (anne, baba, kardeş, çocuk, amca, hala, dayı, teyze, büyükanne ve büyükbaba) şunlardan biri oldu mu?', o: ['<35 yaş ani ölüm', 'HKMP', 'DKMP', 'ARVK', 'Uzun QT / Brugada / KPVT', 'Marfan / aortopati', 'Erken koroner hastalık', '<35 yaş pil / ICD'], none: 'Yok', extra: 'Bilmiyorum',
-      help: '35 yaşından önce ani ve beklenmedik ölüm; HKMP: kalın kalp kası hastalığı; DKMP: genişlemiş kalp kası hastalığı; ARVK: sağ karıncık kas hastalığı; Uzun QT / Brugada / KPVT: kalıtsal ritim hastalıkları; Marfan / aortopati: ana damar genişlemesi; Erken koroner hastalık: erkekte 55, kadında 65 yaşından önce kalp krizi ya da damar hastalığı.' }
-  ] },
-  { id: 'ilac', ad: 'İlaçlar ve takviyeler', ne: 'Bazı ilaç ve takviyeler kalp ritmini, tansiyonu ve EKG’yi etkiler. Cevabınız yalnızca kalp güvenliğiniz için kullanılır.', q: [
-    { t: 'multi', k: 'ilacsin', l: 'Düzenli ya da sık kullandığınız ilaçlar', o: ['Tansiyon ilacı', 'Kolesterol ilacı', 'Astım / alerji ilacı ya da spreyi', 'Dikkat eksikliği (DEHB) ilacı', 'Ağrı kesici / iltihap giderici (reçetesiz dahil)', 'Burun açıcı / grip ilacı', 'Hormon / doğum kontrol', 'Antidepresan / uyku ilacı', 'Kan sulandırıcı', 'Diğer'], none: 'Hiçbiri', neg: true },
-    { t: 'text', k: 'ilacnot', l: 'İlaç adlarını bilirseniz yazın (isteğe bağlı)' },
-    { t: 'multi', k: 'takviye', l: 'Takviyeler', o: ['Protein', 'Kreatin', 'Vitamin / mineral', 'Kilo verme ürünü', 'Kafein / pre-workout'], none: 'Kullanmıyor', neg: true },
-    { t: 'single', k: 'cay', l: 'Günde kaç bardak çay içiyorsunuz?', o: ['0', '1', '2', '3', '4', '5', '6–9', '10+'] },
-    { t: 'single', k: 'kahve', l: 'Günde kaç fincan kahve içiyorsunuz?', o: ['0', '1', '2', '3', '4', '5', '6+'] },
-    { t: 'single', k: 'enerji', l: 'Enerji içeceği', o: ['Hiç', 'Haftada 1–3', 'Hemen her gün'] },
-    { t: 'single', k: 'alkol', l: 'Alkol', o: ['Hiç', 'Ayda birkaç kez', 'Haftada 1–2', 'Haftada 3 ve üzeri'], neg: true },
     { t: 'single', k: 'ped', l: 'Performans artırıcı madde (anabolik steroid, büyüme hormonu, uyarıcı gibi) kullandınız mı?', o: ['Hayır', 'Evet'], neg: true,
-      help: 'Bu bilgi yalnızca kalp güvenliğiniz içindir. Siz yazılı izin vermedikçe kulübünüzle, antrenörünüzle ya da federasyonla paylaşılmaz.' }
-  ] },
-  { id: 'diyet', ad: 'Beslenme', ne: 'Yetersiz enerji alımı kalp ritmini ve kemik sağlığını etkileyebilir; beslenme alışkanlıklarınızı bilmek değerlendirmeye yardımcı olur.', q: [
-    { t: 'single', k: 'diyet', l: 'Beslenme düzeniniz', o: ['Karma, kısıtlama yok', 'Vejetaryen', 'Vegan', 'Düşük karbonhidrat / ketojenik', 'Aralıklı oruç', 'Diğer'] },
-    { t: 'single', k: 'ogun', l: 'Günde kaç öğün yiyorsunuz?', o: ['1–2', '3', '4', '5 ve üzeri'] },
-    { t: 'single', k: 'kisitla', l: 'Kilo ya da performans için bilerek yemeyi kısıtladığınız dönemler oluyor mu?', o: ['Hayır', 'Bazen', 'Sık sık'], neg: true },
-    { t: 'single', k: 'kilodeg', l: 'Son 3 ayda kilonuz değişti mi?', o: ['Değişmedi (±2 kg)', '3 kg ve üzeri verdim', '3 kg ve üzeri aldım'] },
-    { t: 'num', k: 'boy', l: 'Boyunuz', unit: 'cm', min: 120, max: 230 },
-    { t: 'num', k: 'kilo', l: 'Kilonuz', unit: 'kg', min: 30, max: 220, dec: true }
-  ] },
-  { id: 'iyilik', ad: 'Uyku ve iyilik hali', ne: 'Son bir haftada nasıl hissettiğinizi bilmek istiyoruz. Bu kısım tanı koymaz.', uyari: 'Kendinizi çok kötü hissediyor ve güvende olmadığınızı düşünüyorsanız randevuyu beklemeyin; 112’yi arayın.', q: [
-    { t: 'likert', k: 'well', l: 'Son 7 gün (1 en iyi, 7 en kötü)', items: WELL },
-    { t: 'single', k: 'uykus', l: 'Gece ortalama kaç saat uyuyorsunuz?', o: ['<6 saat', '6–7 saat', '7–9 saat', '>9 saat'] },
-    { t: 'single', k: 'destek', l: 'Son zamanlarda zorlandığınız ve biriyle konuşmak isteyeceğiniz bir konu var mı?', o: ['Evet', 'Hayır'], neg: true },
-    { t: 'single', k: 'menop', l: 'Menopoz durumunuz', o: ['Premenopoz', 'Perimenopoz', 'Postmenopoz', 'Cerrahi menopoz', 'Bilinmiyor'], when: () => S.kim.sex === 'K', help: 'Premenopoz: adetleriniz düzenli; perimenopoz: adetleriniz düzensizleşti; postmenopoz: 12 aydır adet görmüyorsunuz.' },
-    { t: 'single', k: 'hrt', l: 'Menopoz için hormon tedavisi kullanıyor musunuz?', o: ['Kullanmıyor', 'Kullanıyor'], when: (a) => S.kim.sex === 'K' && ['Perimenopoz', 'Postmenopoz', 'Cerrahi menopoz'].includes(a.menop) }
-  ] },
-  { id: 'ruh', ad: 'Ruh sağlığı, uyku ve alışkanlıklar', ne: 'Sporcularda ruh sağlığıyla ilgili yakınmalar sık görülür ve hem sağlığı hem performansı etkileyebilir. Bu sorular Uluslararası Olimpiyat Komitesi’nin sporcu ruh sağlığı değerlendirme aracına dayanır ve tanı koymaz.', uyari: 'Kendinizi çok kötü hissediyor ve güvende olmadığınızı düşünüyorsanız randevuyu beklemeyin; 112’yi arayın ya da en yakın acil servise başvurun.', when: () => yas() >= 16, q: [
-    OLCEK.Q.apsq,
-    { ...OLCEK.Q.gad7, when: STEP2, help: 'Verdiğiniz cevaplara göre birkaç soru daha soruyoruz.' },
-    { ...OLCEK.Q.phq9, when: STEP2 },
-    ...OLCEK.Q.assq.map((q) => ({ ...q, when: STEP2 })),
-    { ...OLCEK.Q.madde, when: STEP2 },
-    { ...OLCEK.Q.maddeler, when: STEP2 },
-    ...OLCEK.Q.beda.map((q) => ({ ...q, when: (a) => STEP2(a) && (!q.when || q.when(a)) })),
-    ...OLCEK.Q.audit.map((q, i) => ({ ...q, when: DRINK, help: i === 0 ? 'Bu sorular alkol kullanan sporculara sorulur.' : undefined }))
-  ] },
-  { id: 'enerji', ad: 'Enerji dengesi', ne: 'Yetersiz enerji alımı sakatlık, sindirim yakınmaları ve hormon dengesindeki değişikliklerle kendini gösterebilir. Bu sorular bu belirtileri taramak için uluslararası kullanılan anketlerden alınmıştır.', when: () => yas() >= 18 && (S.kim.sex === 'E' || (S.kim.sex === 'K' && !['Postmenopoz', 'Cerrahi menopoz'].includes(S.ans.menop))), q: [
-    ...OLCEK.Q.leafq.map((q) => ({ ...q, when: (a) => S.kim.sex === 'K' && (!q.when || q.when(a)) })),
-    { ...OLCEK.Q.leamq, when: () => S.kim.sex === 'E' }
-  ] },
-  { id: 'tansiyon', ad: 'Evde tansiyon ölçümü', ne: 'Poliklinik randevunuza kadar tansiyonunuzu evde ölçmenizi ve sonuçları çeteleye yazıp gelirken getirmenizi rica ederiz. Birkaç gün boyunca evde yapılan ölçümler değerlendirmeyi daha doğru kılar.', bilgi: TA_BILGI, q: [
-    { t: 'single', k: 'taalet', l: 'Evde kullanabileceğiniz bir tansiyon aletiniz var mı?', o: ['Koldan ölçen alet', 'Bilekten ölçen alet', 'Yok'], help: 'Bilekten ölçen aletler ve akıllı saatler bu ölçüm için kullanılmaz. Koldan ölçen aletiniz yoksa randevuda konuşuruz.' }
+      help: 'Bu bilgi yalnızca kalp güvenliğiniz içindir. Siz yazılı izin vermedikçe kulübünüzle, antrenörünüzle ya da federasyonla paylaşılmaz.' },
+    { t: 'text', k: 'pedne', l: 'Kullandığınız madde ya da maddeler', when: (a) => a.ped === 'Evet' }
   ] },
   { id: 'saat', ad: 'Akıllı saat ve antrenman programı', ne: 'Akıllı saatiniz ya da antrenmanlarınızı kaydettiğiniz bir program varsa, aşağıdaki değerleri oradan bakarak yazın. Bilmediğiniz değeri boş bırakın.', q: [
     { t: 'single', k: 'gccihaz', l: 'Akıllı saat ya da bileklik kullanıyor musunuz?', o: ['Kullanmıyor', 'Garmin', 'Apple Watch', 'Polar', 'Suunto', 'Coros', 'Diğer'] },
@@ -202,12 +170,21 @@ const SECTIONS = [
     { t: 'num', k: 'gchrv', l: 'Gece HRV (son 7 gün ortalaması)', unit: 'ms', min: 5, max: 250, when: GCON, help: 'Garmin’de “HRV durumu” ekranında haftalık ortalama olarak görünür.' },
     { t: 'single', k: 'gchrvd', l: 'HRV durumu', o: ['Dengeli', 'Dengesiz', 'Düşük', 'Zayıf', 'Durum yok'], when: GCON },
     { t: 'num', k: 'gcvo2', l: 'Saatin VO₂maks tahmini', unit: 'mL/kg/dk', min: 15, max: 90, when: GCON },
+    { t: 'num', k: 'gcz12', l: 'Haftalık antrenman sürenizin 1–2. nabız bölgesindeki oranı', unit: '%', min: 0, max: 100, when: GCON, help: 'Saatinizin ya da programınızın haftalık nabız bölgesi dağılımında görünür.' },
+    { t: 'num', k: 'gcz45', l: 'Haftalık antrenman sürenizin 4–5. nabız bölgesindeki oranı', unit: '%', min: 0, max: 100, when: GCON },
+    { t: 'num', k: 'gcyuk', l: 'Akut/kronik yük oranı (saatinizde görünüyorsa)', unit: '', min: 0.1, max: 4, dec: true, when: GCON },
     { t: 'num', k: 'gclt', l: 'Laktat eşiği nabzı', unit: '/dk', min: 100, max: 220, when: (a) => GCON(a) && a.gckaynak === 'Göğüs kemeri', help: 'Garmin’de göğüs kemeriyle ölçülür; “Performans ölçümleri > Laktat eşiği” ekranındadır.' },
     { t: 'num', k: 'gcmaxhr', l: 'Son 3 ayda antrenmanda gördüğünüz en yüksek nabız', unit: '/dk', min: 120, max: 240, when: GCON },
     { t: 'num', k: 'gchazir', l: 'Antrenmana hazır olma puanı (son 7 gün ortalaması, 0–100)', unit: '', min: 0, max: 100, when: GCON },
     { t: 'num', k: 'gcuyku', l: 'Uyku süresi (son 7 gün ortalaması)', unit: 'saat', min: 2, max: 14, dec: true, when: GCON },
     { t: 'single', k: 'gcatak', l: 'Saatiniz hiç çarpıntı, çok yüksek nabız ya da düzensiz ritim kaydetti mi?', o: ['Yok', 'Var'], when: GCON },
     { t: 'num', k: 'gcatnb', l: 'O sırada görülen en yüksek nabız', unit: '/dk', min: 100, max: 300, when: (a) => GCON(a) && a.gcatak === 'Var' },
+    { t: 'single', k: 'gcbas', l: 'Atak nasıl başladı?', o: ['Ani', 'Kademeli'], when: (a) => GCON(a) && a.gcatak === 'Var' },
+    { t: 'single', k: 'gcbit', l: 'Atak nasıl sona erdi?', o: ['Egzersiz bırakılınca', 'Egzersiz sürerken', 'Kademeli'], when: (a) => GCON(a) && a.gcatak === 'Var' },
+    { t: 'multi', k: 'gcbel', l: 'Atak sırasında sizde neler oldu?', o: ['Çarpıntı hissi', 'Güç kaybı', 'Baş dönmesi', 'Presenkop', 'Göğüs ağrısı', 'Nefes darlığı'], none: 'Belirti yok', when: (a) => GCON(a) && a.gcatak === 'Var', help: 'Presenkop: bayılacak gibi olmak.' },
+    { t: 'single', k: 'gctek', l: 'Atak tekrarladı mı?', o: ['Tek atak', 'Farklı antrenmanlarda tekrarladı'], when: (a) => GCON(a) && a.gcatak === 'Var' },
+    { t: 'multi', k: 'gckay', l: 'Atak hangi kayıtta görüldü?', o: ['Göğüs kemeri nabız eğrisi', 'Bilek nabız eğrisi', 'Saatin EKG kaydı'], when: (a) => GCON(a) && a.gcatak === 'Var' },
+    { t: 'single', k: 'gcekg', l: 'Saatin EKG kaydı ne gösterdi?', o: ['Sinüs ritmi', 'Atriyal fibrilasyon', 'Sonuçsuz', 'Yüksek kalp hızı'], when: (a) => GCON(a) && a.gcatak === 'Var' && (a.gckay || []).includes('Saatin EKG kaydı') },
     { t: 'single', k: 'stvar', l: 'Antrenmanlarınızı bir programa kaydediyor musunuz?', o: ['Evet', 'Hayır'], help: 'Örneğin Strava, Garmin Connect, Nike Run Club ya da antrenörünüzün programı.' },
     { t: 'num', k: 'st7km', l: 'Son 7 günde toplam mesafe', unit: 'km', min: 0, max: 1500, when: STON },
     { t: 'num', k: 'st4km', l: 'Son 4 haftanın haftalık ortalama mesafesi', unit: 'km', min: 0, max: 1500, when: STON, help: 'Son 4 haftanın toplam mesafesini 4’e bölün.' },
@@ -217,9 +194,6 @@ const SECTIONS = [
   ] }
 ];
 function yas() { const b = +S.kim.by; return b ? new Date().getFullYear() - b : 0; }
-function APSQ_SUM(a) { const v = a.apsq; if (!v || typeof v !== 'object') return null; const ks = OLCEK.Q.apsq.items.map(([k]) => k); if (!ks.every((k) => Number.isInteger(v[k]))) return null; return ks.reduce((s, k) => s + v[k] + 1, 0); }
-function STEP2(a) { const s = APSQ_SUM(a); return s != null && s >= 17; }
-function DRINK(a) { return a.alkol !== 'Hiç' && a.alkol !== NEG; }
 function GCON(a) { return !!a.gccihaz && a.gccihaz !== 'Kullanmıyor'; }
 function STON(a) { return a.stvar === 'Evet'; }
 const SECID = Object.fromEntries(SECTIONS.map((s) => [s.id, s]));
@@ -450,14 +424,12 @@ function vReview() {
   ${P.skippedSections.length ? `<div class="card"><h3>Randevuya bıraktığınız bölümler</h3><p class="muted" style="margin:0">${P.skippedSections.map(esc).join(', ')}</p></div>` : ''}
   <div class="card"><p class="small muted" style="margin:0">“Kodu oluştur” dediğinizde cevaplarınız kliniğin anahtarıyla şifrelenir ve bir QR kod oluşur. Bu kod yalnızca kliniğin bilgisayarında açılabilir.</p></div>`;
 }
-const BRING = ['Kimliğiniz ve randevu bilginiz', 'Evde ölçtüğünüz tansiyon değerlerinin çetelesi (bu telefonda ya da kâğıtta)', 'Daha önce yaptırdığınız EKG, kalp ultrasonu (eko), efor testi, Holter, kan tahlili ve görüntüleme sonuçları (varsa CD’leri)', 'Kullandığınız ilaçların kutuları ya da listesi, kullandığınız takviye ürünleri', 'Akıllı saat kullanıyorsanız telefonunuzda: saatle alınmış EKG kayıtları ve sabah dinlenirken yapılmış bir “Health Snapshot” (sağlık anlık görüntüsü) raporu', 'Lisanslı sporcuysanız lisansınız ve kulüp sağlık raporunuz', 'Varsa daha önce size söylenen spor kısıtlamasına ilişkin belge'];
-const TA_KART = `<div class="card"><h2 style="margin-top:0">Evde tansiyon ölçümü</h2><p style="margin:0">Randevunuza kadar tansiyonunuzu her gün sabah ve akşam ölçüp çeteleye yazınız; çeteleyi gelirken getiriniz.</p><a href="tansiyon.html" target="_blank" rel="noopener" class="btn org" style="display:inline-block;text-decoration:none;margin-top:8px">Ölçüm yönergesi ve çetele</a></div>`;
+const BRING = ['Kimliğiniz ve randevu bilginiz', 'Daha önce yaptırdığınız EKG, kalp ultrasonu (eko), efor testi, Holter, kan tahlili ve görüntüleme sonuçları (varsa CD’leri)', 'Kullandığınız ilaçların kutuları ya da listesi, kullandığınız takviye ürünleri', 'Akıllı saat kullanıyorsanız telefonunuzda: saatle alınmış EKG kayıtları ve sabah dinlenirken yapılmış bir “Health Snapshot” (sağlık anlık görüntüsü) raporu', 'Lisanslı sporcuysanız lisansınız ve kulüp sağlık raporunuz', 'Varsa daha önce size söylenen spor kısıtlamasına ilişkin belge'];
 function vBitti() { const Q = qrStore.get();
   return `${hdrBar()}<h1>Kodunuz kaydedildi</h1>
   <div class="alert ok">${Q ? 'Şifreli kodunuz bu telefonda saklandı.' : 'Kod bu telefonda bulunamadı; anketi yeniden doldurun.'}${S.resimOk ? ' Kodun resmi de kaydedildi.' : ''}</div>
   <div class="card"><h2>Randevu günü</h2><ul class="tick"><li>Size gönderilen bağlantıyı yeniden açın; kodunuz ekranda görünür.</li><li>Ya da galerinize kaydettiğiniz kod resmini ya da ekran görüntüsünü açın.</li><li>Kodu hekiminize gösterin; kod okutularak dosyanıza eklenir.</li></ul>
     ${S.resimOk ? '' : '<p class="small muted">Kodun resmini kaydetmediyseniz bağlantıyı yeniden açıp kodun ekran görüntüsünü alabilirsiniz.</p>'}</div>
-  ${TA_KART}
   <div class="card"><h2>Randevuya gelirken yanınızda bulundurun</h2><ul class="tick">${BRING.map((b) => `<li>${esc(b)}</li>`).join('')}</ul></div>
   <div class="card"><p style="margin:0">Bu sayfayı şimdi kapatabilirsiniz.</p></div>
   ${Q ? '<div class="row"><button class="btn" data-a="kodgoster">Kodu yeniden göster</button></div>' : ''}`; }
@@ -472,7 +444,6 @@ function vOut() {
     <div class="row"><button class="btn org" data-a="share">Dosyayı paylaş</button><button class="btn" data-a="dl">Telefona kaydet</button></div>
     <p class="small muted" style="margin-top:12px">Dosya yalnızca kliniğin cihazında açılabilir. Kliniğin dışında kimseye göndermenize gerek yok.</p>
     <p class="small"><a href="#" data-a="copy">Şifreli kodu kopyala</a> (paylaşım menüsü çalışmazsa)</p></details>
-  ${TA_KART}
   <div class="card"><h2>Randevuya gelirken yanınızda bulundurun</h2><ul class="tick">${BRING.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>
     <p class="small muted">Efor testi ya da başka bir tetkik planlanmışsa kıyafet, ayakkabı, yemek ve kafein ile ilgili hazırlık bilgisi randevu verilirken ayrıca söylenir.${CLINIC.hazirlik ? ' ' + esc(CLINIC.hazirlik) : ''}</p></div>
   <div class="card"><h2>Nasıl geleceksiniz?</h2><ul class="tick"><li>Randevu saatinden yaklaşık 15 dakika önce gelin.</li><li>Vizitte sırasıyla görüşme, muayene, EKG ve kalp ultrasonu yapılır; gerekirse ek tetkik planlanır.</li><li>Gerekirse bazı kısa ölçekleri (uyku, ruh hali, beslenme) ekibimiz sizinle yüz yüze uygular.</li>
