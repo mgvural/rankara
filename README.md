@@ -1,4 +1,10 @@
 # rankara
+## Sürüm 9.3
+- Karar sayfasındaki "Klinik değerlendirme" yazısı, sporcu raporunda "Hekim önerileri" kutusunun başında, hekime özette (Word/PDF) ÖNERİLER listesinin başında çıkar; her satır bir öneridir.
+- Sporcu raporunda kan değerleri tek sayfada, iki sütunlu tek tabloda (değer, birim, normal aralık, aralık dışıysa ok).
+- Ekokardiyografi ayrı sayfada: kalp görseli iki sütun (diyastol ve sistol sonu), altında ölçümler iki sütun ve kapaklar.
+- Rapor kısaldı.
+
 ## Sürüm 9.2
 - Koyu lacivert temaya geri dönüldü (beyaz tema kaldırıldı). Üst şeritte logonun açık yazılı hali, kilit ekranında açık renkli imza kullanılır. Raporlar yine beyaz kâğıt üzerinde çıkar.
 
