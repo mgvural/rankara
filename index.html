@@ -2807,7 +2807,7 @@ async function secureExit(force) {
   lock('Güvenli çıkış yapıldı. Sporcu verileri ekrandan ve bellekten silindi.' + (n ? ' Açık formdaki bilgiler kaydedildi.' : ''));
 }
 /* Güncelle: sunucudaki sürümü denetler; yeni sürüm varsa eski önbelleği silip yeni sürümle yeniden açar (kayıtlar etkilenmez) */
-const APP_VER = '9.4';
+const APP_VER = '9.5';
 async function appUpdate() {
   if (S.wiz && !S.wiz.saved) { toast('Önce açık formu kaydedin ya da vazgeçin'); return; }
   if (!navigator.onLine) { toast('Güncelleme için internet bağlantısı gerekir'); return; }
@@ -3421,6 +3421,7 @@ const SR_CSS = `@font-face{font-family:'Fira Sans';font-weight:300;src:url(vendo
 .srp .valves .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:1mm;margin:1.4mm 0}.srp .valves .seg i{height:2.2mm;border-radius:1mm}.srp .valves b{font-size:9pt}
 .srp .lab2{display:grid;grid-template-columns:1fr 1fr;gap:5mm;margin-top:2mm;align-items:start}.srp table.labc{font-size:7.7pt}.srp table.labc td{padding:.7mm 1.3mm}.srp table.labc td.rg{width:22mm;font-size:7.2pt}.srp table.labc tr.gh td{background:var(--soft);color:var(--navy);font-weight:700;font-size:7.2pt;text-transform:uppercase;letter-spacing:.05em;padding:1mm 1.5mm}.srp table.labc tr.th td{font-size:6.8pt;color:var(--muted);font-weight:600;border-bottom:1.5px solid var(--line)}.srp table.labc .fl{color:#C26A0C;font-weight:800}
 .srp .sr-sec{display:flex;justify-content:space-between;align-items:flex-end;margin-top:4.5mm;padding-bottom:1.5mm;border-bottom:1.5px solid var(--line)}.srp .sr-sec h2{font-size:14pt;color:var(--navy);line-height:1.1}.srp .head .hname{text-align:right;font-size:9pt;font-weight:700;color:var(--navy)}.srp .head .hname span{font-weight:500;color:var(--muted)}.srp .body>.sr-sec:first-child{margin-top:2.5mm}.srp .dv{font-size:.8em;color:var(--muted);font-weight:600}
+.srp .cols{display:grid;grid-template-columns:1fr 1fr;gap:3.5mm;align-items:start;margin-top:3.3mm}.srp .col{display:flex;flex-direction:column;gap:3.3mm;min-width:0}.srp .col>.card2,.srp .col>.rec{margin-top:0!important}.srp .body>.sr-row:first-child,.srp .body>.cols:first-child{margin-top:2.5mm}.srp .col .kv{grid-template-columns:repeat(2,1fr)!important}
 .srp .labhead{background:var(--soft);border-radius:3mm;padding:3mm 4mm;display:grid;grid-template-columns:auto 1fr;gap:5mm;align-items:center;font-size:9pt}
 .srp .recs{margin-top:4mm;gap:4mm}.srp .rec{padding:3.6mm 4.2mm 3.6mm 4.6mm}.srp .tl{margin-top:6mm}.srp .sr-alert{margin-top:6mm}.srp .sign{margin-top:8mm}.srp .decision{margin-top:3.3mm}`;
 const SR_DR = 'Prof. Dr. Mustafa Gökhan Vural', SR_POL = 'Sanatoryum Spor Kardiyolojisi Polikliniği';
@@ -3504,7 +3505,7 @@ function srParts(p, ck, rec, kimg) {
   const B = [];
   { const pts = []; if (sekg) pts.push(sekg.l === 'ok' ? ['ok', 'EKG normal'] : ['warn', 'EKG’de ileri değerlendirme gerektiren bulgu var']); if (d.ekos) pts.push([{ 'Normal': 'ok', 'Sporcu kalbiyle uyumlu': 'ok', 'Gri bölge': 'warn', 'Patolojik': 'risk' }[d.ekos], 'Ekokardiyografi: ' + srLow(d.ekos)]);
     if (labKeys.length) pts.push(labAb.length ? ['warn', `Laboratuvarda ${labAb.length} değer normal aralığın dışında`] : ['ok', 'Laboratuvar değerleri normal aralıkta']);
-    if (kk || pts.length) B.push(`<div class="sumbox" style="background:linear-gradient(90deg,${kk ? KB[kk[0]][0] : 'var(--soft)'},${kk ? KB[kk[0]][1] : '#fff'})"><div>${kk ? `<div class="big" style="color:${KB[kk[0]][2]}">Spora katılım kararı<b>${esc(d.karar.replace(/ \(.*\)$/, ''))}</b></div><p style="margin-top:1.5mm;font-size:9pt">${esc(kk[1])}</p>` : '<div class="big" style="color:var(--muted)">Genel sonuç</div>'}</div><ul class="pts">${pts.map(([c, t]) => `<li><i class="${c}-d"></i>${esc(t)}</li>`).join('')}</ul></div>`); }
+    if (kk || pts.length) B.push(`<div class="sumbox" style="background:linear-gradient(90deg,${kk ? KB[kk[0]][0] : 'var(--soft)'},${kk ? KB[kk[0]][1] : '#fff'})"><div>${kk ? `<div class="big" style="color:${KB[kk[0]][2]}">Spora katılım kararı<b>${esc(d.karar.replace(/ \(.*\)$/, ''))}</b></div><p style="margin-top:1.5mm;font-size:9pt">${esc(kk[1])}${has('rapor') ? ` Rapor geçerlilik süresi ${esc(d.rapor)}dır.` : ''}</p>` : '<div class="big" style="color:var(--muted)">Genel sonuç</div>'}</div><ul class="pts">${pts.map(([c, t]) => `<li><i class="${c}-d"></i>${esc(t)}</li>`).join('')}</ul></div>`); }
   // öykü ve antrenman
   const oy = srOyku(d); const cay = has('cay') || has('kahve') ? [has('cay') ? (d.cay === '0' ? 'çay yok' : d.cay + ' bardak çay') : '', has('kahve') ? (d.kahve === '0' ? 'kahve yok' : d.kahve + ' fincan kahve') : ''].filter(Boolean).join(', ') : has('caf') ? 'Günde ' + d.caf : null;
   const SIG = { 'Hiç': 'Kullanmıyor', 'Bırakmış': 'Bırakmış', 'Sigara': 'İçiyor', 'Elektronik sigara': 'Elektronik sigara', 'Nargile': 'Nargile' };
@@ -3535,7 +3536,7 @@ function srParts(p, ck, rec, kimg) {
     if (age >= 40 && age <= 89 && isNum(sbp) && isNum(tc) && isNum(hdl) && sm != null && r0 && /^10 yıllık/.test(r0.v)) { const { r } = score2Risk(age, p.sex, sm, sbp, tc, hdl); const [lo, hi] = age < 50 ? [2.5, 7.5] : age < 70 ? [5, 10] : [7.5, 15];
       const cl = r < lo ? 'ok' : r < hi ? 'warn' : 'risk'; const cat = r < lo ? 'Düşük-orta risk' : r < hi ? 'Yüksek risk' : 'Çok yüksek risk'; const n = Math.max(1, Math.round(r)); const colr = { ok: '#2E9E6B', warn: '#D98E1F', risk: '#D2483F' }[cl];
       let dots = ''; for (let i = 0; i < 100; i++) dots += `<circle cx="${5 + (i % 10) * 10}" cy="${5 + Math.floor(i / 10) * 10}" r="3.6" fill="${i >= 100 - n ? colr : '#D5DEE8'}"/>`;
-      B.push(`<div class="sr-row">${card('risk', 'Kardiyovasküler Risk', '', `<div style="display:grid;grid-template-columns:30mm 1fr 1fr;gap:4mm;margin-top:2.5mm;align-items:center"><svg viewBox="0 0 100 100" width="30mm" height="30mm">${dots}</svg><div><div style="font-size:19pt;font-weight:700;color:${colr};line-height:1">≈ %${trn(r)}</div><div style="font-size:8.8pt;margin-top:1mm">SCORE2 ile hesaplanan 10 yıllık kalp krizi ya da inme riski. Bu risk düzeyinde <b>100 kişiden yaklaşık ${n}’${n === 1 ? 'inde' : 'sinde'}</b> olay beklenir.</div><span class="sr-chip ${cl}" style="margin-top:1.5mm">${cat} (${age < 50 ? '50 yaş altı' : age < 70 ? '50–69 yaş' : '70 yaş ve üstü'}: &lt;%${trn(lo)})</span></div><p class="note" style="margin:0">Hesaplamada yaş, cinsiyet, sistolik kan basıncı (${sbp} mmHg), total kolesterol (${trn(tc)} mg/dL), HDL kolesterol (${trn(hdl)} mg/dL) ve sigara durumu (${sm ? 'içiyor' : 'içmiyor'}) kullanılmıştır. Risk; sigara, kan basıncı ve kolesterol düzeyiyle değişir.</p></div>`)}</div>`); } }
+      B.push(`<div class="sr-row" data-w="full">${card('risk', 'Kardiyovasküler Risk', '', `<div style="display:grid;grid-template-columns:30mm 1fr 1fr;gap:4mm;margin-top:2.5mm;align-items:center"><svg viewBox="0 0 100 100" width="30mm" height="30mm">${dots}</svg><div><div style="font-size:19pt;font-weight:700;color:${colr};line-height:1">≈ %${trn(r)}</div><div style="font-size:8.8pt;margin-top:1mm">SCORE2 ile hesaplanan 10 yıllık kalp krizi ya da inme riski. Bu risk düzeyinde <b>100 kişiden yaklaşık ${n}’${n === 1 ? 'inde' : 'sinde'}</b> olay beklenir.</div><span class="sr-chip ${cl}" style="margin-top:1.5mm">${cat} (${age < 50 ? '50 yaş altı' : age < 70 ? '50–69 yaş' : '70 yaş ve üstü'}: &lt;%${trn(lo)})</span></div><p class="note" style="margin:0">Hesaplamada yaş, cinsiyet, sistolik kan basıncı (${sbp} mmHg), total kolesterol (${trn(tc)} mg/dL), HDL kolesterol (${trn(hdl)} mg/dL) ve sigara durumu (${sm ? 'içiyor' : 'içmiyor'}) kullanılmıştır. Risk; sigara, kan basıncı ve kolesterol düzeyiyle değişir.</p></div>`)}</div>`); } }
   // EKO: kendi sayfası; kalp görseli iki sütun, ölçümler aynı sayfada
   const EB = [];
   if (on('eko') && (isNum(d.lvef) || isNum(d.lvedd) || isNum(d.gls))) { const tg = { 'Normal': 'ok', 'Sporcu kalbiyle uyumlu': 'ok', 'Gri bölge': 'warn', 'Patolojik': 'risk' }[d.ekos]; const [lo, hi] = p.sex === 'K' ? [54, 74] : [52, 72];
@@ -3564,11 +3565,11 @@ function srParts(p, ck, rec, kimg) {
   const LB = []; if (on('lab')) { const XL = { ntpro: ['NT-proBNP', 'ng/L'], vitd: ['25-OH D vitamini', 'ng/mL'] }; const LP = ['tk', 'ldl', 'hdl', 'tg', 'lpa', 'apob'];
     const ORD = [['Lipid profili', LP], ...LAB_GRUP.map(([g, l]) => [g, l.map((x) => x[0]).filter((k) => !LP.includes(k))]), ['Diğer', ['ntpro', 'vitd']]];
     const it = []; for (const [g, ks] of ORD) { const v = ks.filter((k) => isNum(d[k])); if (!v.length) continue; it.push({ h: g }); v.forEach((k) => it.push({ k })); }
-    if (it.some((x) => x.k)) { let h = Math.ceil(it.length / 2); if (it[h - 1] && it[h - 1].h) h--; const c1 = it.slice(0, h), c2 = it.slice(h); if (c2.length && !c2[0].h) { let q = h - 1; while (q >= 0 && !it[q].h) q--; if (q >= 0) c2.unshift({ h: it[q].h + ' (devam)' }); }
-      const row = (x) => { if (x.h) return `<tr class="gh"><td colspan="4">${esc(x.h)}</td></tr>`; const k = x.k; const lb = LBL[k] || XL[k] || [k, '']; const rs = refState(k, d[k], ctx); const r = refOf(k, ctx);
+    if (it.some((x) => x.k)) { const row = (k) => { const lb = LBL[k] || XL[k] || [k, '']; const rs = refState(k, d[k], ctx); const r = refOf(k, ctx);
         return `<tr><td class="d"><i class="${rs ? (rs.s ? 'warn' : 'ok') : 'gray'}-d"></i></td><td>${esc(lb[0])}</td><td class="v">${rs && rs.s ? `<span class="fl">${rs.s > 0 ? '↑' : '↓'}</span> ` : ''}${trn(d[k])} <span class="u">${esc(lb[1])}</span></td><td class="rg">${r ? refTxt(r) : '—'}</td></tr>`; };
-      const T = (R) => `<table class="lab labc" style="margin-top:0"><tr class="th"><td></td><td>Tetkik</td><td class="v">Sonuç</td><td class="rg">Normal aralık</td></tr>${R.map(row).join('')}</table>`;
-      LB.push(`<div class="sr-row">${card('lab', 'Kan Tetkikleri', chip(labAb.length ? 'warn' : 'ok', labAb.length ? `${labAb.length} değer normal aralığın dışında` : 'Değerler normal aralıkta'), `<p class="xx" style="margin-top:1mm">Örnek: ${[has('labtarih') ? fmtDate(d.labtarih) : '', has('lzaman') ? srLow(d.lzaman) : ''].filter(Boolean).join(', ') || '—'}. Turuncu nokta ve ok, normal aralığın dışındaki değeri gösterir.</p><div class="lab2">${T(c1)}${T(c2)}</div>`)}</div>`); } }
+      const G2 = []; for (const x of it) { if (x.h) G2.push([x.h, []]); else G2[G2.length - 1][1].push(x.k); }
+      const dt = [has('labtarih') ? fmtDate(d.labtarih) : '', has('lzaman') ? srLow(d.lzaman) : ''].filter(Boolean).join(', ');
+      G2.forEach(([g, ks], gi) => LB.push(`<div class="sr-row">${card('lab', esc(g), gi === 0 ? chip(labAb.length ? 'warn' : 'ok', labAb.length ? `${labAb.length} değer aralık dışında` : 'Normal aralıkta') : '', `${gi === 0 ? `<p class="xx" style="margin-top:1mm">Kan örneği${dt ? ': ' + esc(dt) : ''}. Turuncu nokta ve ok, normal aralığın dışındaki değeri gösterir.</p>` : ''}<table class="lab labc" style="margin-top:1.5mm"><tr class="th"><td></td><td>Tetkik</td><td class="v">Sonuç</td><td class="rg">Normal aralık</td></tr>${ks.map(row).join('')}</table>`)}</div>`)); } }
   // önceki tetkikler
   const GB = []; { const gf = formOf(ck, 'gecmis'); const fv = (fl, dd) => { const v = withDig(fl, dd[fl.k], dd); if (v == null || v === '' || (Array.isArray(v) && !v.length)) return null; if (fl.t === 'num') return isNum(v) ? `${trn(v)}${fl.unit ? ' ' + fl.unit : ''}` : null; if (fl.t === 'date') return fmtDate(v); if (Array.isArray(v)) return v.join(', '); if (typeof v === 'string') return v; return null; };
     for (const g of gecOf(p, ck, rec)) { const gc = ctxOf(p, ck, g); const rows = [];
@@ -3595,7 +3596,7 @@ function srParts(p, ck, rec, kimg) {
     (on('egz') ? d.ozel || [] : []).forEach((x) => OZEL[x] && t.push(OZEL[x])); if (!t.length && d.karar === 'Kısıtlamasız uygun' && has('spor')) t.push(`Mevcut ${srLow(d.spor)} programı sürdürülebilir.`);
     if (t.length) recs.push(['ok', 'Antrenman', t.length === 1 ? `<p>${esc(t[0])}</p>` : `<ul>${t.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`]); }
   const RB = [];
-  if (kk) RB.push(`<div class="decision" style="background:linear-gradient(90deg,${KB[kk[0]][0]},${KB[kk[0]][1]})"><div class="big" style="color:${KB[kk[0]][2]}">Spora katılım kararı<b>${esc(d.karar.replace(/ \(.*\)$/, ''))}</b></div><p>${esc(kk[1])}${has('rapor') ? ` Rapor geçerlilik süresi ${esc(d.rapor)}dır.` : ''}</p></div>`);
+  if (false) RB.push(`<div class="decision" style="background:linear-gradient(90deg,${KB[kk[0]][0]},${KB[kk[0]][1]})"><div class="big" style="color:${KB[kk[0]][2]}">Spora katılım kararı<b>${esc(d.karar.replace(/ \(.*\)$/, ''))}</b></div><p>${esc(kk[1])}${has('rapor') ? ` Rapor geçerlilik süresi ${esc(d.rapor)}dır.` : ''}</p></div>`);
   recs.forEach(([c, t, h], i) => RB.push(`<div class="rec ${c}" style="margin-top:3mm"><h4><span class="n">${i + 1}</span>${esc(t)}</h4>${h}</div>`));
   const tl = []; if (ist.length) tl.push(['Tetkik', ist.join(', ')]); if (ref.length) tl.push(['Yönlendirme', ref.join(', ')]); if (d.kontrol && d.kontrol !== 'Gerekmiyor') tl.push(['Kontrol', `${d.kontrol} sonra`]); else if (tl.length) tl.push(['Sonuçlarla kontrol', '']); if (has('rapor')) tl.push(['Rapor yenileme', `${d.rapor} sonra`]);
   if (tl.length) RB.push(`<div class="tl"><h3>İzlem Planı</h3><div class="tlrow" style="grid-template-columns:repeat(${tl.length},1fr)">${tl.map(([a, b], i) => `<div><span class="dot" style="background:${i === tl.length - 1 ? 'var(--navy)' : 'var(--info)'}">${i + 1}</span><b>${esc(a)}</b>${b ? `<small>${esc(srLow(b))}</small>` : ''}</div>`).join('')}</div></div>`);
@@ -3607,26 +3608,39 @@ function srParts(p, ck, rec, kimg) {
 function srBuild(host, P) {
   host.innerHTML = `<div class="srp">${P.cover}</div>`; const root = host.firstElementChild;
   const foot = `<div class="pfoot"><span>${esc(P.name)}, ${esc(P.no)}</span><span>${SR_POL}, Atatürk Sanatoryum EAH</span></div>`;
-  let pg = null; const inn = () => pg.querySelector('.sr-inner'), body = () => pg.querySelector('.body'), fits = () => inn().scrollHeight <= inn().clientHeight + 1;
-  const mk = () => { const s = document.createElement('section'); s.className = 'page'; s.innerHTML = `<div class="sr-inner"><div class="head"><div><div class="pg">Değerlendirme tarihi: ${P.tarih}</div><h1>Kardiyovasküler Değerlendirme</h1></div><div class="hname">${esc(P.name)}<br><span>${esc(P.no)}</span></div></div><div class="body"></div>${foot}</div>`; root.appendChild(s); pg = s; };
-  // bölünebilir içerik: en çok maddesi olan liste ya da tablo; sığmayan maddeler "(devam)" kutusuna geçer
+  let pg = null, cols = null; const inn = () => pg.querySelector('.sr-inner'), body = () => pg.querySelector('.body'), fits = () => inn().scrollHeight <= inn().clientHeight + 1;
+  const mk = () => { const s = document.createElement('section'); s.className = 'page'; s.innerHTML = `<div class="sr-inner"><div class="head"><div><div class="pg">Değerlendirme tarihi: ${P.tarih}</div><h1>Kardiyovasküler Değerlendirme</h1></div><div class="hname">${esc(P.name)}<br><span>${esc(P.no)}</span></div></div><div class="body"></div>${foot}</div>`; root.appendChild(s); pg = s; cols = null; };
+  // son çare: tam genişlikte bile sayfaya sığmayan kutunun listesi bölünür
   const listOf = (el) => { const L = [...el.querySelectorAll('ul, table')]; let best = -1, bi = -1; L.forEach((x, i) => { const n = x.tagName === 'UL' ? x.children.length : x.querySelectorAll('tr:not(.th)').length; if (n > best) { best = n; bi = i; } }); return bi < 0 || best < 2 ? null : bi; };
   const itemsOf = (x) => (x.tagName === 'UL' ? [...x.children] : [...x.querySelectorAll('tr:not(.th)')]);
-  const split = (el) => { if (el.dataset && el.dataset.keep) return null; const bi = listOf(el); if (bi == null) return null; const el2 = el.cloneNode(true); const a = el.querySelectorAll('ul, table')[bi], b = el2.querySelectorAll('ul, table')[bi];
+  const split = (el) => { const bi = listOf(el); if (bi == null) return null; const el2 = el.cloneNode(true); const a = el.querySelectorAll('ul, table')[bi], b = el2.querySelectorAll('ul, table')[bi];
     itemsOf(b).forEach((x) => x.remove()); const bt = b.tagName === 'UL' ? b : (b.tBodies[0] || b); const ia = itemsOf(a); let moved = 0;
-    while (!fits() && ia.length - moved > 1) { const it = ia[ia.length - 1 - moved]; bt.insertBefore(it, bt.firstChild && b.tagName !== 'UL' ? bt.querySelector('tr:not(.th)') : bt.firstChild); moved++; }
-    if (!fits() || !moved) { itemsOf(b).forEach((x) => (a.tagName === 'UL' ? a : (a.tBodies[0] || a)).appendChild(x)); return null; }
-    for (const h of el2.querySelectorAll('h3, h4')) { if (!/\(devam\)$/.test(h.textContent)) h.insertAdjacentHTML('beforeend', '<span class="dv"> (devam)</span>'); break; }
-    [...el2.children].forEach((c) => { if (c.classList && c.classList.contains('xx')) c.remove(); }); return el2; };
-  const place = (el) => { body().appendChild(el); if (fits()) return;
-    const rest = split(el); if (rest) { mk(); place(rest); return; }
-    if (body().children.length > 1) { el.remove(); const prev = body().lastElementChild; const carry = prev && prev.classList.contains('sr-sec') ? prev : null; if (carry) carry.remove(); mk(); if (carry) body().appendChild(carry); body().appendChild(el); } };
-  mk();
-  for (const [title, leg, blocks] of P.secs) { const t = document.createElement('div'); t.innerHTML = `<div class="sr-sec"><h2>${title}</h2><div class="legend">${leg.map(([c, l]) => `<span><i style="background:${c}"></i>${l}</span>`).join('')}</div></div>`; place(t.firstElementChild);
-    for (const b of blocks) { const d = document.createElement('div'); d.innerHTML = b; const el = d.firstElementChild; if (el) place(el); } }
-  // sayfa altında boşluk kalmasın: içerik sayfaya yayılır; son sayfada imza alta iner
-  const pages = [...root.querySelectorAll('.page')].slice(1);
-  pages.slice(0, -1).forEach((q) => { const b = q.querySelector('.body'), f = q.querySelector('.pfoot'), K = [...b.children]; if (K.length < 2) return; const free = f.getBoundingClientRect().top - b.getBoundingClientRect().bottom - 8; if (free <= 0) return; const add = free / (K.length - 1); K.slice(1).forEach((c) => { c.style.marginTop = (parseFloat(getComputedStyle(c).marginTop) + add).toFixed(1) + 'px'; }); });
+    while (!fits() && ia.length - moved > 1) { bt.insertBefore(ia[ia.length - 1 - moved], b.tagName === 'UL' ? bt.firstChild : bt.querySelector('tr:not(.th)')); moved++; }
+    if (!moved || !fits()) { itemsOf(b).forEach((x) => (a.tagName === 'UL' ? a : (a.tBodies[0] || a)).appendChild(x)); return null; }
+    const h = el2.querySelector('h3, h4'); if (h && !h.querySelector('.dv')) h.insertAdjacentHTML('beforeend', '<span class="dv"> (devam)</span>'); return el2; };
+  // kutular: tam genişlikte olanlar ve sütuna girenler; bir kutu hiçbir zaman iki sayfaya bölünmez
+  const RBG = P.secs.findIndex((x) => x[0] === 'Öneriler'); const Q = [];
+  P.secs.forEach(([, , blocks], g) => blocks.forEach((b) => { const d = document.createElement('div'); d.innerHTML = b; const el = d.firstElementChild; if (!el) return;
+    const full = el.dataset.w === 'full' || !!el.dataset.keep || el.classList.contains('sumbox') || el.classList.contains('decision') || !!el.querySelector('.sumbox');
+    if (!full && el.classList.contains('sr-row')) [...el.children].forEach((c) => Q.push({ el: c, full: false, g })); else Q.push({ el, full, g }); }));
+  const tryCol = (el) => { if (el.tagName === 'I' && !el.className) { if (!cols) { cols = document.createElement('div'); cols.className = 'cols'; cols.innerHTML = '<div class="col"></div><div class="col"></div>'; body().appendChild(cols); } return true; } if (!cols) { cols = document.createElement('div'); cols.className = 'cols'; cols.innerHTML = '<div class="col"></div><div class="col"></div>'; body().appendChild(cols); }
+    const C = [...cols.children].sort((a, b) => a.offsetHeight - b.offsetHeight); for (const c of C) { c.appendChild(el); if (fits()) return true; el.remove(); } return false; };
+  const bare = () => !body().querySelector('.col > *') && ![...body().children].some((c) => !c.classList.contains('cols'));
+  mk(); let guard = 0;
+  while (Q.length && guard++ < 2000) { const b = Q[0];
+    if (b.full) { cols = null; body().appendChild(b.el); if (fits()) { Q.shift(); continue; } b.el.remove();
+      if (!bare()) { let k = -1; for (let i = 1; i < Math.min(Q.length, 14); i++) { const o = Q[i]; if (o.g === RBG && b.g !== RBG) break; if (o.full || o.el.classList.contains('tl') || o.el.querySelector('.sign')) continue; if (tryCol(o.el)) { k = i; break; } } if (k > 0) { Q.splice(k, 1); continue; } mk(); continue; } body().appendChild(b.el); const rest = split(b.el); Q.shift(); if (rest) Q.unshift({ el: rest, full: true, g: b.g }); mk(); continue; }
+    if (b.ci == null && tryCol(b.el)) { Q.shift(); continue; }
+    // öneri listeleri gazete düzeni gibi akar: önce sol sütun, sonra sağ sütun, sonra yeni sayfa; veri kartları bölünmez
+    if (b.el.classList.contains('rec') && b.el.querySelector('ul') && (b.ci != null || bare() || !Q.slice(1, 14).some((o) => !o.full && o.g === b.g && !o.el.classList.contains('tl') && !o.el.querySelector('.sign')))) { if (!cols) tryCol(document.createElement('i'));
+      const C = [...cols.children]; const ci = b.ci != null ? b.ci : 0;
+      if (ci < 2) { C[ci].appendChild(b.el); if (fits()) { Q.shift(); continue; } const rest = split(b.el); if (rest) { Q[0] = { el: rest, full: false, g: b.g, ci: ci + 1 }; continue; } b.el.remove(); b.ci = ci + 1; if (b.ci < 2) continue; }
+      mk(); b.ci = 0; continue; }
+    let k = -1; for (let i = 1; i < Math.min(Q.length, 14); i++) { const o = Q[i]; if (o.g === RBG && b.g !== RBG) break; if (o.full || o.el.classList.contains('tl') || o.el.querySelector('.sign')) continue; if (tryCol(o.el)) { k = i; break; } }
+    if (k > 0) { Q.splice(k, 1); continue; }
+    if (bare()) { b.full = true; continue; }
+    mk(); }
+  root.querySelectorAll('.cols').forEach((c) => { if (!c.querySelector('.col > *')) c.remove(); });
   return [...root.querySelectorAll('.page')];
 }
 async function kalpResim(p, rec) {

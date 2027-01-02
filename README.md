@@ -1,4 +1,9 @@
 # rankara
+## Sürüm 9.5
+- Sporcu raporu iki sütunlu: her kart bütün olarak bir sütuna yerleşir, hiçbir veri kartı iki sayfaya ya da iki parçaya bölünmez; sütundaki boş yeri sıradaki uygun kart doldurur. Kan değerleri grup grup ayrı kartlarda.
+- Yalnız öneri listeleri gazete düzeni gibi akar: sol sütun, sağ sütun, sonra yeni sayfa. İzlem planı ve imza her zaman en sonda.
+- Spora katılım kararı ve rapor geçerlilik süresi ilk sayfadaki özet kutusunda; öneriler bölümündeki tekrar eden karar kutusu kaldırıldı.
+
 ## Sürüm 9.4
 - Ön anket yalnız ilk değerlendirme formunun anamnez sorularını içerir (başvuru ve yakınmalar, özgeçmiş ve ilaçlar, aile öyküsü, spor öyküsü ve kulüp, antrenman yükü, iyilik hali, kafein-takviye-madde, giyilebilir cihaz). Tarama ölçekleri, beslenme, OSTRC ve evde tansiyon bölümü çıkarıldı. Cevaplar formun aynı alanlarına dolar.
 - Sporcu raporunda kalp görseli tek ve diyastol sonunda; ölçümler değerleriyle oklu etiketlerle, bütün kapak yetersizlikleri aynı görselde. Görsel, eko ölçümleri ve kapaklar aynı sayfada.
