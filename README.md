@@ -1,4 +1,7 @@
 # rankara
+## Sürüm 9.2
+- Koyu lacivert temaya geri dönüldü (beyaz tema kaldırıldı). Üst şeritte logonun açık yazılı hali, kilit ekranında açık renkli imza kullanılır. Raporlar yine beyaz kâğıt üzerinde çıkar.
+
 ## Sürüm 9.1
 - Kilit ekranının sağ tarafında büyük logo yerine SPORIUM maskotu (koşan tekir kedi) yer alır; üst şeritteki logo değişmedi.
 

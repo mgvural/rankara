@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="tr">
+<html lang="tr" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sporium">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#F4F6F9">
+<meta name="theme-color" content="#0F2A3A">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -193,6 +193,7 @@ table.ocrt { width: 100%; border-collapse: collapse; font-size: 15px; } table.oc
 .lockname { font-size: 30px; font-weight: 800; letter-spacing: .18em; color: var(--ink, #0F2A3A); }
 .lockquote { max-width: 620px; font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-size: clamp(22px, 2.2vw, 32px); line-height: 1.35; color: var(--ink, #0F2A3A); margin-top: 18px; }
 .lockimza { width: min(300px, 60%); height: auto; }
+:root[data-theme="dark"] .lockimza { filter: invert(1) brightness(1.15); }
 @media (max-width: 900px) { .lockgrid { grid-template-columns: 1fr; } }
 .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 360px; margin: 0 auto; }
 .key { min-height: 70px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); font-size: 28px; font-weight: 600; font-family: var(--f-head); }
@@ -2784,7 +2785,7 @@ function render() {
 window.addEventListener('resize', () => { const wl = document.querySelector('.wizlay'); if (wl && document.querySelector('.wizhead')) document.documentElement.style.setProperty('--wizh', Math.round(wl.getBoundingClientRect().top + window.scrollY) + 'px'); });
 function topbar(right = '', sub = 'SPORIUM EKOSİSTEMİ · Spor kardiyolojisi kayıt ve izlem') {
   const noBack = ['home', 'lock', 'setup', 'loading', 'nodb', 'wiz'].includes(S.view);
-  return `<div class="topbar"><div class="brand">${noBack ? '' : '<button class="btn backbtn" data-a="back" aria-label="Geri">‹ Geri</button><button class="btn backbtn homebtn" data-a="home" aria-label="Ana ekran"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></button>'}<div class="logo" aria-hidden="true"></div><div><h1 class="wordmark"><img class="wmimg" src="sporium-logo.svg" alt="Sporium"><b class="verbadge">v${APP_VER}</b></h1><small>${esc(sub)}</small></div></div><div class="row">${right}</div></div>`;
+  return `<div class="topbar"><div class="brand">${noBack ? '' : '<button class="btn backbtn" data-a="back" aria-label="Geri">‹ Geri</button><button class="btn backbtn homebtn" data-a="home" aria-label="Ana ekran"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></button>'}<div class="logo" aria-hidden="true"></div><div><h1 class="wordmark"><img class="wmimg" src="${document.documentElement.dataset.theme === 'dark' ? 'sporium-logo-koyu.svg' : 'sporium-logo.svg'}" alt="Sporium"><b class="verbadge">v${APP_VER}</b></h1><small>${esc(sub)}</small></div></div><div class="row">${right}</div></div>`;
 }
 const LOGO = '<img src="sporium-icon.svg" alt="" style="width:100%;height:100%;display:block">';
 const ICON_IMG = new Image(); ICON_IMG.src = 'sporium-icon.svg';
@@ -2806,7 +2807,7 @@ async function secureExit(force) {
   lock('Güvenli çıkış yapıldı. Sporcu verileri ekrandan ve bellekten silindi.' + (n ? ' Açık formdaki bilgiler kaydedildi.' : ''));
 }
 /* Güncelle: sunucudaki sürümü denetler; yeni sürüm varsa eski önbelleği silip yeni sürümle yeniden açar (kayıtlar etkilenmez) */
-const APP_VER = '9.1';
+const APP_VER = '9.2';
 async function appUpdate() {
   if (S.wiz && !S.wiz.saved) { toast('Önce açık formu kaydedin ya da vazgeçin'); return; }
   if (!navigator.onLine) { toast('Güncelleme için internet bağlantısı gerekir'); return; }
