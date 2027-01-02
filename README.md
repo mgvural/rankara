@@ -1,4 +1,7 @@
 # rankara
+## Sürüm 9.1
+- Kilit ekranının sağ tarafında büyük logo yerine SPORIUM maskotu (koşan tekir kedi) yer alır; üst şeritteki logo değişmedi.
+
 ## Sürüm 9.0
 - Yeni SPORIUM logosu (kalp, nabız çizgisi, hız çizgileri): üst şerit, kilit ekranı, rapor başlığı, Word özeti ve uygulama simgeleri.
 
